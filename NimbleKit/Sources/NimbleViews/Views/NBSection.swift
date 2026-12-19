@@ -70,7 +70,10 @@ public struct NBSection<Content, Footer>: View
 							.padding(.vertical, 4.4)
 							.background(Color(uiColor: .quaternarySystemFill))
 							.clipShape(Capsule())
-							.glassEffect()
+							.background(
+    .ultraThinMaterial,
+    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+)
 					} else {
 						Text(_headerTextSecondary)
 							.font(.caption)
