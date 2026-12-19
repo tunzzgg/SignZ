@@ -1,3 +1,4 @@
+
 name: SignZ iOS Build
 
 on:
@@ -37,9 +38,21 @@ jobs:
         run: |
           xcodebuild -workspace Feather.xcworkspace -scheme Feather -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
 
-      - name: Upload app build
+      - name: Package IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Feather.app"
+          test -d "$APP_PATH"
+          rm -rf Payload SignZ.ipa
+          mkdir Payload
+          ditto "$APP_PATH" "Payload/SignZ.app"
+          zip -qry SignZ.ipa Payload
+          unzip -l SignZ.ipa
+          unzip -l SignZ.ipa | grep -q "Payload/SignZ.app/Info.plist"
+
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: SignZ-iOS-build
-          path: build/DerivedData/Build/Products/Release-iphoneos/Feather.app
+          name: SignZ-IPA
+          path: SignZ.ipa
           if-no-files-found: error
+
