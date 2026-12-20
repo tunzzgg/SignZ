@@ -1,4 +1,4 @@
-[<div align="center">
+<div align="center">
   <img src="assets/signz-logo.PNG" width="180" alt="SignZ Logo">
 
 SignZ
