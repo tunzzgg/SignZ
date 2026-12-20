@@ -1,6 +1,6 @@
 //
 //  SettingsView.swift
-//  Feather
+//  SignZ / Feather
 //
 
 import SwiftUI
@@ -43,15 +43,10 @@ struct SettingsView: View {
                     }
                 }
 
-                // SignZ: UDID helper. Hardware UDID is retrieved through
-                // a temporary Profile Service flow, not a private iOS API.
+                // SignZ: retrieve via Safari, then store locally in Keychain.
                 Section {
                     NavigationLink(destination: DeviceUDIDView()) {
-                        Label {
-                            Text(verbatim: "Lấy UDID thiết bị")
-                        } icon: {
-                            Image(systemName: "iphone.gen3")
-                        }
+                        Label("UDID thiết bị", systemImage: "iphone.gen3")
                     }
                 }
 
