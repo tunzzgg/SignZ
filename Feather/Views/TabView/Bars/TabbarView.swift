@@ -27,8 +27,8 @@ struct TabbarView: View {
         .tint(accent)
         .safeAreaInset(edge: .bottom, spacing: 0) {
     signZTabBar
-       .background(Color.clear)
-        }
+        .background(Color.clear)
+    }
 }
     }
 
