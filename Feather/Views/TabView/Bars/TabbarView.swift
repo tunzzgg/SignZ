@@ -26,8 +26,12 @@ struct TabbarView: View {
         .toolbar(.hidden, for: .tabBar)
         .tint(accent)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            signZTabBar
+    signZTabBar
+        .background {
+            Color(uiColor: .systemBackground)
+                .ignoresSafeArea(edges: .bottom)
         }
+}
     }
 
     private var signZTabBar: some View {
@@ -71,12 +75,8 @@ struct TabbarView: View {
         .padding(.top, 7)
         .padding(.bottom, 5)
         .background {
-            LinearGradient(
-                colors: [.clear, Color(uiColor: .systemBackground).opacity(0.72)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
-        }
+    Color(uiColor: .systemBackground)
+        .ignoresSafeArea(edges: .bottom)
+}
     }
 }
