@@ -105,7 +105,7 @@ struct DeviceUDIDView: View {
 
             Section {
                 HStack(spacing: 8) {
-                    TextField("Dán UDID (40 ký tự hex)", text: $enteredUDID)
+                    TextField("Dán UDID (24 hoặc 40 ký tự hex)", text: $enteredUDID)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .font(.system(.body, design: .monospaced))
@@ -131,7 +131,7 @@ struct DeviceUDIDView: View {
             } header: {
                 Text("Bước 2 · Lưu trong ứng dụng")
             } footer: {
-                Text("SignZ kiểm tra UDID theo định dạng 40 ký tự thập lục phân trước khi lưu.")
+                Text("SignZ hỗ trợ UDID 24 ký tự (dạng 8-16) và UDID 40 ký tự hex.")
             }
 
             Section("UDID đã lưu") {
@@ -193,16 +193,39 @@ struct DeviceUDIDView: View {
         }
     }
 
+    /// Accepts modern 24-hex UDIDs (often displayed as 8-16)
+    /// and legacy 40-hex UDIDs.
     private func normalizedUDID(_ value: String) -> String {
-        value.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let compact = trimmed.replacingOccurrences(of: "-", with: "")
+
+        guard isHex(compact) else { return trimmed }
+
+        if compact.count == 24 {
+            let split = compact.index(compact.startIndex, offsetBy: 8)
+            return String(compact[..<split]) + "-" + String(compact[split...])
+        }
+
+        if compact.count == 40 {
+            return compact
+        }
+
+        return trimmed
+    }
+
+    private func isHex(_ value: String) -> Bool {
+        value.unicodeScalars.allSatisfy {
+            (48...57).contains($0.value) || (65...70).contains($0.value)
+        }
     }
 
     private func isValidUDID(_ value: String) -> Bool {
-        let value = normalizedUDID(value)
-        guard value.count == 40 else { return false }
-        return value.unicodeScalars.allSatisfy {
-            (48...57).contains($0.value) || (65...70).contains($0.value)
-        }
+        let compact = value
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .uppercased()
+            .replacingOccurrences(of: "-", with: "")
+
+        return (compact.count == 24 || compact.count == 40) && isHex(compact)
     }
 
     private func reloadSavedUDID() {
