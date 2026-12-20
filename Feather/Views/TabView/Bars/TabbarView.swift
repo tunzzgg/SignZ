@@ -3,8 +3,8 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  SignZ Vertical Liquid Glass Navigation
-//  Original Feather destinations are preserved.
+//  Liquid Glass Vertical Tab Bar
+//  Preserves Feather navigation and destinations.
 //
 
 import SwiftUI
@@ -20,12 +20,6 @@ struct TabbarView: View {
         blue: 0.92
     )
 
-    init() {
-        UITabBar.appearance().isHidden = true
-        UITabBar.appearance().backgroundColor = .clear
-        UITabBar.appearance().barTintColor = .clear
-    }
-
     var body: some View {
 
         TabView(selection: $selectedTab) {
@@ -35,55 +29,42 @@ struct TabbarView: View {
                 TabEnum.view(for: tab)
                     .tag(tab)
                     .tabItem {
-                        Label(
-                            tab.title,
-                            systemImage: tab.icon
-                        )
+                        Label(tab.title, systemImage: tab.icon)
                     }
             }
         }
         .toolbar(.hidden, for: .tabBar)
-        .toolbarBackground(.hidden, for: .tabBar)
         .tint(accent)
+        .overlay(alignment: .bottomTrailing) {
 
-        // Vertical navigation on the right side.
-        .safeAreaInset(edge: .trailing, spacing: 0) {
-
-            signZSideBar
-                .frame(width: 78)
-                .frame(maxHeight: .infinity)
-                .padding(.trailing, 7)
-                .padding(.vertical, 12)
-                .background(Color.clear)
+            verticalGlassTabBar
+                .padding(.trailing, 8)
+                .padding(.bottom, 34)
         }
     }
 
-    // MARK: - Vertical Liquid Glass Sidebar
+    // MARK: - Vertical Liquid Glass Tab Bar
 
-    private var signZSideBar: some View {
+    private var verticalGlassTabBar: some View {
 
-        VStack(spacing: 8) {
+        VStack(spacing: 5) {
 
             ForEach(TabEnum.defaultTabs, id: \.self) { tab in
 
                 let isSelected = selectedTab == tab
 
                 Button {
-
-                    guard selectedTab != tab else { return }
-
                     withAnimation(
                         .spring(
                             response: 0.35,
-                            dampingFraction: 0.76
+                            dampingFraction: 0.78
                         )
                     ) {
                         selectedTab = tab
                     }
-
                 } label: {
 
-                    VStack(spacing: 7) {
+                    VStack(spacing: 5) {
 
                         Image(
                             systemName: isSelected
@@ -92,14 +73,13 @@ struct TabbarView: View {
                         )
                         .font(
                             .system(
-                                size: 22,
+                                size: 21,
                                 weight: isSelected
                                     ? .semibold
-                                    : .regular
+                                    : .medium
                             )
                         )
                         .symbolRenderingMode(.hierarchical)
-                        .scaleEffect(isSelected ? 1.10 : 1.0)
 
                         Text(tab.title)
                             .font(
@@ -111,7 +91,7 @@ struct TabbarView: View {
                                 )
                             )
                             .lineLimit(1)
-                            .minimumScaleFactor(0.75)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(
                         isSelected
@@ -119,63 +99,56 @@ struct TabbarView: View {
                             : Color.secondary
                     )
                     .frame(maxWidth: .infinity)
-                    .frame(height: 65)
+                    .frame(height: 61)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
+                .accessibilityAddTraits(
+                    isSelected ? .isSelected : []
+                )
             }
         }
         .padding(.horizontal, 5)
-        .padding(.vertical, 9)
-
-        // Liquid Glass background
+        .padding(.vertical, 8)
+        .frame(width: 76)
         .background {
+
             Capsule()
                 .fill(.ultraThinMaterial)
-        }
+                .overlay {
 
-        // Reflective glass border
-        .overlay {
-            Capsule()
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.9),
-                            Color.white.opacity(0.25),
-                            accent.opacity(0.12),
-                            Color.white.opacity(0.65)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.28),
+                                    Color.white.opacity(0.06),
+                                    Color.clear
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                }
+                .overlay {
+
+                    Capsule()
+                        .strokeBorder(
+                            Color.white.opacity(0.55),
+                            lineWidth: 1
+                        )
+                }
+                .shadow(
+                    color: .black.opacity(0.10),
+                    radius: 16,
+                    x: 0,
+                    y: 6
                 )
         }
-
-        // Top glass highlight
-        .overlay(alignment: .top) {
-            Capsule()
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.30),
-                            Color.clear
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .padding(2)
-                .allowsHitTesting(false)
-        }
-
-        // Floating shadow
-        .shadow(
-            color: .black.opacity(0.10),
-            radius: 16,
-            x: -4,
-            y: 5
+        .animation(
+            .spring(response: 0.35, dampingFraction: 0.8),
+            value: selectedTab
         )
     }
 }
