@@ -41,8 +41,8 @@ struct SourcesView: View {
 							SourceAppsView(object: Array(_sources), viewModel: viewModel)
 						} label: {
 							let isRegular = horizontalSizeClass != .compact
-							HStack(spacing: 18) {
-								Image("Repositories").appIconStyle()
+							HStack(spacing: 12) {
+								Image("Repositories").appIconStyle().scaleEffect(0.92)
 								NBTitleWithSubtitleView(
 									title: .localized("All Repositories"),
 									subtitle: .localized("See all apps from your sources")
@@ -74,14 +74,17 @@ struct SourcesView: View {
 					}
 				}
 			}
+			.font(.system(size: 13))
 			.searchable(text: $_searchText, placement: .platform())
 			.overlay {
 				if _filteredSources.isEmpty {
 					if #available(iOS 17, *) {
 						ContentUnavailableView {
 							Label(.localized("No Repositories"), systemImage: "globe.desk.fill")
+								.font(.system(size: 16, weight: .semibold))
 						} description: {
 							Text(.localized("Get started by adding your first repository."))
+                                .font(.system(size: 12))
 						} actions: {
 							Button {
 								_isAddingPresenting = true
