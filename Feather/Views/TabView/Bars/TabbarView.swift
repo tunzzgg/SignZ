@@ -1,9 +1,3 @@
-//
-//  TabbarView.swift
-//  SignZ
-//
-//  SignZ visual refresh. Existing Feather destinations and business logic are preserved.
-//
 
 import SwiftUI
 import UIKit
@@ -11,7 +5,11 @@ import UIKit
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
 
-    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+    private let accent = Color(
+        red: 0.12,
+        green: 0.39,
+        blue: 0.92
+    )
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -26,10 +24,9 @@ struct TabbarView: View {
         .toolbar(.hidden, for: .tabBar)
         .tint(accent)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-    signZTabBar
-        .background(Color.clear)
-    }
-}
+            signZTabBar
+                .background(Color.clear)
+        }
     }
 
     private var signZTabBar: some View {
@@ -38,27 +35,50 @@ struct TabbarView: View {
                 let isSelected = selectedTab == tab
 
                 Button {
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+                    withAnimation(
+                        .spring(
+                            response: 0.30,
+                            dampingFraction: 0.78
+                        )
+                    ) {
                         selectedTab = tab
                     }
                 } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                            .font(.system(size: 18, weight: isSelected ? .semibold : .medium))
-                            .symbolRenderingMode(.hierarchical)
+                        Image(
+                            systemName: isSelected
+                                ? tab.selectedIcon
+                                : tab.icon
+                        )
+                        .font(
+                            .system(
+                                size: 18,
+                                weight: isSelected ? .semibold : .medium
+                            )
+                        )
+                        .symbolRenderingMode(.hierarchical)
 
                         Text(tab.title)
-                            .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
+                            .font(
+                                .system(
+                                    size: 10,
+                                    weight: isSelected ? .semibold : .medium
+                                )
+                            )
                             .lineLimit(1)
                     }
-                    .foregroundStyle(isSelected ? accent : Color.secondary)
+                    .foregroundStyle(
+                        isSelected ? accent : Color.secondary
+                    )
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityAddTraits(
+                    isSelected ? .isSelected : []
+                )
             }
         }
         .padding(.horizontal, 12)
@@ -66,13 +86,19 @@ struct TabbarView: View {
         .background(.ultraThinMaterial, in: Capsule())
         .overlay {
             Capsule()
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                .strokeBorder(
+                    Color.primary.opacity(0.08),
+                    lineWidth: 1
+                )
         }
-        .shadow(color: .black.opacity(0.08), radius: 18, x: 0, y: 6)
+        .shadow(
+            color: .black.opacity(0.08),
+            radius: 18,
+            x: 0,
+            y: 6
+        )
         .padding(.horizontal, 22)
         .padding(.top, 7)
         .padding(.bottom, 5)
-        .background(.ultraThinMaterial, in: Capsule())
-}
     }
 }
