@@ -114,6 +114,7 @@ struct LibraryView: View {
 					}
 				}
 			}
+			.font(.system(size: 13))
 			.searchable(text: $_searchText, placement: .platform())
 			.compatSearchScopes($_selectedScope) {
 				ForEach(Scope.allCases, id: \.displayName) { scope in
@@ -129,8 +130,10 @@ struct LibraryView: View {
 					if #available(iOS 17, *) {
 						ContentUnavailableView {
 							Label(.localized("No Apps"), systemImage: "questionmark.app.fill")
+								.font(.system(size: 16, weight: .semibold))
 						} description: {
 							Text(.localized("Get started by importing your first IPA file."))
+								.font(.system(size: 12))
 						} actions: {
 							Menu {
 								_importActions()
