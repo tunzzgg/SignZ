@@ -14,7 +14,7 @@ struct TabbarView: View {
 
     var body: some View {
         ZStack {
-            ForEach(TabEnum.defaultTabs, id: \\.self) { tab in
+            ForEach(TabEnum.defaultTabs, id: \.self) { tab in
                 if selectedTab == tab {
                     TabEnum.view(for: tab)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -40,7 +40,7 @@ struct TabbarView: View {
 
     private var circularGlassTabBar: some View {
         VStack(spacing: 11) {
-            ForEach(TabEnum.defaultTabs, id: \\.self) { tab in
+            ForEach(TabEnum.defaultTabs, id: \.self) { tab in
                 let isSelected = selectedTab == tab
 
                 Button {
