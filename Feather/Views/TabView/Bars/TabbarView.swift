@@ -1,8 +1,16 @@
 
+//
+//  TabbarView.swift
+//  SignZ
+//
+//  SignZ Transparent Tab Bar
+//  Original Feather destinations and business logic are preserved.
+//
+
 import SwiftUI
-import UIKit
 
 struct TabbarView: View {
+
     @State private var selectedTab: TabEnum = .sources
 
     private let accent = Color(
@@ -13,6 +21,7 @@ struct TabbarView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
+
             ForEach(TabEnum.defaultTabs, id: \.self) { tab in
                 TabEnum.view(for: tab)
                     .tabItem {
@@ -29,9 +38,13 @@ struct TabbarView: View {
         }
     }
 
+    // MARK: - SignZ Custom Tab Bar
+
     private var signZTabBar: some View {
         HStack(spacing: 8) {
+
             ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+
                 let isSelected = selectedTab == tab
 
                 Button {
@@ -44,7 +57,9 @@ struct TabbarView: View {
                         selectedTab = tab
                     }
                 } label: {
+
                     VStack(spacing: 5) {
+
                         Image(
                             systemName: isSelected
                                 ? tab.selectedIcon
@@ -76,29 +91,12 @@ struct TabbarView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(
-                    isSelected ? .isSelected : []
-                )
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay {
-            Capsule()
-                .strokeBorder(
-                    Color.primary.opacity(0.08),
-                    lineWidth: 1
-                )
-        }
-        .shadow(
-            color: .black.opacity(0.08),
-            radius: 18,
-            x: 0,
-            y: 6
-        )
-        .padding(.horizontal, 22)
-        .padding(.top, 7)
-        .padding(.bottom, 5)
+
+        // Completely transparent background.
+        .background(Color.clear)
     }
 }
