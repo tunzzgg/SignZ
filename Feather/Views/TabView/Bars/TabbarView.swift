@@ -3,8 +3,8 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  SignZ Liquid Glass Tab Bar
-//  Preserves original Feather destinations.
+//  SignZ Vertical Liquid Glass Navigation
+//  Original Feather destinations are preserved.
 //
 
 import SwiftUI
@@ -46,19 +46,23 @@ struct TabbarView: View {
         .toolbarBackground(.hidden, for: .tabBar)
         .tint(accent)
 
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            signZTabBar
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
-                .padding(.bottom, 5)
+        // Vertical navigation on the right side.
+        .safeAreaInset(edge: .trailing, spacing: 0) {
+
+            signZSideBar
+                .frame(width: 78)
+                .frame(maxHeight: .infinity)
+                .padding(.trailing, 7)
+                .padding(.vertical, 12)
+                .background(Color.clear)
         }
     }
 
-    // MARK: - SignZ Liquid Glass Tab Bar
+    // MARK: - Vertical Liquid Glass Sidebar
 
-    private var signZTabBar: some View {
+    private var signZSideBar: some View {
 
-        HStack(spacing: 8) {
+        VStack(spacing: 8) {
 
             ForEach(TabEnum.defaultTabs, id: \.self) { tab in
 
@@ -79,7 +83,7 @@ struct TabbarView: View {
 
                 } label: {
 
-                    VStack(spacing: 6) {
+                    VStack(spacing: 7) {
 
                         Image(
                             systemName: isSelected
@@ -88,26 +92,26 @@ struct TabbarView: View {
                         )
                         .font(
                             .system(
-                                size: 21,
+                                size: 22,
                                 weight: isSelected
                                     ? .semibold
                                     : .regular
                             )
                         )
                         .symbolRenderingMode(.hierarchical)
-                        .scaleEffect(isSelected ? 1.08 : 1.0)
+                        .scaleEffect(isSelected ? 1.10 : 1.0)
 
                         Text(tab.title)
                             .font(
                                 .system(
-                                    size: 12,
+                                    size: 10,
                                     weight: isSelected
                                         ? .semibold
                                         : .medium
                                 )
                             )
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.75)
                     }
                     .foregroundStyle(
                         isSelected
@@ -115,35 +119,32 @@ struct TabbarView: View {
                             : Color.secondary
                     )
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
+                    .frame(height: 65)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
             }
         }
+        .padding(.horizontal, 5)
+        .padding(.vertical, 9)
 
-        // Glass material
-        .padding(.horizontal, 12)
-        .padding(.vertical, 5)
+        // Liquid Glass background
         .background {
-
             Capsule()
                 .fill(.ultraThinMaterial)
-
         }
 
-        // Glass border and light reflection
+        // Reflective glass border
         .overlay {
-
             Capsule()
                 .strokeBorder(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.85),
+                            Color.white.opacity(0.9),
                             Color.white.opacity(0.25),
                             accent.opacity(0.12),
-                            Color.white.opacity(0.55)
+                            Color.white.opacity(0.65)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -152,14 +153,13 @@ struct TabbarView: View {
                 )
         }
 
-        // Soft glass highlight
+        // Top glass highlight
         .overlay(alignment: .top) {
-
             Capsule()
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.35),
+                            Color.white.opacity(0.30),
                             Color.clear
                         ],
                         startPoint: .top,
@@ -172,10 +172,10 @@ struct TabbarView: View {
 
         // Floating shadow
         .shadow(
-            color: .black.opacity(0.09),
+            color: .black.opacity(0.10),
             radius: 16,
-            x: 0,
-            y: 7
+            x: -4,
+            y: 5
         )
     }
 }
