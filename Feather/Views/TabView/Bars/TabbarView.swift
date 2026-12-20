@@ -2,7 +2,7 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  Smaller floating vertical navigation.
+//  Three separate circular Liquid Glass navigation buttons.
 //
 
 import SwiftUI
@@ -14,7 +14,7 @@ struct TabbarView: View {
 
     var body: some View {
         ZStack {
-            ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+            ForEach(TabEnum.defaultTabs, id: \\.self) { tab in
                 if selectedTab == tab {
                     TabEnum.view(for: tab)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -23,45 +23,72 @@ struct TabbarView: View {
                 }
             }
         }
-        // Keep a slim clear rail for the floating tab bar.
         .safeAreaInset(edge: .trailing, spacing: 0) {
             Color.clear
                 .frame(width: 76)
                 .accessibilityHidden(true)
         }
         .overlay(alignment: .bottomTrailing) {
-            compactGlassTabBar
-                .padding(.trailing, 5)
-                .padding(.bottom, 18)
+            circularGlassTabBar
+                .padding(.trailing, 8)
+                .padding(.bottom, 22)
                 .zIndex(10)
         }
         .tint(accent)
         .animation(.easeInOut(duration: 0.2), value: selectedTab)
     }
 
-    private var compactGlassTabBar: some View {
-        VStack(spacing: 0) {
-            ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+    private var circularGlassTabBar: some View {
+        VStack(spacing: 11) {
+            ForEach(TabEnum.defaultTabs, id: \\.self) { tab in
                 let isSelected = selectedTab == tab
 
                 Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.84)) {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
                         selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 3) {
                         Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                            .font(.system(size: 15, weight: isSelected ? .semibold : .regular))
+                            .font(.system(size: 18, weight: isSelected ? .semibold : .medium))
                             .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(isSelected ? accent : Color.secondary)
+                            .frame(width: 48, height: 48)
+                            .background {
+                                Circle()
+                                    .fill(.ultraThinMaterial)
+                                    .overlay {
+                                        Circle().fill(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color.white.opacity(isSelected ? 0.48 : 0.32),
+                                                    Color.white.opacity(0.08),
+                                                    accent.opacity(isSelected ? 0.09 : 0.025)
+                                                ],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                    }
+                                    .overlay {
+                                        Circle().strokeBorder(
+                                            Color.white.opacity(isSelected ? 0.82 : 0.58),
+                                            lineWidth: 1
+                                        )
+                                    }
+                                    .shadow(
+                                        color: accent.opacity(isSelected ? 0.16 : 0.06),
+                                        radius: 8, x: 0, y: 3
+                                    )
+                            }
 
                         Text(tab.title)
                             .font(.system(size: 8, weight: isSelected ? .semibold : .medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                            .foregroundStyle(isSelected ? accent : Color.secondary)
                     }
-                    .foregroundStyle(isSelected ? accent : Color.secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 43)
+                    .frame(width: 56)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -69,16 +96,7 @@ struct TabbarView: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 3)
         .padding(.vertical, 5)
-        .frame(width: 54)
-        .background {
-            Capsule()
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    Capsule().strokeBorder(Color.white.opacity(0.48), lineWidth: 0.7)
-                }
-                .shadow(color: .black.opacity(0.07), radius: 9, x: 0, y: 3)
-        }
+        .padding(.horizontal, 2)
     }
 }
