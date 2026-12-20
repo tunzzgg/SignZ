@@ -2,9 +2,6 @@
 //  SettingsView.swift
 //  SignZ / Feather
 //
-//  Compact, left-aligned Settings screen.
-//  Keeps Feather's existing destinations and signing-related views intact.
-//
 
 import SwiftUI
 import NimbleViews
@@ -13,253 +10,149 @@ import Darwin
 import IDeviceSwift
 
 struct SettingsView: View {
-    @AppStorage("feather.selectedCert") private var storedSelectedCert: Int = 0
-    @State private var currentIcon: String? = UIApplication.shared.alternateIconName
+    @AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
+    @State private var _currentIcon: String? = UIApplication.shared.alternateIconName
 
     @FetchRequest(
         entity: CertificatePair.entity(),
-        sortDescriptors: [
-            NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)
-        ],
+        sortDescriptors: [NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)],
         animation: .snappy
-    ) private var certificates: FetchedResults<CertificatePair>
-
-    // Space reserved for the floating tab bar on the right.
-    // This only protects Settings content; resize the tab-bar view itself
-    // in its own source file if the visible bar also needs to be smaller.
-    private let trailingBarInset: CGFloat = 76
+    ) private var _certificates: FetchedResults<CertificatePair>
 
     private var selectedCertificate: CertificatePair? {
-        guard certificates.indices.contains(storedSelectedCert) else {
+        guard _storedSelectedCert >= 0, _storedSelectedCert < _certificates.count else {
             return nil
         }
-        return certificates[storedSelectedCert]
+        return _certificates[_storedSelectedCert]
     }
+
+    private let _donationsUrl = "https://github.com/sponsors/claration"
+    private let _githubUrl = "https://github.com/claration/Feather"
 
     var body: some View {
         NBNavigationView(.localized("Settings")) {
             Form {
-                aboutSection
-                appearanceSection
-                udidSection
-                certificatesSection
-                featuresSection
-                resetSection
+                _feedback()
+
+                Section {
+                    NavigationLink(destination: AppearanceView()) {
+                        _settingsLabel("Appearance", icon: "paintbrush")
+                    }
+                    NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
+                        _settingsLabel("App Icon", icon: "app.badge")
+                    }
+                }
+
+                Section {
+                    NavigationLink(destination: DeviceUDIDView()) {
+                        Label {
+                            Text("UDID thi\u{1EBF}t b\u{1ECB}")
+                                .font(.system(size: 14))
+                        } icon: {
+                            Image(systemName: "iphone.gen3")
+                                .font(.system(size: 16))
+                                .frame(width: 22)
+                        }
+                    }
+                }
+
+                NBSection(.localized("Certificates")) {
+                    if let cert = selectedCertificate {
+                        CertificatesCellView(cert: cert)
+                            .font(.system(size: 13))
+                    } else {
+                        Text(.localized("No Certificate"))
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                    }
+                    NavigationLink(destination: CertificatesView()) {
+                        _settingsLabel("Certificates", icon: "checkmark.seal")
+                    }
+                } footer: {
+                    Text(.localized("Add and manage certificates used for signing applications."))
+                        .font(.system(size: 11))
+                }
+
+                NBSection(.localized("Features")) {
+                    NavigationLink(destination: ConfigurationView()) {
+                        _settingsLabel("Signing Options", icon: "signature")
+                    }
+                    NavigationLink(destination: ArchiveView()) {
+                        _settingsLabel("Archive & Compression", icon: "archivebox")
+                    }
+                    NavigationLink(destination: InstallationView()) {
+                        _settingsLabel("Installation", icon: "arrow.down.circle")
+                    }
+                } footer: {
+                    Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
+                        .font(.system(size: 11))
+                }
+
+                Section {
+                    NavigationLink(destination: ResetView()) {
+                        _settingsLabel("Reset", icon: "trash")
+                    }
+                } footer: {
+                    Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
+                        .font(.system(size: 11))
+                }
             }
             .font(.system(size: 14))
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.visible)
-            .environment(\.defaultMinListRowHeight, 40)
             .tint(.accentColor)
         }
-        // Apply to the navigation container so pushed Settings pages also
-        // keep clear of the floating tab bar.
-        .safeAreaInset(edge: .trailing, spacing: 0) {
-            Color.clear
-                .frame(width: trailingBarInset)
-                .accessibilityHidden(true)
-        }
-        .tint(.accentColor)
-    }
-}
-
-// MARK: - Sections
-
-private extension SettingsView {
-    var aboutSection: some View {
-        Section {
-            NavigationLink(destination: AboutView()) {
-                Label {
-                    Text(verbatim: .localized(
-                        "About %@",
-                        arguments: Bundle.main.name
-                    ))
-                    .settingsPrimaryText()
-                } icon: {
-                    FRAppIconView(size: 20)
-                        .frame(width: 24, height: 24)
-                }
-                .settingsRowContent()
-            }
-            .settingsRowInsets()
-        }
     }
 
-    var appearanceSection: some View {
-        Section {
-            NavigationLink(destination: AppearanceView()) {
-                settingsRow("Appearance", symbol: "paintbrush")
-            }
-            .settingsRowInsets()
-
-            NavigationLink(destination: AppIconView(currentIcon: $currentIcon)) {
-                settingsRow("App Icon", symbol: "app.badge")
-            }
-            .settingsRowInsets()
-        }
-    }
-
-    var udidSection: some View {
-        Section {
-            NavigationLink(destination: DeviceUDIDView()) {
-                Label {
-                    // Use explicit Unicode scalars so this label cannot become
-                    // mojibake if the source file's encoding is changed.
-                    Text(verbatim: "UDID thi\u{1EBF}t b\u{1ECB}")
-                        .settingsPrimaryText()
-                } icon: {
-                    Image(systemName: "iphone.gen3")
-                        .settingsSymbol()
-                }
-                .settingsRowContent()
-            }
-            .settingsRowInsets()
-        }
-    }
-
-    var certificatesSection: some View {
-        NBSection(.localized("Certificates")) {
-            if let certificate = selectedCertificate {
-                CertificatesCellView(cert: certificate)
-                    .font(.system(size: 13))
-                    .padding(.vertical, 2)
-            } else {
-                Text(.localized("No Certificate"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 2)
-            }
-
-            NavigationLink(destination: CertificatesView()) {
-                settingsRow("Certificates", symbol: "checkmark.seal")
-            }
-            .settingsRowInsets()
-        } footer: {
-            Text(.localized(
-                "Add and manage certificates used for signing applications."
-            ))
-            .settingsFooterText()
-        }
-    }
-
-    var featuresSection: some View {
-        NBSection(.localized("Features")) {
-            NavigationLink(destination: ConfigurationView()) {
-                settingsRow("Signing Options", symbol: "signature")
-            }
-            .settingsRowInsets()
-
-            NavigationLink(destination: ArchiveView()) {
-                settingsRow("Archive & Compression", symbol: "archivebox")
-            }
-            .settingsRowInsets()
-
-            NavigationLink(destination: InstallationView()) {
-                settingsRow("Installation", symbol: "arrow.down.circle")
-            }
-            .settingsRowInsets()
-        } footer: {
-            Text(.localized(
-                "Configure the installation method, ZIP compression level, and custom app modifications."
-            ))
-            .settingsFooterText()
-        }
-    }
-
-    var resetSection: some View {
-        Section {
-            NavigationLink(destination: ResetView()) {
-                settingsRow("Reset", symbol: "trash")
-                    .foregroundStyle(.primary)
-            }
-            .settingsRowInsets()
-        } footer: {
-            Text(.localized(
-                "Reset sources, certificates, signed apps, imported apps, and other app data."
-            ))
-            .settingsFooterText()
-        }
-    }
-
-    func settingsRow(_ title: String, symbol: String) -> some View {
+    @ViewBuilder
+    private func _settingsLabel(_ title: String, icon: String) -> some View {
         Label {
             Text(.localized(title))
-                .settingsPrimaryText()
+                .font(.system(size: 14))
+                .lineLimit(1)
+                .minimumScaleFactor(0.82)
         } icon: {
-            Image(systemName: symbol)
-                .settingsSymbol()
+            Image(systemName: icon)
+                .font(.system(size: 16))
+                .frame(width: 22)
         }
-        .settingsRowContent()
+        .frame(minHeight: 36, alignment: .leading)
     }
 }
-
-// MARK: - Shared compact styling
-
-private extension View {
-    func settingsPrimaryText() -> some View {
-        self
-            .font(.system(size: 14, weight: .regular))
-            .lineLimit(1)
-            .minimumScaleFactor(0.82)
-    }
-
-    func settingsSymbol() -> some View {
-        self
-            .font(.system(size: 16, weight: .regular))
-            .symbolRenderingMode(.hierarchical)
-            .frame(width: 22)
-            .foregroundStyle(Color.accentColor)
-    }
-
-    func settingsRowContent() -> some View {
-        self
-            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-            .contentShape(Rectangle())
-    }
-
-    func settingsRowInsets() -> some View {
-        self.listRowInsets(
-            EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 8)
-        )
-    }
-
-    func settingsFooterText() -> some View {
-        self
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-// MARK: - Optional directory shortcuts
-// Kept for compatibility with the existing project; not shown in the UI.
 
 extension SettingsView {
     @ViewBuilder
-    func _directories() -> some View {
+    private func _feedback() -> some View {
+        Section {
+            NavigationLink(destination: AboutView()) {
+                Label {
+                    Text(verbatim: .localized("About %@", arguments: Bundle.main.name))
+                        .font(.system(size: 14))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.82)
+                } icon: {
+                    FRAppIconView(size: 21)
+                        .frame(width: 24, height: 24)
+                }
+                .frame(minHeight: 36, alignment: .leading)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func _directories() -> some View {
         NBSection(.localized("Misc")) {
             Button(.localized("Open Documents"), systemImage: "folder") {
-                UIApplication.open(
-                    URL.documentsDirectory.toSharedDocumentsURL()!
-                )
+                UIApplication.open(URL.documentsDirectory.toSharedDocumentsURL()!)
             }
-
             Button(.localized("Open Archives"), systemImage: "folder") {
-                UIApplication.open(
-                    FileManager.default.archives.toSharedDocumentsURL()!
-                )
+                UIApplication.open(FileManager.default.archives.toSharedDocumentsURL()!)
             }
-
             Button(.localized("Open Certificates"), systemImage: "folder") {
-                UIApplication.open(
-                    FileManager.default.certificates.toSharedDocumentsURL()!
-                )
+                UIApplication.open(FileManager.default.certificates.toSharedDocumentsURL()!)
             }
         } footer: {
-            Text(.localized(
-                "All app files are contained in the documents directory. These shortcuts open the related folders."
-            ))
-            .settingsFooterText()
+            Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
+                .font(.system(size: 11))
         }
     }
 }
