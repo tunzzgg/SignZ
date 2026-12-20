@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/signz-logo.PNG" width="180" alt="SignZ Logo">
+  <img src="assets/signz-logo.PNG" width="240" alt="SignZ Logo">
 
 SignZ
 
