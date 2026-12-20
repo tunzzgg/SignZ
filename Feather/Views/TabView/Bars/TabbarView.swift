@@ -3,8 +3,8 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  Liquid Glass Vertical Tab Bar
-//  Preserves Feather navigation and destinations.
+//  Vertical Liquid Glass Navigation
+//  Removes the original bottom tab bar.
 //
 
 import SwiftUI
@@ -22,28 +22,39 @@ struct TabbarView: View {
 
     var body: some View {
 
-        TabView(selection: $selectedTab) {
+        ZStack {
+
+            // MARK: Original Feather Screens
 
             ForEach(TabEnum.defaultTabs, id: \.self) { tab in
 
-                TabEnum.view(for: tab)
-                    .tag(tab)
-                    .tabItem {
-                        Label(tab.title, systemImage: tab.icon)
-                    }
+                if selectedTab == tab {
+
+                    TabEnum.view(for: tab)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .transition(.opacity)
+                        .zIndex(0)
+                }
             }
+
         }
-        .toolbar(.hidden, for: .tabBar)
-        .tint(accent)
         .overlay(alignment: .bottomTrailing) {
+
+            // MARK: Liquid Glass Navigation
 
             verticalGlassTabBar
                 .padding(.trailing, 8)
                 .padding(.bottom, 34)
+                .zIndex(10)
         }
+        .tint(accent)
+        .animation(
+            .easeInOut(duration: 0.22),
+            value: selectedTab
+        )
     }
 
-    // MARK: - Vertical Liquid Glass Tab Bar
+    // MARK: - Vertical Liquid Glass Bar
 
     private var verticalGlassTabBar: some View {
 
@@ -54,14 +65,16 @@ struct TabbarView: View {
                 let isSelected = selectedTab == tab
 
                 Button {
+
                     withAnimation(
                         .spring(
                             response: 0.35,
-                            dampingFraction: 0.78
+                            dampingFraction: 0.8
                         )
                     ) {
                         selectedTab = tab
                     }
+
                 } label: {
 
                     VStack(spacing: 5) {
@@ -122,8 +135,8 @@ struct TabbarView: View {
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(0.28),
-                                    Color.white.opacity(0.06),
+                                    Color.white.opacity(0.25),
+                                    Color.white.opacity(0.08),
                                     Color.clear
                                 ],
                                 startPoint: .topLeading,
@@ -135,7 +148,7 @@ struct TabbarView: View {
 
                     Capsule()
                         .strokeBorder(
-                            Color.white.opacity(0.55),
+                            Color.white.opacity(0.5),
                             lineWidth: 1
                         )
                 }
@@ -146,9 +159,5 @@ struct TabbarView: View {
                     y: 6
                 )
         }
-        .animation(
-            .spring(response: 0.35, dampingFraction: 0.8),
-            value: selectedTab
-        )
     }
 }
