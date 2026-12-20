@@ -1,35 +1,65 @@
-# SignZ — Feather-based iOS IPA Manager
+<div align="center">
+  <img src="assets/signz-logo.png" width="180" alt="SignZ Logo">
 
-SignZ is a UI-branded derivative of Feather. This source tree preserves Feather's application architecture and signing workflow while applying a SignZ visual identity.
+SignZ
 
-## What changed
-- App display name changed to **SignZ**.
-- Version set to **1.0.0**.
-- Replaced the standard iPhone tab bar presentation with a compact translucent SignZ tab bar.
-- Updated the default accent from purple to blue.
-- Updated the About screen's visible app name.
+A Beautiful iOS IPA Signing App
 
-## What was intentionally preserved
-- Feather's signing, certificate, provisioning profile, entitlements, dylib, framework, tweak, and app-modification logic.
-- Repository/source management and app browsing.
-- IPA import, library, installation and export flows.
-- Existing Core Data model and storage layout.
-- Existing `Feather.*` UserDefaults keys, URL scheme, bundle identifier and document folder names to avoid breaking upgrades and integrations.
+Được phát triển bởi Tunzg
 
-## Included local packages
-- `Zsign/`: signing and Mach-O support package supplied with this project.
-- `IDeviceKitten/`: device communication Swift package supplied with this project.
-- `NimbleKit/` and `AltSourceKit/`: Feather's local packages.
+</div>
 
-The local package folders are included in this archive; `.gitmodules` was removed so Git does not treat these vendored folders as empty submodules.
+────────
 
-## Build
-Open `Feather.xcworkspace` in Xcode on macOS, select the Feather scheme, choose an iOS device or generic iOS destination, configure your Apple development team and signing settings, then build/archive.
+Giới thiệu
 
-The GitHub Actions workflow in `.github/workflows/signz-build.yml` builds the iOS app on a macOS runner. A valid Apple signing certificate and provisioning profile are still required for a distributable signed IPA. This source archive has not been compiled in this environment, so the first Xcode/GitHub Actions run must be treated as the build verification step.
+SignZ là ứng dụng iOS được phát triển dựa trên mã nguồn mở Feather, với mục tiêu mang đến giao diện mới hiện đại, trực quan và tối ưu trải nghiệm sử dụng trên iPhone.
 
-## Branding assets
-The existing Feather app icon assets are retained because no SignZ icon asset was included with the supplied files. Replace the images in `Feather/Resources/Assets.xcassets/AppIcon.appiconset/` when the final SignZ logo is available.
+Dự án được Tunzg tùy chỉnh và phát triển, tập trung vào việc làm mới giao diện nhưng vẫn duy trì các tính năng và logic cốt lõi của Feather.
 
-## Upstream and licenses
-This project is based on the Feather source supplied by the user. Preserve the upstream license and attribution files. Review the licenses in each included dependency before redistribution.
+Tính năng
+
+• Quản lý và nhập tệp IPA.
+• Quản lý chứng chỉ ký ứng dụng.
+• Ký ứng dụng iOS.
+• Quản lý nguồn ứng dụng.
+• Quản lý thư viện ứng dụng.
+• Tùy chỉnh cấu hình ký.
+• Hỗ trợ các thành phần Dylib, Framework và Entitlements theo khả năng của nền tảng gốc.
+
+Giao diện
+
+SignZ hướng đến phong cách giao diện iOS hiện đại:
+
+• Thiết kế tối giản, dễ sử dụng.
+• Tông màu xanh đặc trưng SignZ.
+• Hiệu ứng Liquid Glass tinh tế.
+• Bố cục tối ưu cho màn hình iPhone.
+
+Thông tin dự án
+
+|Thông tin     |Chi tiết|
+|--------------|--------|
+|Tên ứng dụng  |SignZ   |
+|Nhà phát triển|Tunzg   |
+|Nền tảng gốc  |Feather |
+|Ngôn ngữ chính|Swift   |
+|Giao diện     |SwiftUI |
+|Nền tảng      |iOS     |
+
+Lời cảm ơn
+
+SignZ được xây dựng dựa trên dự án mã nguồn mở Feather. Xin ghi nhận và tôn trọng công sức của tác giả cùng những người đóng góp cho dự án gốc.
+
+Bản quyền
+
+SignZ là phiên bản được tùy chỉnh và phát triển từ Feather. Các điều khoản giấy phép và thông báo bản quyền của dự án gốc vẫn được giữ nguyên theo giấy phép áp dụng.
+
+────────
+
+<div align="center">
+  **SignZ · Created by Tunzg**
+
+Made with passion for iOS.
+
+</div>
