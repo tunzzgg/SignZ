@@ -2,7 +2,8 @@
 //  SettingsView.swift
 //  SignZ / Feather
 //
-//  Compact settings layout with reserved space for the floating right-side tab bar.
+//  Compact settings layout. The trailing safe-area inset reserves room for
+//  the floating tab bar across the settings navigation stack.
 //
 
 import SwiftUI
@@ -23,7 +24,10 @@ struct SettingsView: View {
         animation: .snappy
     ) private var _certificates: FetchedResults<CertificatePair>
 
-    // Keep the same certificate selection behavior as the original Feather view.
+    // Reserve a little more room than the visible tab bar so rows and
+    // disclosure indicators never sit underneath it.
+    private let tabBarReservedWidth: CGFloat = 96
+
     private var selectedCertificate: CertificatePair? {
         guard _storedSelectedCert >= 0,
               _storedSelectedCert < _certificates.count else {
@@ -31,8 +35,6 @@ struct SettingsView: View {
         }
         return _certificates[_storedSelectedCert]
     }
-
-    private let tabBarReservedWidth: CGFloat = 88
 
     var body: some View {
         NBNavigationView(.localized("Settings")) {
@@ -44,17 +46,19 @@ struct SettingsView: View {
                 featuresSection
                 resetSection
             }
-            // Reserve a strip on the right for SignZ's floating vertical tab bar.
-            // This keeps rows, labels, and disclosure indicators from sitting underneath it.
-            .safeAreaInset(edge: .trailing, spacing: 0) {
-                Color.clear
-                    .frame(width: tabBarReservedWidth)
-                    .accessibilityHidden(true)
-            }
-            // Slightly smaller typography throughout Settings.
-            .font(.system(size: 15))
+            .font(.system(size: 14))
+            .listStyle(.insetGrouped)
             .tint(.accentColor)
         }
+        // Apply this to the navigation container, not just the root Form,
+        // so pushed settings pages also keep clear of the right-side bar.
+        .safeAreaInset(edge: .trailing, spacing: 0) {
+            Color.clear
+                .frame(width: tabBarReservedWidth)
+                .accessibilityHidden(true)
+        }
+        .font(.system(size: 14))
+        .tint(.accentColor)
     }
 }
 
@@ -69,13 +73,14 @@ private extension SettingsView {
                         "About %@",
                         arguments: Bundle.main.name
                     ))
-                    .font(.system(size: 15, weight: .regular))
+                    .font(.system(size: 14, weight: .regular))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.9)
+                    .minimumScaleFactor(0.88)
                 } icon: {
-                    FRAppIconView(size: 22)
+                    FRAppIconView(size: 20)
                 }
-                .frame(minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .contentShape(Rectangle())
             }
         }
     }
@@ -96,13 +101,19 @@ private extension SettingsView {
         Section {
             NavigationLink(destination: DeviceUDIDView()) {
                 Label {
-                    Text("UDID thiáº¿t bá»")
-                        .font(.system(size: 15))
+                    // Use verbatim UTF-8 text so this Vietnamese label is not
+                    // passed through a stale/broken localization entry.
+                    Text(verbatim: "UDID thiáº¿t bá»")
+                        .font(.system(size: 14))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 } icon: {
                     Image(systemName: "iphone.gen3")
-                        .font(.system(size: 17, weight: .regular))
+                        .font(.system(size: 16, weight: .regular))
+                        .frame(width: 22)
                 }
-                .frame(minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .contentShape(Rectangle())
             }
         }
     }
@@ -111,10 +122,10 @@ private extension SettingsView {
         NBSection(.localized("Certificates")) {
             if let certificate = selectedCertificate {
                 CertificatesCellView(cert: certificate)
-                    .font(.system(size: 14))
+                    .font(.system(size: 13))
             } else {
                 Text(.localized("No Certificate"))
-                    .font(.system(size: 13))
+                    .font(.system(size: 12))
                     .foregroundColor(.secondary)
             }
 
@@ -125,7 +136,7 @@ private extension SettingsView {
             Text(.localized(
                 "Add and manage certificates used for signing applications."
             ))
-            .font(.system(size: 12))
+            .font(.system(size: 11))
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -147,7 +158,7 @@ private extension SettingsView {
             Text(.localized(
                 "Configure the apps way of installing, its zip compression levels, and custom modifications to apps."
             ))
-            .font(.system(size: 12))
+            .font(.system(size: 11))
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -162,7 +173,7 @@ private extension SettingsView {
             Text(.localized(
                 "Reset the applications sources, certificates, apps, and general contents."
             ))
-            .font(.system(size: 12))
+            .font(.system(size: 11))
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -173,21 +184,21 @@ private extension SettingsView {
     ) -> some View {
         Label {
             Text(.localized(title))
-                .font(.system(size: 15))
+                .font(.system(size: 14))
                 .lineLimit(1)
-                .minimumScaleFactor(0.88)
+                .minimumScaleFactor(0.86)
         } icon: {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .regular))
-                .frame(width: 23)
+                .font(.system(size: 16, weight: .regular))
+                .frame(width: 22)
         }
-        .frame(minHeight: 40)
+        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
         .contentShape(Rectangle())
     }
 }
 
 // MARK: - Optional directory shortcuts
-// Kept for compatibility with the existing project; this section is not shown by default.
+// Kept for compatibility with the existing project; not shown by default.
 
 extension SettingsView {
     @ViewBuilder
@@ -214,7 +225,7 @@ extension SettingsView {
             Text(.localized(
                 "All of the apps files are contained in the documents directory, here are some quick links to these."
             ))
-            .font(.system(size: 12))
+            .font(.system(size: 11))
         }
     }
 }
