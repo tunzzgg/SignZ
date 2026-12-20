@@ -2,8 +2,8 @@
 //  SettingsView.swift
 //  SignZ / Feather
 //
-//  Compact settings layout. The trailing safe-area inset reserves room for
-//  the floating tab bar across the settings navigation stack.
+//  Compact, left-aligned Settings screen.
+//  Keeps Feather's existing destinations and signing-related views intact.
 //
 
 import SwiftUI
@@ -13,8 +13,8 @@ import Darwin
 import IDeviceSwift
 
 struct SettingsView: View {
-    @AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
-    @State private var _currentIcon: String? = UIApplication.shared.alternateIconName
+    @AppStorage("feather.selectedCert") private var storedSelectedCert: Int = 0
+    @State private var currentIcon: String? = UIApplication.shared.alternateIconName
 
     @FetchRequest(
         entity: CertificatePair.entity(),
@@ -22,18 +22,18 @@ struct SettingsView: View {
             NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)
         ],
         animation: .snappy
-    ) private var _certificates: FetchedResults<CertificatePair>
+    ) private var certificates: FetchedResults<CertificatePair>
 
-    // Reserve a little more room than the visible tab bar so rows and
-    // disclosure indicators never sit underneath it.
-    private let tabBarReservedWidth: CGFloat = 96
+    // Space reserved for the floating tab bar on the right.
+    // This only protects Settings content; resize the tab-bar view itself
+    // in its own source file if the visible bar also needs to be smaller.
+    private let trailingBarInset: CGFloat = 76
 
     private var selectedCertificate: CertificatePair? {
-        guard _storedSelectedCert >= 0,
-              _storedSelectedCert < _certificates.count else {
+        guard certificates.indices.contains(storedSelectedCert) else {
             return nil
         }
-        return _certificates[_storedSelectedCert]
+        return certificates[storedSelectedCert]
     }
 
     var body: some View {
@@ -48,21 +48,22 @@ struct SettingsView: View {
             }
             .font(.system(size: 14))
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.visible)
+            .environment(\.defaultMinListRowHeight, 40)
             .tint(.accentColor)
         }
-        // Apply this to the navigation container, not just the root Form,
-        // so pushed settings pages also keep clear of the right-side bar.
+        // Apply to the navigation container so pushed Settings pages also
+        // keep clear of the floating tab bar.
         .safeAreaInset(edge: .trailing, spacing: 0) {
             Color.clear
-                .frame(width: tabBarReservedWidth)
+                .frame(width: trailingBarInset)
                 .accessibilityHidden(true)
         }
-        .font(.system(size: 14))
         .tint(.accentColor)
     }
 }
 
-// MARK: - Settings sections
+// MARK: - Sections
 
 private extension SettingsView {
     var aboutSection: some View {
@@ -73,27 +74,28 @@ private extension SettingsView {
                         "About %@",
                         arguments: Bundle.main.name
                     ))
-                    .font(.system(size: 14, weight: .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.88)
+                    .settingsPrimaryText()
                 } icon: {
                     FRAppIconView(size: 20)
+                        .frame(width: 24, height: 24)
                 }
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                .contentShape(Rectangle())
+                .settingsRowContent()
             }
+            .settingsRowInsets()
         }
     }
 
     var appearanceSection: some View {
         Section {
             NavigationLink(destination: AppearanceView()) {
-                settingsLabel("Appearance", systemImage: "paintbrush")
+                settingsRow("Appearance", symbol: "paintbrush")
             }
+            .settingsRowInsets()
 
-            NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
-                settingsLabel("App Icon", systemImage: "app.badge")
+            NavigationLink(destination: AppIconView(currentIcon: $currentIcon)) {
+                settingsRow("App Icon", symbol: "app.badge")
             }
+            .settingsRowInsets()
         }
     }
 
@@ -101,20 +103,17 @@ private extension SettingsView {
         Section {
             NavigationLink(destination: DeviceUDIDView()) {
                 Label {
-                    // Use verbatim UTF-8 text so this Vietnamese label is not
-                    // passed through a stale/broken localization entry.
-                    Text(verbatim: "UDID thiáº¿t bá»")
-                        .font(.system(size: 14))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                    // Use explicit Unicode scalars so this label cannot become
+                    // mojibake if the source file's encoding is changed.
+                    Text(verbatim: "UDID thi\u{1EBF}t b\u{1ECB}")
+                        .settingsPrimaryText()
                 } icon: {
                     Image(systemName: "iphone.gen3")
-                        .font(.system(size: 16, weight: .regular))
-                        .frame(width: 22)
+                        .settingsSymbol()
                 }
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                .contentShape(Rectangle())
+                .settingsRowContent()
             }
+            .settingsRowInsets()
         }
     }
 
@@ -123,82 +122,117 @@ private extension SettingsView {
             if let certificate = selectedCertificate {
                 CertificatesCellView(cert: certificate)
                     .font(.system(size: 13))
+                    .padding(.vertical, 2)
             } else {
                 Text(.localized("No Certificate"))
                     .font(.system(size: 12))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 2)
             }
 
             NavigationLink(destination: CertificatesView()) {
-                settingsLabel("Certificates", systemImage: "checkmark.seal")
+                settingsRow("Certificates", symbol: "checkmark.seal")
             }
+            .settingsRowInsets()
         } footer: {
             Text(.localized(
                 "Add and manage certificates used for signing applications."
             ))
-            .font(.system(size: 11))
-            .fixedSize(horizontal: false, vertical: true)
+            .settingsFooterText()
         }
     }
 
     var featuresSection: some View {
         NBSection(.localized("Features")) {
             NavigationLink(destination: ConfigurationView()) {
-                settingsLabel("Signing Options", systemImage: "signature")
+                settingsRow("Signing Options", symbol: "signature")
             }
+            .settingsRowInsets()
 
             NavigationLink(destination: ArchiveView()) {
-                settingsLabel("Archive & Compression", systemImage: "archivebox")
+                settingsRow("Archive & Compression", symbol: "archivebox")
             }
+            .settingsRowInsets()
 
             NavigationLink(destination: InstallationView()) {
-                settingsLabel("Installation", systemImage: "arrow.down.circle")
+                settingsRow("Installation", symbol: "arrow.down.circle")
             }
+            .settingsRowInsets()
         } footer: {
             Text(.localized(
-                "Configure the apps way of installing, its zip compression levels, and custom modifications to apps."
+                "Configure the installation method, ZIP compression level, and custom app modifications."
             ))
-            .font(.system(size: 11))
-            .fixedSize(horizontal: false, vertical: true)
+            .settingsFooterText()
         }
     }
 
     var resetSection: some View {
         Section {
             NavigationLink(destination: ResetView()) {
-                settingsLabel("Reset", systemImage: "trash")
+                settingsRow("Reset", symbol: "trash")
                     .foregroundStyle(.primary)
             }
+            .settingsRowInsets()
         } footer: {
             Text(.localized(
-                "Reset the applications sources, certificates, apps, and general contents."
+                "Reset sources, certificates, signed apps, imported apps, and other app data."
             ))
-            .font(.system(size: 11))
-            .fixedSize(horizontal: false, vertical: true)
+            .settingsFooterText()
         }
     }
 
-    func settingsLabel(
-        _ title: String,
-        systemImage: String
-    ) -> some View {
+    func settingsRow(_ title: String, symbol: String) -> some View {
         Label {
             Text(.localized(title))
-                .font(.system(size: 14))
-                .lineLimit(1)
-                .minimumScaleFactor(0.86)
+                .settingsPrimaryText()
         } icon: {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .regular))
-                .frame(width: 22)
+            Image(systemName: symbol)
+                .settingsSymbol()
         }
-        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-        .contentShape(Rectangle())
+        .settingsRowContent()
+    }
+}
+
+// MARK: - Shared compact styling
+
+private extension View {
+    func settingsPrimaryText() -> some View {
+        self
+            .font(.system(size: 14, weight: .regular))
+            .lineLimit(1)
+            .minimumScaleFactor(0.82)
+    }
+
+    func settingsSymbol() -> some View {
+        self
+            .font(.system(size: 16, weight: .regular))
+            .symbolRenderingMode(.hierarchical)
+            .frame(width: 22)
+            .foregroundStyle(Color.accentColor)
+    }
+
+    func settingsRowContent() -> some View {
+        self
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+
+    func settingsRowInsets() -> some View {
+        self.listRowInsets(
+            EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 8)
+        )
+    }
+
+    func settingsFooterText() -> some View {
+        self
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 // MARK: - Optional directory shortcuts
-// Kept for compatibility with the existing project; not shown by default.
+// Kept for compatibility with the existing project; not shown in the UI.
 
 extension SettingsView {
     @ViewBuilder
@@ -223,9 +257,9 @@ extension SettingsView {
             }
         } footer: {
             Text(.localized(
-                "All of the apps files are contained in the documents directory, here are some quick links to these."
+                "All app files are contained in the documents directory. These shortcuts open the related folders."
             ))
-            .font(.system(size: 11))
+            .settingsFooterText()
         }
     }
 }
