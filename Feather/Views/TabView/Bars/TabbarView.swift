@@ -27,9 +27,7 @@ struct TabbarView: View {
         .tint(accent)
         .safeAreaInset(edge: .bottom, spacing: 0) {
     signZTabBar
-        .background {
-            Color(uiColor: .systemBackground)
-                .ignoresSafeArea(edges: .bottom)
+       .background(Color.clear)
         }
 }
     }
@@ -74,9 +72,7 @@ struct TabbarView: View {
         .padding(.horizontal, 22)
         .padding(.top, 7)
         .padding(.bottom, 5)
-        .background {
-    Color(uiColor: .systemBackground)
-        .ignoresSafeArea(edges: .bottom)
+        .background(.ultraThinMaterial, in: Capsule())
 }
     }
 }
