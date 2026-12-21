@@ -1,9 +1,13 @@
 import SwiftUI
 import UIKit
 
+/// Thanh điều hướng dạng rail dọc bên phải với các nút hiệu ứng kính mờ (glass)
+/// và huy hiệu hiển thị số ngày còn lại của chứng chỉ đang chọn.
 struct TabbarView: View {
+    // MARK: - Trạng thái & dữ liệu
+
     @State private var selectedTab: TabEnum = .sources
-    @AppStorage("feather.selectedCert") private var selectedCert: Int = 0
+    @AppStorage("feather.selectedCert") private var selectedCertIndex: Int = 0
 
     @FetchRequest(
         entity: CertificatePair.entity(),
@@ -12,47 +16,67 @@ struct TabbarView: View {
     )
     private var certificates: FetchedResults<CertificatePair>
 
-    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+    // MARK: - Hằng số giao diện
+
+    private let accentColor = Color(red: 0.12, green: 0.39, blue: 0.92)
     private let railWidth: CGFloat = 64
+    private let secondsPerDay: TimeInterval = 86_400
+
+    private var backgroundColor: Color {
+        Color(uiColor: .systemGroupedBackground)
+    }
+
+    // MARK: - Thân giao diện
 
     var body: some View {
         HStack(spacing: 0) {
-            ZStack {
-                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
-                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
-                    if selectedTab == item.element {
-                        TabEnum.view(for: item.element)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color(uiColor: .systemGroupedBackground))
-                            .transition(.opacity)
-                            .zIndex(1)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(uiColor: .systemGroupedBackground))
-            .clipped()
-
-            VStack(spacing: 12) {
-                Spacer(minLength: 0)
-                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
-                    glassTabButton(for: item.element)
-                }
-            }
-            .frame(width: railWidth)
-            .frame(maxHeight: .infinity)
-            .padding(.bottom, 28)
-            .background(Color.clear)
+            contentArea
+            tabRail
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(backgroundColor)
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .tint(accent)
+        .tint(accentColor)
+    }
+
+    // MARK: - Khu vực nội dung chính
+
+    private var contentArea: some View {
+        ZStack {
+            backgroundColor.ignoresSafeArea()
+
+            // Giữ đúng một tab hiển thị ở thời điểm hiện tại để tránh khởi tạo thừa view.
+            TabEnum.view(for: selectedTab)
+                .id(selectedTab)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(backgroundColor)
+                .transition(.opacity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(backgroundColor)
+        .clipped()
         .animation(.easeInOut(duration: 0.22), value: selectedTab)
+    }
+
+    // MARK: - Cột nút điều hướng bên phải
+
+    private var tabRail: some View {
+        VStack(spacing: 12) {
+            Spacer(minLength: 0)
+
+            ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+                glassTabButton(for: tab)
+            }
+        }
+        .frame(width: railWidth)
+        .frame(maxHeight: .infinity)
+        .padding(.bottom, 28)
+        .background(Color.clear)
     }
 
     private func glassTabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
+
         return Button {
             withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
                 selectedTab = tab
@@ -61,7 +85,7 @@ struct TabbarView: View {
             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
                 .font(.system(size: 18, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(isSelected ? accent : Color.secondary)
+                .foregroundStyle(isSelected ? accentColor : Color.secondary)
                 .frame(width: 44, height: 44)
                 .background {
                     Circle()
@@ -72,12 +96,17 @@ struct TabbarView: View {
                                 lineWidth: 0.8
                             )
                         }
-                        .shadow(color: accent.opacity(isSelected ? 0.12 : 0.035),
-                                radius: 7, x: 0, y: 3)
+                        .shadow(
+                            color: accentColor.opacity(isSelected ? 0.12 : 0.035),
+                            radius: 7,
+                            x: 0,
+                            y: 3
+                        )
                 }
                 .overlay(alignment: .topTrailing) {
                     if tab == .certificates {
-                        certificateDaysBadge.offset(x: 7, y: -7)
+                        certificateDaysBadge
+                            .offset(x: 5, y: -5)
                     }
                 }
                 .scaleEffect(isSelected ? 1.03 : 1.0)
@@ -85,36 +114,68 @@ struct TabbarView: View {
         }
         .buttonStyle(.plain)
         .frame(width: 48, height: 48)
-        .accessibilityLabel(tab.rawValue)
+        .accessibilityLabel(tab.localizedTitle)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    // MARK: - Huy hiệu chứng chỉ
+
     @ViewBuilder
     private var certificateDaysBadge: some View {
-        if certificates.indices.contains(selectedCert) {
-            let certificate = certificates[selectedCert]
-            if certificate.revoked == true {
-                badgeView(text: "!", color: .red)
+        if certificates.indices.contains(selectedCertIndex) {
+            let certificate = certificates[selectedCertIndex]
+
+            if certificate.revoked {
+                badgeView(
+                    text: "!",
+                    color: .red,
+                    accessibilityLabel: "Chứng chỉ đã bị thu hồi"
+                )
             } else if let expiration = certificate.expiration {
                 let remaining = expiration.timeIntervalSinceNow
-                let days = Int(remaining / 86_400)
+                let isExpired = remaining <= 0
+                let daysLeft = isExpired ? 0 : max(0, Int(remaining / secondsPerDay))
+                let badgeColor: Color = isExpired ? .red : Color.expiration(days: daysLeft)
+
                 badgeView(
-                    text: remaining <= 0 ? "0" : "\\(max(0, days))",
-                    color: remaining <= 0 ? .red : Color.expiration(days: days)
+                    text: "\(daysLeft)",
+                    color: badgeColor,
+                    accessibilityLabel: isExpired
+                        ? "Chứng chỉ đã hết hạn"
+                        : "Chứng chỉ còn \(daysLeft) ngày"
                 )
             }
         }
     }
 
-    private func badgeView(text: String, color: Color) -> some View {
+    private func badgeView(text: String, color: Color, accessibilityLabel: String) -> some View {
         Text(text)
-            .font(.system(size: 9, weight: .bold))
+            .font(.system(size: 9, weight: .bold, design: .rounded))
+            .monospacedDigit()
             .foregroundStyle(.white)
-            .padding(.horizontal, 5)
             .frame(minWidth: 17, minHeight: 17)
+            .padding(.horizontal, 3)
             .background(color, in: Capsule())
             .overlay {
-                Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+                Capsule()
+                    .strokeBorder(Color.white.opacity(0.9), lineWidth: 1)
             }
+            .fixedSize()
+            .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+// MARK: - Hỗ trợ tiếng Việt cho TabEnum
+
+private extension TabEnum {
+    var localizedTitle: String {
+        switch self {
+        case .sources:
+            return "Nguồn"
+        case .certificates:
+            return "Chứng chỉ"
+        default:
+            return rawValue
+        }
     }
 }
