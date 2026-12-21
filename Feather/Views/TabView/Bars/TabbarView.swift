@@ -2,7 +2,7 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  Icon-only circular Liquid Glass tab bar anchored to the bottom-right.
+//  Two-pane layout: app content on the left, icon-only Liquid Glass tab rail on the right.
 //
 
 import SwiftUI
@@ -10,52 +10,61 @@ import UIKit
 
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
+
     private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+    private let railWidth: CGFloat = 76
 
     var body: some View {
-        GeometryReader { geometry in
+        HStack(spacing: 0) {
+            // LEFT PANE — the selected Feather screen gets its own full-width area.
             ZStack {
-                // Current Feather page.
-                ZStack {
-                    ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-                        if selectedTab == tab {
-                            TabEnum.view(for: tab)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .transition(.opacity)
-                                .zIndex(0)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Color(uiColor: .systemGroupedBackground)
 
-                // Anchor the compact icon rail to the actual bottom-right
-                // of the available screen area, not the content's intrinsic height.
-                VStack(spacing: 12) {
-                    ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-                        iconButton(for: tab)
+                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
+                    if selectedTab == item.element {
+                        TabEnum.view(for: item.element)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .transition(.opacity)
+                            .zIndex(1)
                     }
                 }
-                .padding(.trailing, 12)
-                .position(
-                    x: geometry.size.width - 38,
-                    y: geometry.size.height - 105
-                )
-                .zIndex(20)
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .background(Color(uiColor: .systemBackground))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+
+            // Subtle divider makes the two areas visually distinct.
+            Rectangle()
+                .fill(Color.primary.opacity(0.07))
+                .frame(width: 0.5)
+
+            // RIGHT PANE — dedicated navigation column; never overlays page content.
+            VStack(spacing: 15) {
+                Spacer(minLength: 0)
+
+                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
+                    tabButton(for: item.element)
+                }
+            }
+            .padding(.bottom, 86)
+            .frame(width: railWidth, maxHeight: .infinity)
+            .background {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .overlay(alignment: .leading) {
+                        Rectangle()
+                            .fill(Color.white.opacity(0.55))
+                            .frame(width: 0.7)
+                    }
+            }
         }
-        .ignoresSafeArea(edges: .bottom)
-        .safeAreaInset(edge: .trailing, spacing: 0) {
-            Color.clear
-                .frame(width: 76)
-                .accessibilityHidden(true)
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .tint(accent)
         .animation(.easeInOut(duration: 0.2), value: selectedTab)
     }
 
-    private func iconButton(for tab: TabEnum) -> some View {
+    private func tabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
 
         return Button {
@@ -64,10 +73,10 @@ struct TabbarView: View {
             }
         } label: {
             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                .font(.system(size: 19, weight: isSelected ? .semibold : .medium))
+                .font(.system(size: 20, weight: isSelected ? .semibold : .medium))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(isSelected ? accent : Color.secondary)
-                .frame(width: 48, height: 48)
+                .frame(width: 50, height: 50)
                 .background {
                     Circle()
                         .fill(.ultraThinMaterial)
@@ -75,9 +84,9 @@ struct TabbarView: View {
                             Circle().fill(
                                 LinearGradient(
                                     colors: [
-                                        Color.white.opacity(isSelected ? 0.58 : 0.40),
-                                        Color.white.opacity(0.10),
-                                        accent.opacity(isSelected ? 0.11 : 0.025)
+                                        Color.white.opacity(isSelected ? 0.70 : 0.48),
+                                        Color.white.opacity(0.16),
+                                        accent.opacity(isSelected ? 0.12 : 0.035)
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -86,13 +95,13 @@ struct TabbarView: View {
                         }
                         .overlay {
                             Circle().strokeBorder(
-                                Color.white.opacity(isSelected ? 0.90 : 0.68),
+                                Color.white.opacity(isSelected ? 0.95 : 0.72),
                                 lineWidth: 1
                             )
                         }
                         .shadow(
-                            color: accent.opacity(isSelected ? 0.17 : 0.055),
-                            radius: 8,
+                            color: accent.opacity(isSelected ? 0.18 : 0.07),
+                            radius: isSelected ? 10 : 6,
                             x: 0,
                             y: 3
                         )
@@ -100,7 +109,6 @@ struct TabbarView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        // Keep VoiceOver labels even though visible text labels are removed.
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
