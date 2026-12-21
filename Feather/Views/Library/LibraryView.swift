@@ -19,21 +19,20 @@ struct LibraryView: View {
 	@State private var _selectedInstallAppPresenting: AnyApp?
 	@State private var _isImportingPresenting = false
 	@State private var _isDownloadingPresenting = false
-	@State private var _alertDownloadString: String = "" // for _isDownloadingPresenting
+	@State private var _alertDownloadString: String = "" // cho _isDownloadingPresenting
 	@State private var _updateCheckRotation = 0.0
 	@State private var _isUpdateCheckCompleteVisible = false
 	
-	// MARK: Selection State
+	// MARK: Trạng thái lựa chọn
 	@State private var _selectedAppUUIDs: Set<String> = []
 	@State private var _editMode: EditMode = .inactive
 	
 	@State private var _searchText = ""
 	@State private var _selectedScope: Scope = .all
 	
-	
 	@Namespace private var _namespace
 	
-	// horror
+	// Lọc và sắp xếp ứng dụng
 	private func filteredAndSortedApps<T>(from apps: FetchedResults<T>) -> [T] where T: NSManagedObject {
 		apps.filter {
 			_searchText.isEmpty ||
@@ -49,7 +48,7 @@ struct LibraryView: View {
 		filteredAndSortedApps(from: _importedApps)
 	}
 	
-	// MARK: Fetch
+	// MARK: Truy vấn dữ liệu (Fetch)
 	@FetchRequest(
 		entity: Signed.entity(),
 		sortDescriptors: [NSSortDescriptor(keyPath: \Signed.date, ascending: false)],
@@ -68,144 +67,136 @@ struct LibraryView: View {
 		animation: .snappy
 	) private var _sources: FetchedResults<AltSource>
 	
-	// MARK: Body
+	// MARK: Giao diện chính (Body)
 	var body: some View {
-		NBNavigationView(.localized("Library")) {
+		NBNavigationView("Thư Viện") {
 			HStack(alignment: .top, spacing: 10) {
-				// Cá»t trÃ¡i: cÃ¡c IPA ÄÃ£ nháº­p, Äang chá» kÃ½
+				// Cột trái: Các ứng dụng IPA đã nhập, đang chờ ký
 				if _selectedScope == .all || _selectedScope == .imported {
-				VStack(alignment: .leading, spacing: 10) {
-					HStack(spacing: 5) {
-						Text("Nhậ­p File")
-							.font(.system(size: 15, weight: .semibold))
-						Spacer(minLength: 0)
-						Text("\(_filteredImportedApps.count)")
-							.font(.system(size: 12, weight: .medium))
-							.foregroundStyle(.secondary)
-					}
-					.padding(.horizontal, 2)
+					VStack(alignment: .leading, spacing: 10) {
+						HStack(spacing: 5) {
+							Text("Nhập File")
+								.font(.system(size: 15, weight: .semibold))
+							Spacer(minLength: 0)
+							Text("\(_filteredImportedApps.count)")
+								.font(.system(size: 12, weight: .medium))
+								.foregroundStyle(.secondary)
+						}
+						.padding(.horizontal, 2)
 
-					ScrollView {
-						LazyVStack(spacing: 9) {
-							if _filteredImportedApps.isEmpty {
-								VStack(spacing: 7) {
-									Image(systemName: "tray")
-										.font(.system(size: 23))
-										.foregroundStyle(.secondary)
-									Text("Chưa Có File IPA")
-									.font(.system(size: 12, weight: .medium))
-										.foregroundStyle(.secondary)
-								}
-								.frame(maxWidth: .infinity)
-								.padding(.vertical, 24)
-								.background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-							} else {
-								ForEach(_filteredImportedApps, id: \.uuid) { app in
-									LibraryCellView(
-										app: app,
-										selectedInfoAppPresenting: $_selectedInfoAppPresenting,
-										selectedSigningAppPresenting: $_selectedSigningAppPresenting,
-										selectedInstallAppPresenting: $_selectedInstallAppPresenting,
-										selectedAppUUIDs: $_selectedAppUUIDs
-									)
-									.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+						ScrollView {
+							LazyVStack(spacing: 9) {
+								if _filteredImportedApps.isEmpty {
+									VStack(spacing: 7) {
+										Image(systemName: "tray")
+											.font(.system(size: 23))
+											.foregroundStyle(.secondary)
+										Text("Không Có Ứng Dụng")
+											.font(.system(size: 12, weight: .medium))
+											.foregroundStyle(.secondary)
+										Text("Bắt đầu bằng cách nhập tệp IPA đầu tiên.")
+											.font(.system(size: 11))
+											.foregroundStyle(.secondary)
+											.multilineTextAlignment(.center)
+									}
+									.frame(maxWidth: .infinity)
+									.padding(.vertical, 24)
+									.background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+								} else {
+									ForEach(_filteredImportedApps, id: \.uuid) { app in
+										LibraryCellView(
+											app: app,
+											selectedInfoAppPresenting: $_selectedInfoAppPresenting,
+											selectedSigningAppPresenting: $_selectedSigningAppPresenting,
+											selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+											selectedAppUUIDs: $_selectedAppUUIDs
+										)
+										.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+									}
 								}
 							}
 						}
+						.scrollIndicators(.hidden)
 					}
-					.scrollIndicators(.hidden)
-				}
-				.frame(maxWidth: .infinity, alignment: .topLeading)
-				.frame(minWidth: 0)
+					.frame(maxWidth: .infinity, alignment: .topLeading)
+					.frame(minWidth: 0)
 				}
 
-				// Cá»t pháº£i: cÃ¡c IPA ÄÃ£ kÃ½
+				// Cột phải: Các ứng dụng IPA đã ký
 				if _selectedScope == .all || _selectedScope == .signed {
-				VStack(alignment: .leading, spacing: 10) {
-					HStack(spacing: 5) {
-						Text("Đã Ký")
-							.font(.system(size: 15, weight: .semibold))
-						Spacer(minLength: 0)
-						Text("\(_filteredSignedApps.count)")
-							.font(.system(size: 12, weight: .medium))
-							.foregroundStyle(.secondary)
-					}
-					.padding(.horizontal, 2)
+					VStack(alignment: .leading, spacing: 10) {
+						HStack(spacing: 5) {
+							Text("Đã Ký")
+								.font(.system(size: 15, weight: .semibold))
+							Spacer(minLength: 0)
+							Text("\(_filteredSignedApps.count)")
+								.font(.system(size: 12, weight: .medium))
+								.foregroundStyle(.secondary)
+						}
+						.padding(.horizontal, 2)
 
-					ScrollView {
-						LazyVStack(spacing: 9) {
-							if _filteredSignedApps.isEmpty {
-								VStack(spacing: 7) {
-									Image(systemName: "checkmark.seal")
-										.font(.system(size: 23))
-										.foregroundStyle(.secondary)
-									Text("Chưa Có IPA Đã Ký")
-									.font(.system(size: 12, weight: .medium))
-										.foregroundStyle(.secondary)
-								}
-								.frame(maxWidth: .infinity)
-								.padding(.vertical, 24)
-								.background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-							} else {
-								ForEach(_filteredSignedApps, id: \.uuid) { app in
-									LibraryCellView(
-										app: app,
-										selectedInfoAppPresenting: $_selectedInfoAppPresenting,
-										selectedSigningAppPresenting: $_selectedSigningAppPresenting,
-										selectedInstallAppPresenting: $_selectedInstallAppPresenting,
-										selectedAppUUIDs: $_selectedAppUUIDs
-									)
-									.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+						ScrollView {
+							LazyVStack(spacing: 9) {
+								if _filteredSignedApps.isEmpty {
+									VStack(spacing: 7) {
+										Image(systemName: "checkmark.seal")
+											.font(.system(size: 23))
+											.foregroundStyle(.secondary)
+										Text("Chưa Có IPA Đã Ký")
+											.font(.system(size: 12, weight: .medium))
+											.foregroundStyle(.secondary)
+										Text("Ứng dụng sau khi ký sẽ xuất hiện tại đây.")
+											.font(.system(size: 11))
+											.foregroundStyle(.secondary)
+											.multilineTextAlignment(.center)
+									}
+									.frame(maxWidth: .infinity)
+									.padding(.vertical, 24)
+									.background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+								} else {
+									ForEach(_filteredSignedApps, id: \.uuid) { app in
+										LibraryCellView(
+											app: app,
+											selectedInfoAppPresenting: $_selectedInfoAppPresenting,
+											selectedSigningAppPresenting: $_selectedSigningAppPresenting,
+											selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+											selectedAppUUIDs: $_selectedAppUUIDs
+										)
+										.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+									}
 								}
 							}
 						}
+						.scrollIndicators(.hidden)
 					}
-					.scrollIndicators(.hidden)
-				}
-				.frame(maxWidth: .infinity, alignment: .topLeading)
-				.frame(minWidth: 0)
+					.frame(maxWidth: .infinity, alignment: .topLeading)
+					.frame(minWidth: 0)
 				}
 			}
 			.padding(.horizontal, 10)
 			.padding(.top, 10)
 			.font(.system(size: 13))
-			.searchable(text: $_searchText, placement: .platform())
+			.searchable(text: $_searchText, placement: .platform(), prompt: "Tìm kiếm ứng dụng...")
 			.compatSearchScopes($_selectedScope) {
 				ForEach(Scope.allCases, id: \.self) { scope in
 					Text(scope.displayName).tag(scope)
 				}
 			}
 			.scrollDismissesKeyboard(.interactively)
-			.overlay {
-				if
-					_filteredSignedApps.isEmpty,
-					_filteredImportedApps.isEmpty
-				{
-					if #available(iOS 17, *) {
-						ContentUnavailableView {
-							Label(.localized("No Apps"), systemImage: "questionmark.app.fill")
-								.font(.system(size: 16, weight: .semibold))
-						} description: {
-							Text(.localized("Get started by importing your first IPA file."))
-								.font(.system(size: 12))
-						} actions: {
-							Menu {
-								_importActions()
-							} label: {
-								NBButton(.localized("Import"), style: .text)
-							}
-						}
-					}
-				}
-			}
 			.toolbar {
 				ToolbarItem(placement: .topBarLeading) {
-					EditButton()
+					Button {
+						withAnimation {
+							_editMode = _editMode.isEditing ? .inactive : .active
+						}
+					} label: {
+						Text(_editMode.isEditing ? "Xong" : "Sửa")
+					}
 				}
 				
 				if _editMode.isEditing {
 					NBToolbarButton(
-						.localized("Delete"),
+						"Xóa",
 						systemImage: "trash",
 						isDisabled: _selectedAppUUIDs.isEmpty
 					) {
@@ -228,7 +219,7 @@ struct LibraryView: View {
 								)
 						}
 						.disabled(updateManager.isChecking)
-						.accessibilityLabel(.localized("Check for Updates"))
+						.accessibilityLabel("Kiểm tra cập nhật")
 					}
 					
 					NBToolbarMenu(
@@ -269,7 +260,7 @@ struct LibraryView: View {
 			#else
 			.sheet(isPresented: $_isImportingPresenting) {
 				FileImporterRepresentableView(
-					allowedContentTypes:  [.ipa, .tipa],
+					allowedContentTypes: [.ipa, .tipa],
 					allowsMultipleSelection: true,
 					onDocumentsPicked: { urls in
 						guard !urls.isEmpty else { return }
@@ -284,13 +275,13 @@ struct LibraryView: View {
 				.ignoresSafeArea()
 			}
 			#endif
-			.alert(.localized("Import from URL"), isPresented: $_isDownloadingPresenting) {
-				TextField(.localized("URL"), text: $_alertDownloadString)
+			.alert("Nhập từ URL", isPresented: $_isDownloadingPresenting) {
+				TextField("Đường dẫn (URL)", text: $_alertDownloadString)
 					.textInputAutocapitalization(.never)
-				Button(.localized("Cancel"), role: .cancel) {
+				Button("Hủy", role: .cancel) {
 					_alertDownloadString = ""
 				}
-				Button(.localized("OK")) {
+				Button("OK") {
 					if let url = URL(string: _alertDownloadString) {
 						_ = downloadManager.startDownload(from: url, id: "FeatherManualDownload_\(UUID().uuidString)")
 					}
@@ -317,16 +308,16 @@ struct LibraryView: View {
 extension LibraryView {
 	@ViewBuilder
 	private func _importActions() -> some View {
-		Button(.localized("Import from Files"), systemImage: "folder") {
+		Button("Nhập từ Tệp", systemImage: "folder") {
 			_isImportingPresenting = true
 		}
-		Button(.localized("Import from URL"), systemImage: "globe") {
+		Button("Nhập từ URL", systemImage: "globe") {
 			_isDownloadingPresenting = true
 		}
 	}
 }
 
-// MARK: - Extension: Bulk Delete
+// MARK: - Extension: Xóa hàng loạt
 extension LibraryView {
 	private func _bulkDeleteSelectedApps() {
 		let selectedApps = _getAllApps().filter { app in
@@ -388,7 +379,7 @@ extension LibraryView {
 	}
 }
 
-// MARK: - Extension: View (Sort)
+// MARK: - Extension: View (Bộ lọc)
 extension LibraryView {
 	enum Scope: CaseIterable {
 		case all
@@ -397,9 +388,9 @@ extension LibraryView {
 		
 		var displayName: String {
 			switch self {
-			case .all: return .localized("All")
-			case .signed: return .localized("Signed")
-			case .imported: return .localized("Imported")
+			case .all: return "Tất cả"
+			case .signed: return "Đã ký"
+			case .imported: return "Đã nhập"
 			}
 		}
 	}
