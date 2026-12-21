@@ -71,53 +71,77 @@ struct LibraryView: View {
 	// MARK: Body
 	var body: some View {
 		NBNavigationView(.localized("Library")) {
-			NBListAdaptable {
-				if
-					!_filteredSignedApps.isEmpty,
-					_selectedScope == .all || _selectedScope == .signed
-				{
-					NBSection(
-						.localized("Signed"),
-						secondary: _filteredSignedApps.count.description
-					) {
-						ForEach(_filteredSignedApps, id: \.uuid) { app in
-							LibraryCellView(
-								app: app,
-								selectedInfoAppPresenting: $_selectedInfoAppPresenting,
-								selectedSigningAppPresenting: $_selectedSigningAppPresenting,
-								selectedInstallAppPresenting: $_selectedInstallAppPresenting,
-								selectedAppUUIDs: $_selectedAppUUIDs
-							)
-							.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+			HStack(alignment: .top, spacing: 10) {
+				// Cá»t trÃ¡i: cÃ¡c IPA ÄÃ£ nháº­p, Äang chá» kÃ½
+				if _selectedScope == .all || _selectedScope == .imported {
+				VStack(alignment: .leading, spacing: 10) {
+					HStack(spacing: 5) {
+						Text("Nháº­p File")
+							.font(.system(size: 15, weight: .semibold))
+						Spacer(minLength: 0)
+						Text("\(_filteredImportedApps.count)")
+							.font(.system(size: 12, weight: .medium))
+							.foregroundStyle(.secondary)
+					}
+					.padding(.horizontal, 2)
+
+					ScrollView {
+						LazyVStack(spacing: 9) {
+							ForEach(_filteredImportedApps, id: \\.uuid) { app in
+								LibraryCellView(
+									app: app,
+									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
+									selectedSigningAppPresenting: $_selectedSigningAppPresenting,
+									selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+									selectedAppUUIDs: $_selectedAppUUIDs
+								)
+								.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+							}
 						}
 					}
+					.scrollIndicators(.hidden)
 				}
-				
-				if
-					!_filteredImportedApps.isEmpty,
-					_selectedScope == .all || _selectedScope == .imported
-				{
-					NBSection(
-						.localized("Imported"),
-						secondary: _filteredImportedApps.count.description
-					) {
-						ForEach(_filteredImportedApps, id: \.uuid) { app in
-							LibraryCellView(
-								app: app,
-								selectedInfoAppPresenting: $_selectedInfoAppPresenting,
-								selectedSigningAppPresenting: $_selectedSigningAppPresenting,
-								selectedInstallAppPresenting: $_selectedInstallAppPresenting,
-								selectedAppUUIDs: $_selectedAppUUIDs
-							)
-							.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+				.frame(maxWidth: .infinity, alignment: .topLeading)
+				}
+
+				// Cá»t pháº£i: cÃ¡c IPA ÄÃ£ kÃ½
+				if _selectedScope == .all || _selectedScope == .signed {
+				VStack(alignment: .leading, spacing: 10) {
+					HStack(spacing: 5) {
+						Text("ÄÃ£ KÃ½")
+							.font(.system(size: 15, weight: .semibold))
+						Spacer(minLength: 0)
+						Text("\(_filteredSignedApps.count)")
+							.font(.system(size: 12, weight: .medium))
+							.foregroundStyle(.secondary)
+					}
+					.padding(.horizontal, 2)
+
+					ScrollView {
+						LazyVStack(spacing: 9) {
+							ForEach(_filteredSignedApps, id: \\.uuid) { app in
+								LibraryCellView(
+									app: app,
+									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
+									selectedSigningAppPresenting: $_selectedSigningAppPresenting,
+									selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+									selectedAppUUIDs: $_selectedAppUUIDs
+								)
+								.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+							}
 						}
 					}
+					.scrollIndicators(.hidden)
+				}
+				.frame(maxWidth: .infinity, alignment: .topLeading)
 				}
 			}
+			.padding(.horizontal, 10)
+			.padding(.top, 10)
 			.font(.system(size: 13))
 			.searchable(text: $_searchText, placement: .platform())
 			.compatSearchScopes($_selectedScope) {
-				ForEach(Scope.allCases, id: \.displayName) { scope in
+				ForEach(Scope.allCases, id: \\.displayName) { scope in
 					Text(scope.displayName).tag(scope)
 				}
 			}
