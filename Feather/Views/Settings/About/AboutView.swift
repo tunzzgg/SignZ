@@ -10,7 +10,7 @@ struct AboutView: View {
     var body: some View {
         NBList(.localized("About")) {
 
-            // Thông tin SignZ - bố cục gọn bên trái
+            // Thông tin ứng dụng
             Section {
                 HStack(spacing: 12) {
                     FRAppIconView(size: 54)
@@ -34,52 +34,34 @@ struct AboutView: View {
             }
             .listRowBackground(EmptyView())
 
-            // Ghi công
+            // Ghi công - nhấn để liên hệ Admin
             NBSection(.localized("Credits")) {
-                HStack(spacing: 14) {
-                    Image("AdminAvatar")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 58, height: 58)
-                        .clipShape(Circle())
-                        .overlay {
-                            Circle().stroke(
-                                Color.primary.opacity(0.08),
-                                lineWidth: 1
-                            )
-                        }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Tunzg")
-                            .font(.headline)
-
-                        Text("Nhà phát triển")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 5)
-            }
-
-            // Liên hệ Admin
-            NBSection("Liên Hệ Admin") {
                 Link(destination: adminFacebookURL) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "link")
-                            .font(.system(size: 27))
-                            .foregroundStyle(Color.accentColor)
-                            .frame(width: 42)
+                    HStack(spacing: 14) {
+                        Image("AdminAvatar")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 58, height: 58)
+                            .clipShape(Circle())
+                            .overlay {
+                                Circle().stroke(
+                                    Color.primary.opacity(0.08),
+                                    lineWidth: 1
+                                )
+                            }
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Facebook")
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Tunzg")
                                 .font(.headline)
                                 .foregroundStyle(.primary)
 
-                            Text("Liên hệ quản trị viên SignZ")
+                            Text("Nhà phát triển")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+
+                            Text("Liên hệ Admin · Facebook")
+                                .font(.caption)
+                                .foregroundStyle(Color.accentColor)
                         }
 
                         Spacer(minLength: 0)
@@ -92,6 +74,9 @@ struct AboutView: View {
                     .padding(.vertical, 5)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(
+                    "Tunzg, Nhà phát triển. Mở trang Facebook quản trị viên."
+                )
             }
         }
     }
