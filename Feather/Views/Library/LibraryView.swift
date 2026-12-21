@@ -76,7 +76,7 @@ struct LibraryView: View {
 				if _selectedScope == .all || _selectedScope == .imported {
 				VStack(alignment: .leading, spacing: 10) {
 					HStack(spacing: 5) {
-						Text("Nháº­p File")
+						Text("Nhậ­p File")
 							.font(.system(size: 15, weight: .semibold))
 						Spacer(minLength: 0)
 						Text("\(_filteredImportedApps.count)")
@@ -87,28 +87,43 @@ struct LibraryView: View {
 
 					ScrollView {
 						LazyVStack(spacing: 9) {
-							ForEach(_filteredImportedApps, id: \.uuid) { app in
-								LibraryCellView(
-									app: app,
-									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
-									selectedSigningAppPresenting: $_selectedSigningAppPresenting,
-									selectedInstallAppPresenting: $_selectedInstallAppPresenting,
-									selectedAppUUIDs: $_selectedAppUUIDs
-								)
-								.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+							if _filteredImportedApps.isEmpty {
+								VStack(spacing: 7) {
+									Image(systemName: "tray")
+										.font(.system(size: 23))
+										.foregroundStyle(.secondary)
+									Text("Chưa Có File IPA")
+									.font(.system(size: 12, weight: .medium))
+										.foregroundStyle(.secondary)
+								}
+								.frame(maxWidth: .infinity)
+								.padding(.vertical, 24)
+								.background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+							} else {
+								ForEach(_filteredImportedApps, id: \.uuid) { app in
+									LibraryCellView(
+										app: app,
+										selectedInfoAppPresenting: $_selectedInfoAppPresenting,
+										selectedSigningAppPresenting: $_selectedSigningAppPresenting,
+										selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+										selectedAppUUIDs: $_selectedAppUUIDs
+									)
+									.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+								}
 							}
 						}
 					}
 					.scrollIndicators(.hidden)
 				}
 				.frame(maxWidth: .infinity, alignment: .topLeading)
+				.frame(minWidth: 0)
 				}
 
 				// Cá»t pháº£i: cÃ¡c IPA ÄÃ£ kÃ½
 				if _selectedScope == .all || _selectedScope == .signed {
 				VStack(alignment: .leading, spacing: 10) {
 					HStack(spacing: 5) {
-						Text("ÄÃ£ KÃ½")
+						Text("Đã Ký")
 							.font(.system(size: 15, weight: .semibold))
 						Spacer(minLength: 0)
 						Text("\(_filteredSignedApps.count)")
@@ -119,21 +134,36 @@ struct LibraryView: View {
 
 					ScrollView {
 						LazyVStack(spacing: 9) {
-							ForEach(_filteredSignedApps, id: \.uuid) { app in
-								LibraryCellView(
-									app: app,
-									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
-									selectedSigningAppPresenting: $_selectedSigningAppPresenting,
-									selectedInstallAppPresenting: $_selectedInstallAppPresenting,
-									selectedAppUUIDs: $_selectedAppUUIDs
-								)
-								.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+							if _filteredSignedApps.isEmpty {
+								VStack(spacing: 7) {
+									Image(systemName: "checkmark.seal")
+										.font(.system(size: 23))
+										.foregroundStyle(.secondary)
+									Text("Chưa Có IPA Đã Ký")
+									.font(.system(size: 12, weight: .medium))
+										.foregroundStyle(.secondary)
+								}
+								.frame(maxWidth: .infinity)
+								.padding(.vertical, 24)
+								.background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+							} else {
+								ForEach(_filteredSignedApps, id: \.uuid) { app in
+									LibraryCellView(
+										app: app,
+										selectedInfoAppPresenting: $_selectedInfoAppPresenting,
+										selectedSigningAppPresenting: $_selectedSigningAppPresenting,
+										selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+										selectedAppUUIDs: $_selectedAppUUIDs
+									)
+									.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+								}
 							}
 						}
 					}
 					.scrollIndicators(.hidden)
 				}
 				.frame(maxWidth: .infinity, alignment: .topLeading)
+				.frame(minWidth: 0)
 				}
 			}
 			.padding(.horizontal, 10)
