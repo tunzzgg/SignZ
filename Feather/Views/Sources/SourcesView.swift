@@ -94,13 +94,14 @@ struct SourcesView: View {
                                             $0.identifier == sourceID || $0.sourceURL == item.url
                                         }
 
-                                        VStack(alignment: .leading, spacing: 9) {
-                                            FRIconCellView(
-                                                title: item.data.name ?? "Unknown",
-                                                subtitle: item.url.absoluteString,
-                                                iconUrl: item.data.currentIconURL
-                                            )
-                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                        VStack(alignment: .leading, spacing: 4) {
+    FRIconCellView(
+        title: item.data.name ?? "Unknown",
+        subtitle: item.url.absoluteString,
+        iconUrl: item.data.currentIconURL
+    )
+    .scaleEffect(0.75, anchor: .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
 
                                             if installedSource != nil {
                                                 Button(role: .destructive) {
@@ -108,7 +109,7 @@ struct SourcesView: View {
                                                         Storage.shared.deleteSource(for: installedSource)
                                                     }
                                                 } label: {
-                                                    Label { Text(verbatim: "XÃ³a") } icon: { Image(systemName: "trash") }
+                                                    Label { Text(verbatim: "Xoá") } icon: { Image(systemName: "trash") }
                                                         .font(.caption.weight(.semibold))
                                                         .frame(maxWidth: .infinity)
                                                         .padding(.vertical, 7)
