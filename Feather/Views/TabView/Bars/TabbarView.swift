@@ -2,7 +2,8 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  Two-pane layout: app content on the left, icon-only Liquid Glass tab rail on the right.
+//  Two-pane layout: app content on the left and an opaque icon-only
+//  Liquid Glass navigation rail on the right.
 //
 
 import SwiftUI
@@ -12,17 +13,19 @@ struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
 
     private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
-    private let railWidth: CGFloat = 76
+    private let railWidth: CGFloat = 72
+    private let pageBackground = Color(uiColor: .systemGroupedBackground)
 
     var body: some View {
         HStack(spacing: 0) {
-            // LEFT PANE — the selected Feather screen gets its own full-width area.
+            // LEFT PANE: selected Feather screen. It owns its own scroll area
+            // and cannot be covered by the navigation controls.
             ZStack {
-                Color(uiColor: .systemGroupedBackground)
+                pageBackground
 
-                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
-                    if selectedTab == item.element {
-                        TabEnum.view(for: item.element)
+                ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+                    if selectedTab == tab {
+                        TabEnum.view(for: tab)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .transition(.opacity)
                             .zIndex(1)
@@ -32,35 +35,24 @@ struct TabbarView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
 
-            // Subtle divider makes the two areas visually distinct.
-            Rectangle()
-                .fill(Color.primary.opacity(0.07))
-                .frame(width: 0.5)
-
-            // RIGHT PANE — dedicated navigation column; never overlays page content.
-            VStack(spacing: 15) {
+            // RIGHT PANE: transparent rail; only the circular buttons
+            // have a material surface. The controls sit at the lower-right.
+            VStack(spacing: 13) {
                 Spacer(minLength: 0)
 
-                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
-                    tabButton(for: item.element)
+                ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+                    tabButton(for: tab)
                 }
+
+                // Keeps the bottom of the rail clear of the home indicator.
+                Spacer().frame(height: 12)
             }
-            .padding(.bottom, 86)
             .frame(width: railWidth)
-.frame(maxHeight: .infinity)
-            .background {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .overlay(alignment: .leading) {
-                        Rectangle()
-                            .fill(Color.white.opacity(0.55))
-                            .frame(width: 0.7)
-                    }
-            }
+            .frame(maxHeight: .infinity)
+            .background(Color.clear)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemGroupedBackground))
-        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .background(pageBackground.ignoresSafeArea())
         .tint(accent)
         .animation(.easeInOut(duration: 0.2), value: selectedTab)
     }
@@ -85,9 +77,9 @@ struct TabbarView: View {
                             Circle().fill(
                                 LinearGradient(
                                     colors: [
-                                        Color.white.opacity(isSelected ? 0.70 : 0.48),
-                                        Color.white.opacity(0.16),
-                                        accent.opacity(isSelected ? 0.12 : 0.035)
+                                        Color.white.opacity(isSelected ? 0.58 : 0.42),
+                                        Color.white.opacity(0.12),
+                                        accent.opacity(isSelected ? 0.10 : 0.035)
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -96,13 +88,13 @@ struct TabbarView: View {
                         }
                         .overlay {
                             Circle().strokeBorder(
-                                Color.white.opacity(isSelected ? 0.95 : 0.72),
+                                Color.white.opacity(isSelected ? 0.88 : 0.68),
                                 lineWidth: 1
                             )
                         }
                         .shadow(
-                            color: accent.opacity(isSelected ? 0.18 : 0.07),
-                            radius: isSelected ? 10 : 6,
+                            color: accent.opacity(isSelected ? 0.17 : 0.07),
+                            radius: 8,
                             x: 0,
                             y: 3
                         )
