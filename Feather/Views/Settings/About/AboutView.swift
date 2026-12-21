@@ -3,81 +3,75 @@ import SwiftUI
 import NimbleViews
 
 struct AboutView: View {
-    private let adminFacebookURL = URL(
+    private let adminURL = URL(
         string: "https://www.facebook.com/share/158ggHBZxUa/?mibextid=wwXIfr"
     )!
 
     var body: some View {
         NBList(.localized("About")) {
 
-            // Thông tin ứng dụng
+            // SignZ - compact header
             Section {
-                HStack(spacing: 12) {
-                    FRAppIconView(size: 54)
+                HStack(spacing: 11) {
+                    FRAppIconView(size: 44)
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text("SignZ")
-                            .font(.title2.weight(.bold))
+                            .font(.system(size: 19, weight: .bold))
                             .foregroundStyle(Color.accentColor)
 
                         HStack(spacing: 4) {
                             Text(.localized("Version"))
                             Text(Bundle.main.version)
                         }
-                        .font(.footnote)
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                     }
 
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, 5)
+                .padding(.vertical, 2)
             }
             .listRowBackground(EmptyView())
 
-            // Ghi công - nhấn để liên hệ Admin
+            // Credits - entire card opens Facebook
             NBSection(.localized("Credits")) {
-                Link(destination: adminFacebookURL) {
-                    HStack(spacing: 14) {
+                Link(destination: adminURL) {
+                    HStack(spacing: 11) {
                         Image("AdminAvatar")
                             .resizable()
                             .scaledToFill()
-                            .frame(width: 58, height: 58)
+                            .frame(width: 48, height: 48)
                             .clipShape(Circle())
-                            .overlay {
-                                Circle().stroke(
-                                    Color.primary.opacity(0.08),
-                                    lineWidth: 1
-                                )
-                            }
 
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text("Tunzg")
-                                .font(.headline)
+                                .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(.primary)
 
                             Text("Nhà phát triển")
-                                .font(.subheadline)
+                                .font(.system(size: 13))
                                 .foregroundStyle(.secondary)
 
                             Text("Liên hệ Admin · Facebook")
-                                .font(.caption)
+                                .font(.system(size: 11))
                                 .foregroundStyle(Color.accentColor)
                         }
 
                         Spacer(minLength: 0)
 
                         Image(systemName: "arrow.up.right")
-                            .font(.footnote.weight(.semibold))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(.tertiary)
                     }
+                    .padding(.vertical, 3)
                     .contentShape(Rectangle())
-                    .padding(.vertical, 5)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(
-                    "Tunzg, Nhà phát triển. Mở trang Facebook quản trị viên."
-                )
             }
         }
+        .font(.system(size: 14))
+        .listStyle(.insetGrouped)
+        .tint(.accentColor)
     }
 }
