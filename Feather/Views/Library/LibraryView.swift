@@ -87,7 +87,7 @@ struct LibraryView: View {
 
 					ScrollView {
 						LazyVStack(spacing: 9) {
-							ForEach(_filteredImportedApps, id: \\.uuid) { app in
+							ForEach(_filteredImportedApps, id: \.uuid) { app in
 								LibraryCellView(
 									app: app,
 									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
@@ -119,7 +119,7 @@ struct LibraryView: View {
 
 					ScrollView {
 						LazyVStack(spacing: 9) {
-							ForEach(_filteredSignedApps, id: \\.uuid) { app in
+							ForEach(_filteredSignedApps, id: \.uuid) { app in
 								LibraryCellView(
 									app: app,
 									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
@@ -141,7 +141,7 @@ struct LibraryView: View {
 			.font(.system(size: 13))
 			.searchable(text: $_searchText, placement: .platform())
 			.compatSearchScopes($_selectedScope) {
-				ForEach(Scope.allCases, id: \\.displayName) { scope in
+				ForEach(Scope.allCases, id: \.self) { scope in
 					Text(scope.displayName).tag(scope)
 				}
 			}
