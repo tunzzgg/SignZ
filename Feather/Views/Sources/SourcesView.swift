@@ -72,16 +72,16 @@ struct SourcesView: View {
 
                 ScrollView(.vertical) {
                     HStack(alignment: .top, spacing: columnSpacing) {
-                        // LEFT COLUMN â DEFAULT SOURCES
+                        // LEFT NGUON MAC DINH BEN TRAI
                         VStack(alignment: .leading, spacing: 12) {
-                            _columnHeader("Nguá»n Máº·c Äá»nh", count: _filteredRecommendedSources.count)
+                            _columnHeader("Nguồn Mặc Định", count: _filteredRecommendedSources.count)
 
                             if _isLoadingRecommended && _recommendedSourcesData.isEmpty {
                                 ProgressView()
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 24)
                             } else if _filteredRecommendedSources.isEmpty {
-                                Text(verbatim: "KhÃ´ng tÃ¬m tháº¥y nguá»n máº·c Äá»nh")
+                                Text(verbatim: "Không Tìm Thấy Nguồn Mặc Định")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,7 +123,7 @@ struct SourcesView: View {
                                                         }
                                                     }
                                                 } label: {
-                                                    Label { Text(verbatim: "ThÃªm") } icon: { Image(systemName: "plus") }
+                                                    Label { Text(verbatim: "Thêm") } icon: { Image(systemName: "plus") }
                                                         .font(.caption.weight(.semibold))
                                                         .frame(maxWidth: .infinity)
                                                         .padding(.vertical, 7)
@@ -141,16 +141,16 @@ struct SourcesView: View {
                         }
                         .frame(width: columnWidth, alignment: .topLeading)
 
-                        // RIGHT COLUMN â SOURCES ALREADY ADDED
+                        // RIGHT NGUON DA THEM BEN PHAI
                         VStack(alignment: .leading, spacing: 12) {
-                            _columnHeader("Nguá»n ÄÃ£ ThÃªm", count: _filteredSources.count)
+                            _columnHeader("Nguồn Đã Thêm", count: _filteredSources.count)
 
                             NavigationLink {
                                 SourceAppsView(object: Array(_sources), viewModel: viewModel)
                             } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: "square.grid.2x2")
-                                    Text(verbatim: "Táº¥t cáº£ kho lÆ°u trá»¯")
+                                    Text(verbatim: "Tất Cả Kho Lưu Trữ")
                                         .font(.caption.weight(.semibold))
                                         .lineLimit(2)
                                     Spacer(minLength: 0)
@@ -168,13 +168,13 @@ struct SourcesView: View {
                                     Image(systemName: "externaldrive")
                                         .font(.system(size: 27))
                                         .foregroundStyle(.secondary)
-                                    Text(verbatim: "ChÆ°a cÃ³ nguá»n")
+                                    Text(verbatim: "Chưa Có Nguồn")
                                         .font(.subheadline.weight(.semibold))
-                                    Text(verbatim: "ThÃªm nguá»n tá»« cá»t bÃªn trÃ¡i hoáº·c nÃºt + phÃ­a trÃªn.")
+                                    Text(verbatim: "Thêm Nguồn Từ Cột Bên Trái Hoặc Nhấn Dấu + Phía Trên.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .multilineTextAlignment(.center)
-                                }
+                                }u
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 24)
                                 .padding(.horizontal, 8)
@@ -196,7 +196,7 @@ struct SourcesView: View {
                                                 Button(role: .destructive) {
                                                     Storage.shared.deleteSource(for: source)
                                                 } label: {
-                                                    Label { Text(verbatim: "XÃ³a") } icon: { Image(systemName: "trash") }
+                                                    Label { Text(verbatim: "Xoá") } icon: { Image(systemName: "trash") }
                                                         .font(.caption.weight(.semibold))
                                                 }
                                                 .buttonStyle(.borderless)
