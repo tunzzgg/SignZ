@@ -1,4 +1,5 @@
-  SourcesView.swift
+//
+//  SourcesView.swift
 //  SignZ
 //
 //  Two-column Sources screen. Compact default repository cards with
