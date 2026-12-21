@@ -2,8 +2,7 @@
 //  TabbarView.swift
 //  SignZ
 //
-//  Split layout: app content on the left, three circular Liquid Glass
-//  navigation buttons in a separate right-side rail.
+//  Icon-only circular Liquid Glass tab bar anchored to the bottom-right.
 //
 
 import SwiftUI
@@ -11,109 +10,97 @@ import UIKit
 
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
-
     private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
-    private let sidebarWidth: CGFloat = 88
 
     var body: some View {
         GeometryReader { geometry in
-            HStack(spacing: 0) {
-                // Main content occupies the left side.
+            ZStack {
+                // Current Feather page.
                 ZStack {
-                    Color(uiColor: .systemGroupedBackground)
-
-                    selectedContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .frame(width: max(0, geometry.size.width - sidebarWidth))
-                .clipped()
-
-                // Independent white navigation rail on the right.
-                VStack(spacing: 17) {
-                    Spacer(minLength: 0)
-
                     ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-                        tabButton(tab)
+                        if selectedTab == tab {
+                            TabEnum.view(for: tab)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .transition(.opacity)
+                                .zIndex(0)
+                        }
                     }
-
-                    Spacer(minLength: 0)
                 }
-                .frame(width: sidebarWidth)
-                .frame(maxHeight: .infinity)
-                .background(Color(uiColor: .systemBackground))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                // Anchor the compact icon rail to the actual bottom-right
+                // of the available screen area, not the content's intrinsic height.
+                VStack(spacing: 12) {
+                    ForEach(TabEnum.defaultTabs, id: \.self) { tab in
+                        iconButton(for: tab)
+                    }
+                }
+                .padding(.trailing, 12)
+                .position(
+                    x: geometry.size.width - 38,
+                    y: geometry.size.height - 105
+                )
+                .zIndex(20)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(Color(uiColor: .systemBackground))
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .safeAreaInset(edge: .trailing, spacing: 0) {
+            Color.clear
+                .frame(width: 76)
+                .accessibilityHidden(true)
         }
         .tint(accent)
         .animation(.easeInOut(duration: 0.2), value: selectedTab)
     }
 
-    @ViewBuilder
-    private var selectedContent: some View {
-        ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-            if selectedTab == tab {
-                TabEnum.view(for: tab)
-                    .transition(.opacity)
-                    .zIndex(1)
-            }
-        }
-    }
-
-    private func tabButton(_ tab: TabEnum) -> some View {
+    private func iconButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
 
         return Button {
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
                 selectedTab = tab
             }
         } label: {
-            VStack(spacing: 5) {
-                Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                    .font(.system(size: 18, weight: isSelected ? .semibold : .medium))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(isSelected ? accent : Color.secondary)
-                    .frame(width: 46, height: 46)
-                    .background {
-                        Circle()
-                            .fill(.ultraThinMaterial)
-                            .overlay {
-                                Circle().fill(
-                                    LinearGradient(
-                                        colors: [
-                                            Color.white.opacity(isSelected ? 0.68 : 0.48),
-                                            Color.white.opacity(0.12),
-                                            accent.opacity(isSelected ? 0.10 : 0.025)
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
+            Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
+                .font(.system(size: 19, weight: isSelected ? .semibold : .medium))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(isSelected ? accent : Color.secondary)
+                .frame(width: 48, height: 48)
+                .background {
+                    Circle()
+                        .fill(.ultraThinMaterial)
+                        .overlay {
+                            Circle().fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(isSelected ? 0.58 : 0.40),
+                                        Color.white.opacity(0.10),
+                                        accent.opacity(isSelected ? 0.11 : 0.025)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
                                 )
-                            }
-                            .overlay {
-                                Circle().strokeBorder(
-                                    Color.white.opacity(isSelected ? 0.95 : 0.72),
-                                    lineWidth: 1
-                                )
-                            }
-                            .shadow(
-                                color: accent.opacity(isSelected ? 0.15 : 0.045),
-                                radius: 7,
-                                x: 0,
-                                y: 3
                             )
-                    }
-
-                Text(tab.title)
-                    .font(.system(size: 9, weight: isSelected ? .semibold : .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .foregroundStyle(isSelected ? accent : Color.secondary)
-            }
-            .frame(width: sidebarWidth)
-            .contentShape(Rectangle())
+                        }
+                        .overlay {
+                            Circle().strokeBorder(
+                                Color.white.opacity(isSelected ? 0.90 : 0.68),
+                                lineWidth: 1
+                            )
+                        }
+                        .shadow(
+                            color: accent.opacity(isSelected ? 0.17 : 0.055),
+                            radius: 8,
+                            x: 0,
+                            y: 3
+                        )
+                }
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        // Keep VoiceOver labels even though visible text labels are removed.
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
