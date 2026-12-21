@@ -1,10 +1,3 @@
-//
-//  TabbarView.swift
-//  SignZ
-//
-//  Two-pane layout: app content on the left and an opaque icon-only
-//  Liquid Glass navigation rail on the right.
-//
 
 import SwiftUI
 import UIKit
@@ -12,52 +5,66 @@ import UIKit
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
 
-    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
-    private let railWidth: CGFloat = 72
-    private let pageBackground = Color(uiColor: .systemGroupedBackground)
+    private let accent = Color(
+        red: 0.12,
+        green: 0.39,
+        blue: 0.92
+    )
+
+    private let railWidth: CGFloat = 76
 
     var body: some View {
         HStack(spacing: 0) {
-            // LEFT PANE: selected Feather screen. It owns its own scroll area
-            // and cannot be covered by the navigation controls.
-            ZStack {
-                pageBackground
 
-                ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-                    if selectedTab == tab {
-                        TabEnum.view(for: tab)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // MARK: - LEFT CONTENT
+            ZStack {
+                Color(uiColor: .systemGroupedBackground)
+
+                ForEach(
+                    Array(TabEnum.defaultTabs.enumerated()),
+                    id: \.offset
+                ) { item in
+                    if selectedTab == item.element {
+                        TabEnum.view(for: item.element)
+                            .frame(
+                                maxWidth: .infinity,
+                                maxHeight: .infinity
+                            )
                             .transition(.opacity)
-                            .zIndex(1)
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
 
-            // RIGHT PANE: transparent rail; only the circular buttons
-            // have a material surface. The controls sit at the lower-right.
-            VStack(spacing: 13) {
+            // MARK: - RIGHT GLASS TAB BAR
+            VStack(spacing: 22) {
                 Spacer(minLength: 0)
 
-                ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-                    tabButton(for: tab)
+                ForEach(
+                    Array(TabEnum.defaultTabs.enumerated()),
+                    id: \.offset
+                ) { item in
+                    glassTabButton(for: item.element)
                 }
-
-                // Keeps the bottom of the rail clear of the home indicator.
-                Spacer().frame(height: 12)
             }
-            .frame(width: railWidth)
-            .frame(maxHeight: .infinity)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 24)
+            .frame(
+                width: railWidth,
+                maxHeight: .infinity
+            )
             .background(Color.clear)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(pageBackground.ignoresSafeArea())
+        .background(Color(uiColor: .systemGroupedBackground))
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .tint(accent)
-        .animation(.easeInOut(duration: 0.2), value: selectedTab)
+        .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
-    private func tabButton(for tab: TabEnum) -> some View {
+    // MARK: - GLASS BUTTON
+    private func glassTabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
 
         return Button {
@@ -66,43 +73,35 @@ struct TabbarView: View {
             }
         } label: {
             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                .font(.system(size: 20, weight: isSelected ? .semibold : .medium))
+                .font(.system(size: 23, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(isSelected ? accent : Color.secondary)
-                .frame(width: 50, height: 50)
+                .foregroundStyle(
+                    isSelected ? accent : Color.secondary
+                )
+                .frame(width: 56, height: 56)
                 .background {
                     Circle()
                         .fill(.ultraThinMaterial)
                         .overlay {
-                            Circle().fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(isSelected ? 0.58 : 0.42),
-                                        Color.white.opacity(0.12),
-                                        accent.opacity(isSelected ? 0.10 : 0.035)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
+                            Circle()
+                                .strokeBorder(
+                                    Color.white.opacity(
+                                        isSelected ? 0.85 : 0.55
+                                    ),
+                                    lineWidth: 1
                                 )
-                            )
-                        }
-                        .overlay {
-                            Circle().strokeBorder(
-                                Color.white.opacity(isSelected ? 0.88 : 0.68),
-                                lineWidth: 1
-                            )
                         }
                         .shadow(
-                            color: accent.opacity(isSelected ? 0.17 : 0.07),
-                            radius: 8,
+                            color: accent.opacity(isSelected ? 0.14 : 0.04),
+                            radius: 12,
                             x: 0,
-                            y: 3
+                            y: 5
                         )
                 }
+                .scaleEffect(isSelected ? 1.04 : 1.0)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(tab.title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityLabel(tab.rawValue)
     }
 }
