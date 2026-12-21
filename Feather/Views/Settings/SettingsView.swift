@@ -2,8 +2,8 @@
 //  SettingsView.swift
 //  SignZ / Feather
 //
-//  Compact, left-aligned settings column.
-//  Original destinations and certificate data remain connected.
+//  Compact settings content. The parent TabbarView owns the
+//  left-content/right-navigation split.
 //
 
 import SwiftUI
@@ -31,88 +31,74 @@ struct SettingsView: View {
 
     var body: some View {
         NBNavigationView(.localized("Settings")) {
-            GeometryReader { geometry in
-                let rightClearance: CGFloat = 94
-                let columnWidth = min(
-                    geometry.size.width,
-                    max(245, geometry.size.width - rightClearance)
-                )
+            Form {
+                _feedback()
 
-                HStack(alignment: .top, spacing: 0) {
-                    Form {
-                        _feedback()
-
-                        Section {
-                            NavigationLink(destination: AppearanceView()) {
-                                _settingsLabel("Appearance", icon: "paintbrush")
-                            }
-                            NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
-                                _settingsLabel("App Icon", icon: "app.badge")
-                            }
-                        }
-
-                        Section {
-                            NavigationLink(destination: DeviceUDIDView()) {
-                                _settingsLabel("UDID thiết bị", icon: "iphone.gen3")
-                            }
-                        }
-
-                        NBSection(.localized("Certificates")) {
-                            if let cert = selectedCertificate {
-                                CertificatesCellView(cert: cert)
-                                    .font(.system(size: 11))
-                                    .padding(.vertical, 1)
-                            } else {
-                                Text(.localized("No Certificate"))
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.secondary)
-                            }
-
-                            NavigationLink(destination: CertificatesView()) {
-                                _settingsLabel("Certificates", icon: "checkmark.seal")
-                            }
-                        } footer: {
-                            Text(.localized("Add and manage certificates used for signing applications."))
-                                .font(.system(size: 10))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        NBSection(.localized("Features")) {
-                            NavigationLink(destination: ConfigurationView()) {
-                                _settingsLabel("Signing Options", icon: "signature")
-                            }
-                            NavigationLink(destination: ArchiveView()) {
-                                _settingsLabel("Archive & Compression", icon: "archivebox")
-                            }
-                            NavigationLink(destination: InstallationView()) {
-                                _settingsLabel("Installation", icon: "arrow.down.circle")
-                            }
-                        } footer: {
-                            Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
-                                .font(.system(size: 10))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        Section {
-                            NavigationLink(destination: ResetView()) {
-                                _settingsLabel("Reset", icon: "trash")
-                            }
-                        } footer: {
-                            Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
-                                .font(.system(size: 10))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                Section {
+                    NavigationLink(destination: AppearanceView()) {
+                        _settingsLabel("Appearance", icon: "paintbrush")
                     }
-                    .font(.system(size: 12))
-                    .listStyle(.insetGrouped)
-                    .tint(.accentColor)
-                    .frame(width: columnWidth, height: geometry.size.height)
-
-                    Spacer(minLength: 0)
+                    NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
+                        _settingsLabel("App Icon", icon: "app.badge")
+                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .background(Color.clear)
+
+                Section {
+                    NavigationLink(destination: DeviceUDIDView()) {
+                        _settingsLabel("UDID thiết bị", icon: "iphone.gen3")
+                    }
+                }
+
+                NBSection(.localized("Certificates")) {
+                    if let cert = selectedCertificate {
+                        CertificatesCellView(cert: cert)
+                            .font(.system(size: 11))
+                            .padding(.vertical, 1)
+                    } else {
+                        Text(.localized("No Certificate"))
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+
+                    NavigationLink(destination: CertificatesView()) {
+                        _settingsLabel("Certificates", icon: "checkmark.seal")
+                    }
+                } footer: {
+                    Text(.localized("Add and manage certificates used for signing applications."))
+                        .font(.system(size: 10))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                NBSection(.localized("Features")) {
+                    NavigationLink(destination: ConfigurationView()) {
+                        _settingsLabel("Signing Options", icon: "signature")
+                    }
+                    NavigationLink(destination: ArchiveView()) {
+                        _settingsLabel("Archive & Compression", icon: "archivebox")
+                    }
+                    NavigationLink(destination: InstallationView()) {
+                        _settingsLabel("Installation", icon: "arrow.down.circle")
+                    }
+                } footer: {
+                    Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
+                        .font(.system(size: 10))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Section {
+                    NavigationLink(destination: ResetView()) {
+                        _settingsLabel("Reset", icon: "trash")
+                    }
+                } footer: {
+                    Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
+                        .font(.system(size: 10))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .font(.system(size: 12))
+            .listStyle(.insetGrouped)
+            .tint(.accentColor)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
