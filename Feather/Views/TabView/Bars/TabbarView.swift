@@ -4,37 +4,35 @@ import UIKit
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
 
-    private let accent = Color(
-        red: 0.12,
-        green: 0.39,
-        blue: 0.92
-    )
+    @AppStorage("feather.selectedCert")
+    private var selectedCert: Int = 0
 
-    // Chiều rộng cột tab bên phải.
+    @FetchRequest(
+        entity: CertificatePair.entity(),
+        sortDescriptors: [
+            NSSortDescriptor(
+                keyPath: \\CertificatePair.date,
+                ascending: false
+            )
+        ],
+        animation: .snappy
+    )
+    private var certificates: FetchedResults<CertificatePair>
+
+    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
     private let railWidth: CGFloat = 64
 
     var body: some View {
         HStack(spacing: 0) {
-
-            // MARK: - LEFT CONTENT
             ZStack {
-                // Nền khu vực nội dung đồng bộ với nền bên phải.
                 Color(uiColor: .systemGroupedBackground)
                     .ignoresSafeArea()
 
-                ForEach(
-                    Array(TabEnum.defaultTabs.enumerated()),
-                    id: \.offset
-                ) { item in
+                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \\.offset) { item in
                     if selectedTab == item.element {
                         TabEnum.view(for: item.element)
-                            .frame(
-                                maxWidth: .infinity,
-                                maxHeight: .infinity
-                            )
-                            .background(
-                                Color(uiColor: .systemGroupedBackground)
-                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color(uiColor: .systemGroupedBackground))
                             .transition(.opacity)
                             .zIndex(1)
                     }
@@ -44,21 +42,16 @@ struct TabbarView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .clipped()
 
-            // MARK: - RIGHT ICON-ONLY GLASS TAB BAR
             VStack(spacing: 12) {
                 Spacer(minLength: 0)
 
-                ForEach(
-                    Array(TabEnum.defaultTabs.enumerated()),
-                    id: \.offset
-                ) { item in
+                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \\.offset) { item in
                     glassTabButton(for: item.element)
                 }
             }
             .frame(width: railWidth)
             .frame(maxHeight: .infinity)
             .padding(.bottom, 28)
-            // Trong suốt: chỉ các nút có nền kính.
             .background(Color.clear)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -68,7 +61,6 @@ struct TabbarView: View {
         .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
-    // MARK: - LIQUID GLASS TAB BUTTON
     private func glassTabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
 
@@ -80,21 +72,16 @@ struct TabbarView: View {
             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
                 .font(.system(size: 18, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(
-                    isSelected ? accent : Color.secondary
-                )
+                .foregroundStyle(isSelected ? accent : Color.secondary)
                 .frame(width: 44, height: 44)
                 .background {
                     Circle()
                         .fill(.ultraThinMaterial)
                         .overlay {
-                            Circle()
-                                .strokeBorder(
-                                    Color.white.opacity(
-                                        isSelected ? 0.78 : 0.52
-                                    ),
-                                    lineWidth: 0.8
-                                )
+                            Circle().strokeBorder(
+                                Color.white.opacity(isSelected ? 0.78 : 0.52),
+                                lineWidth: 0.8
+                            )
                         }
                         .shadow(
                             color: accent.opacity(isSelected ? 0.12 : 0.035),
@@ -103,12 +90,63 @@ struct TabbarView: View {
                             y: 3
                         )
                 }
+                .overlay(alignment: .topTrailing) {
+                    if tab == .certificates {
+                        certificateDaysBadge
+                            .offset(x: 7, y: -7)
+                    }
+                }
                 .scaleEffect(isSelected ? 1.03 : 1.0)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .frame(width: 48, height: 48)
-        .accessibilityLabel(tab.rawValue)
+        .accessibilityLabel(accessibilityTitle(for: tab))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var certificateDaysBadge: some View {
+        if certificates.indices.contains(selectedCert) {
+            let certificate = certificates[selectedCert]
+
+            if certificate.revoked == true {
+                badgeView(text: "!", color: .red)
+            } else if let expiration = certificate.expiration {
+                let timeLeft = expiration.timeIntervalSinceNow
+                let daysLeft = Int(timeLeft / 86_400)
+
+                badgeView(
+                    text: timeLeft <= 0 ? "0" : "\\(max(0, daysLeft))",
+                    color: timeLeft <= 0
+                        ? .red
+                        : Color.expiration(days: daysLeft)
+                )
+            }
+        }
+    }
+
+    private func badgeView(text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 17, minHeight: 17)
+            .background(color, in: Capsule())
+            .overlay {
+                Capsule()
+                    .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+            }
+            .accessibilityLabel(text == "!" ? "Certificate revoked" : "\\(text) days remaining")
+    }
+
+    private func accessibilityTitle(for tab: TabEnum) -> String {
+        if tab == .certificates,
+           certificates.indices.contains(selectedCert),
+           certificates[selectedCert].revoked == true {
+            return "\\(tab.rawValue), certificate revoked"
+        }
+
+        return tab.rawValue
     }
 }
