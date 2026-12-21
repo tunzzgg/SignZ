@@ -81,7 +81,7 @@ struct SourcesView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 24)
                             } else if _filteredRecommendedSources.isEmpty {
-                                Text("KhÃ´ng tÃ¬m tháº¥y nguá»n máº·c Äá»nh")
+                                Text(verbatim: "KhÃ´ng tÃ¬m tháº¥y nguá»n máº·c Äá»nh")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,7 +96,7 @@ struct SourcesView: View {
 
                                         VStack(alignment: .leading, spacing: 9) {
                                             FRIconCellView(
-                                                title: item.data.name ?? "KhÃ´ng rÃµ tÃªn",
+                                                title: item.data.name ?? "Unknown",
                                                 subtitle: item.url.absoluteString,
                                                 iconUrl: item.data.currentIconURL
                                             )
@@ -108,7 +108,7 @@ struct SourcesView: View {
                                                         Storage.shared.deleteSource(for: installedSource)
                                                     }
                                                 } label: {
-                                                    Label("XÃ³a", systemImage: "trash")
+                                                    Label { Text(verbatim: "XÃ³a") } icon: { Image(systemName: "trash") }
                                                         .font(.caption.weight(.semibold))
                                                         .frame(maxWidth: .infinity)
                                                         .padding(.vertical, 7)
@@ -123,7 +123,7 @@ struct SourcesView: View {
                                                         }
                                                     }
                                                 } label: {
-                                                    Label("ThÃªm", systemImage: "plus")
+                                                    Label { Text(verbatim: "ThÃªm") } icon: { Image(systemName: "plus") }
                                                         .font(.caption.weight(.semibold))
                                                         .frame(maxWidth: .infinity)
                                                         .padding(.vertical, 7)
@@ -150,7 +150,7 @@ struct SourcesView: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: "square.grid.2x2")
-                                    Text("Táº¥t cáº£ kho lÆ°u trá»¯")
+                                    Text(verbatim: "Táº¥t cáº£ kho lÆ°u trá»¯")
                                         .font(.caption.weight(.semibold))
                                         .lineLimit(2)
                                     Spacer(minLength: 0)
@@ -168,9 +168,9 @@ struct SourcesView: View {
                                     Image(systemName: "externaldrive")
                                         .font(.system(size: 27))
                                         .foregroundStyle(.secondary)
-                                    Text("ChÆ°a cÃ³ nguá»n")
+                                    Text(verbatim: "ChÆ°a cÃ³ nguá»n")
                                         .font(.subheadline.weight(.semibold))
-                                    Text("ThÃªm nguá»n tá»« cá»t bÃªn trÃ¡i hoáº·c nÃºt + phÃ­a trÃªn.")
+                                    Text(verbatim: "ThÃªm nguá»n tá»« cá»t bÃªn trÃ¡i hoáº·c nÃºt + phÃ­a trÃªn.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .multilineTextAlignment(.center)
@@ -196,7 +196,7 @@ struct SourcesView: View {
                                                 Button(role: .destructive) {
                                                     Storage.shared.deleteSource(for: source)
                                                 } label: {
-                                                    Label("XÃ³a", systemImage: "trash")
+                                                    Label { Text(verbatim: "XÃ³a") } icon: { Image(systemName: "trash") }
                                                         .font(.caption.weight(.semibold))
                                                 }
                                                 .buttonStyle(.borderless)
