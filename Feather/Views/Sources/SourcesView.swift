@@ -65,113 +65,158 @@ struct SourcesView: View {
 
     var body: some View {
         NBNavigationView(.localized("Sources")) {
-            NBListAdaptable {
-                // Built-in repository catalogue is shown directly in the Sources tab.
-                NBSection(
-                    .localized("Default Sources"),
-                    secondary: _filteredRecommendedSources.count.description
-                ) {
-                    if _isLoadingRecommended && _recommendedSourcesData.isEmpty {
-                        HStack {
-                            ProgressView()
-                            Text(.localized("Loading recommended sourcesâ¦"))
-                                .foregroundStyle(.secondary)
-                        }
-                    } else if _filteredRecommendedSources.isEmpty {
-                        Text(.localized("No recommended sources found"))
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(_filteredRecommendedSources, id: \.url) { item in
-                            let sourceID = item.data.id ?? item.url.absoluteString
-                            let installedSource = _sources.first {
-                                $0.identifier == sourceID ||
-                                $0.sourceURL == item.url
-                            }
+            GeometryReader { geometry in
+                let columnSpacing: CGFloat = 12
+                let horizontalPadding: CGFloat = 14
+                let columnWidth = (geometry.size.width - horizontalPadding * 2 - columnSpacing) / 2
 
-                            HStack(spacing: 12) {
-                                FRIconCellView(
-                                    title: item.data.name ?? .localized("Unknown"),
-                                    subtitle: item.url.absoluteString,
-                                    iconUrl: item.data.currentIconURL
-                                )
+                ScrollView(.vertical) {
+                    HStack(alignment: .top, spacing: columnSpacing) {
+                        // LEFT COLUMN â DEFAULT SOURCES
+                        VStack(alignment: .leading, spacing: 12) {
+                            _columnHeader("Nguá»n Máº·c Äá»nh", count: _filteredRecommendedSources.count)
 
-                                Spacer(minLength: 8)
-
-                                if installedSource != nil {
-                                    Button(role: .destructive) {
-                                        if let installedSource {
-                                            Storage.shared.deleteSource(for: installedSource)
+                            if _isLoadingRecommended && _recommendedSourcesData.isEmpty {
+                                ProgressView()
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 24)
+                            } else if _filteredRecommendedSources.isEmpty {
+                                Text("KhÃ´ng tÃ¬m tháº¥y nguá»n máº·c Äá»nh")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(12)
+                            } else {
+                                LazyVStack(spacing: 10) {
+                                    ForEach(_filteredRecommendedSources, id: \.url) { item in
+                                        let sourceID = item.data.id ?? item.url.absoluteString
+                                        let installedSource = _sources.first {
+                                            $0.identifier == sourceID || $0.sourceURL == item.url
                                         }
-                                    } label: {
-                                        Text(.localized("Remove"))
-                                            .font(.subheadline.weight(.semibold))
-                                    }
-                                    .tint(.red)
-                                } else {
-                                    Button {
-                                        Storage.shared.addSource(item.url, repository: item.data) { error in
-                                            if let error {
-                                                Logger.misc.error("Failed to add source: \(error.localizedDescription)")
+
+                                        VStack(alignment: .leading, spacing: 9) {
+                                            FRIconCellView(
+                                                title: item.data.name ?? "KhÃ´ng rÃµ tÃªn",
+                                                subtitle: item.url.absoluteString,
+                                                iconUrl: item.data.currentIconURL
+                                            )
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                                            if installedSource != nil {
+                                                Button(role: .destructive) {
+                                                    if let installedSource {
+                                                        Storage.shared.deleteSource(for: installedSource)
+                                                    }
+                                                } label: {
+                                                    Label("XÃ³a", systemImage: "trash")
+                                                        .font(.caption.weight(.semibold))
+                                                        .frame(maxWidth: .infinity)
+                                                        .padding(.vertical, 7)
+                                                }
+                                                .buttonStyle(.bordered)
+                                                .tint(.red)
+                                            } else {
+                                                Button {
+                                                    Storage.shared.addSource(item.url, repository: item.data) { error in
+                                                        if let error {
+                                                            Logger.misc.error("Failed to add source: \(error.localizedDescription)")
+                                                        }
+                                                    }
+                                                } label: {
+                                                    Label("ThÃªm", systemImage: "plus")
+                                                        .font(.caption.weight(.semibold))
+                                                        .frame(maxWidth: .infinity)
+                                                        .padding(.vertical, 7)
+                                                }
+                                                .buttonStyle(.bordered)
+                                                .tint(.blue)
                                             }
                                         }
-                                    } label: {
-                                        Text(.localized("Add"))
-                                            .font(.subheadline.weight(.semibold))
+                                        .padding(10)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                                     }
-                                    .tint(.blue)
                                 }
                             }
                         }
-                    }
-                } footer: {
-                    Text(.localized("Add a recommended repository or remove one that you no longer use."))
-                }
+                        .frame(width: columnWidth, alignment: .topLeading)
 
-                if !_filteredSources.isEmpty {
-                    Section {
-                        NavigationLink {
-                            SourceAppsView(object: Array(_sources), viewModel: viewModel)
-                        } label: {
-                            let isRegular = horizontalSizeClass != .compact
-                            HStack(spacing: 18) {
-                                Image("Repositories").appIconStyle()
-                                NBTitleWithSubtitleView(
-                                    title: .localized("All Repositories"),
-                                    subtitle: .localized("See all apps from your sources")
-                                )
-                            }
-                            .padding(isRegular ? 12 : 0)
-                            .background(
-                                isRegular
-                                    ? RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                        .fill(Color(.quaternarySystemFill))
-                                    : nil
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
+                        // RIGHT COLUMN â SOURCES ALREADY ADDED
+                        VStack(alignment: .leading, spacing: 12) {
+                            _columnHeader("Nguá»n ÄÃ£ ThÃªm", count: _filteredSources.count)
 
-                    NBSection(
-                        .localized("Added Sources"),
-                        secondary: _filteredSources.count.description
-                    ) {
-                        ForEach(_filteredSources) { source in
                             NavigationLink {
-                                SourceAppsView(object: [source], viewModel: viewModel)
+                                SourceAppsView(object: Array(_sources), viewModel: viewModel)
                             } label: {
-                                SourcesCellView(source: source)
+                                HStack(spacing: 8) {
+                                    Image(systemName: "square.grid.2x2")
+                                    Text("Táº¥t cáº£ kho lÆ°u trá»¯")
+                                        .font(.caption.weight(.semibold))
+                                        .lineLimit(2)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption2.weight(.semibold))
+                                }
+                                .padding(11)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
                             .buttonStyle(.plain)
-                            .swipeActions {
-                                Button(role: .destructive) {
-                                    Storage.shared.deleteSource(for: source)
-                                } label: {
-                                    Label(.localized("Delete"), systemImage: "trash")
+
+                            if _filteredSources.isEmpty {
+                                VStack(spacing: 8) {
+                                    Image(systemName: "externaldrive")
+                                        .font(.system(size: 27))
+                                        .foregroundStyle(.secondary)
+                                    Text("ChÆ°a cÃ³ nguá»n")
+                                        .font(.subheadline.weight(.semibold))
+                                    Text("ThÃªm nguá»n tá»« cá»t bÃªn trÃ¡i hoáº·c nÃºt + phÃ­a trÃªn.")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.center)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 24)
+                                .padding(.horizontal, 8)
+                                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            } else {
+                                LazyVStack(spacing: 10) {
+                                    ForEach(_filteredSources) { source in
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            NavigationLink {
+                                                SourceAppsView(object: [source], viewModel: viewModel)
+                                            } label: {
+                                                SourcesCellView(source: source)
+                                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                            }
+                                            .buttonStyle(.plain)
+
+                                            HStack {
+                                                Spacer(minLength: 0)
+                                                Button(role: .destructive) {
+                                                    Storage.shared.deleteSource(for: source)
+                                                } label: {
+                                                    Label("XÃ³a", systemImage: "trash")
+                                                        .font(.caption.weight(.semibold))
+                                                }
+                                                .buttonStyle(.borderless)
+                                                .tint(.red)
+                                            }
+                                        }
+                                        .padding(10)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    }
                                 }
                             }
                         }
+                        .frame(width: columnWidth, alignment: .topLeading)
                     }
+                    .padding(.horizontal, horizontalPadding)
+                    .padding(.top, 12)
+                    .padding(.bottom, 24)
                 }
+                .background(Color(uiColor: .systemGroupedBackground))
             }
             .searchable(text: $_searchText, placement: .platform())
             .toolbar {
@@ -197,6 +242,22 @@ struct SourcesView: View {
         .task {
             await _fetchRecommendedRepositories()
         }
+    }
+
+    private func _columnHeader(_ title: String, count: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(title)
+                .font(.headline.weight(.bold))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(count.description)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Color(.tertiarySystemFill), in: Capsule())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func _fetchRecommendedRepositories() async {
