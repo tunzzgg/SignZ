@@ -174,7 +174,7 @@ struct SourcesView: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .multilineTextAlignment(.center)
-                                }u
+                                }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 24)
                                 .padding(.horizontal, 8)
