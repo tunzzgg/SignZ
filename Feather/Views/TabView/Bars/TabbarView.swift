@@ -1,4 +1,3 @@
-
 import SwiftUI
 import UIKit
 
@@ -11,14 +10,17 @@ struct TabbarView: View {
         blue: 0.92
     )
 
-    private let railWidth: CGFloat = 76
+    // Chiều rộng cột tab bên phải.
+    private let railWidth: CGFloat = 64
 
     var body: some View {
         HStack(spacing: 0) {
 
             // MARK: - LEFT CONTENT
             ZStack {
+                // Nền khu vực nội dung đồng bộ với nền bên phải.
                 Color(uiColor: .systemGroupedBackground)
+                    .ignoresSafeArea()
 
                 ForEach(
                     Array(TabEnum.defaultTabs.enumerated()),
@@ -30,15 +32,20 @@ struct TabbarView: View {
                                 maxWidth: .infinity,
                                 maxHeight: .infinity
                             )
+                            .background(
+                                Color(uiColor: .systemGroupedBackground)
+                            )
                             .transition(.opacity)
+                            .zIndex(1)
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(uiColor: .systemGroupedBackground))
             .clipped()
 
-            // MARK: - RIGHT GLASS TAB BAR
-            VStack(spacing: 22) {
+            // MARK: - RIGHT ICON-ONLY GLASS TAB BAR
+            VStack(spacing: 12) {
                 Spacer(minLength: 0)
 
                 ForEach(
@@ -48,10 +55,10 @@ struct TabbarView: View {
                     glassTabButton(for: item.element)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.bottom, 24)
             .frame(width: railWidth)
-.frame(maxHeight: .infinity)
+            .frame(maxHeight: .infinity)
+            .padding(.bottom, 28)
+            // Trong suốt: chỉ các nút có nền kính.
             .background(Color.clear)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -61,7 +68,7 @@ struct TabbarView: View {
         .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
-    // MARK: - GLASS BUTTON
+    // MARK: - LIQUID GLASS TAB BUTTON
     private func glassTabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
 
@@ -71,12 +78,12 @@ struct TabbarView: View {
             }
         } label: {
             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                .font(.system(size: 23, weight: .semibold))
+                .font(.system(size: 18, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(
                     isSelected ? accent : Color.secondary
                 )
-                .frame(width: 56, height: 56)
+                .frame(width: 44, height: 44)
                 .background {
                     Circle()
                         .fill(.ultraThinMaterial)
@@ -84,22 +91,24 @@ struct TabbarView: View {
                             Circle()
                                 .strokeBorder(
                                     Color.white.opacity(
-                                        isSelected ? 0.85 : 0.55
+                                        isSelected ? 0.78 : 0.52
                                     ),
-                                    lineWidth: 1
+                                    lineWidth: 0.8
                                 )
                         }
                         .shadow(
-                            color: accent.opacity(isSelected ? 0.14 : 0.04),
-                            radius: 12,
+                            color: accent.opacity(isSelected ? 0.12 : 0.035),
+                            radius: 7,
                             x: 0,
-                            y: 5
+                            y: 3
                         )
                 }
-                .scaleEffect(isSelected ? 1.04 : 1.0)
+                .scaleEffect(isSelected ? 1.03 : 1.0)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .frame(width: 48, height: 48)
         .accessibilityLabel(tab.rawValue)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
