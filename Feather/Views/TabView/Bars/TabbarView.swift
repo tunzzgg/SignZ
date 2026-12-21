@@ -46,7 +46,8 @@ struct TabbarView: View {
                 }
             }
             .padding(.bottom, 86)
-            .frame(width: railWidth, maxHeight: .infinity)
+            .frame(width: railWidth)
+.frame(maxHeight: .infinity)
             .background {
                 Rectangle()
                     .fill(.ultraThinMaterial)
