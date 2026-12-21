@@ -50,10 +50,8 @@ struct TabbarView: View {
             }
             .padding(.horizontal, 10)
             .padding(.bottom, 24)
-            .frame(
-                width: railWidth,
-                maxHeight: .infinity
-            )
+            .frame(width: railWidth)
+.frame(maxHeight: .infinity)
             .background(Color.clear)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
