@@ -3,18 +3,11 @@ import UIKit
 
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
-
-    @AppStorage("feather.selectedCert")
-    private var selectedCert: Int = 0
+    @AppStorage("feather.selectedCert") private var selectedCert: Int = 0
 
     @FetchRequest(
         entity: CertificatePair.entity(),
-        sortDescriptors: [
-            NSSortDescriptor(
-                keyPath: \\CertificatePair.date,
-                ascending: false
-            )
-        ],
+        sortDescriptors: [NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)],
         animation: .snappy
     )
     private var certificates: FetchedResults<CertificatePair>
@@ -25,10 +18,8 @@ struct TabbarView: View {
     var body: some View {
         HStack(spacing: 0) {
             ZStack {
-                Color(uiColor: .systemGroupedBackground)
-                    .ignoresSafeArea()
-
-                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \\.offset) { item in
+                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
                     if selectedTab == item.element {
                         TabEnum.view(for: item.element)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,8 +35,7 @@ struct TabbarView: View {
 
             VStack(spacing: 12) {
                 Spacer(minLength: 0)
-
-                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \\.offset) { item in
+                ForEach(Array(TabEnum.defaultTabs.enumerated()), id: \.offset) { item in
                     glassTabButton(for: item.element)
                 }
             }
@@ -63,7 +53,6 @@ struct TabbarView: View {
 
     private func glassTabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
-
         return Button {
             withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
                 selectedTab = tab
@@ -83,17 +72,12 @@ struct TabbarView: View {
                                 lineWidth: 0.8
                             )
                         }
-                        .shadow(
-                            color: accent.opacity(isSelected ? 0.12 : 0.035),
-                            radius: 7,
-                            x: 0,
-                            y: 3
-                        )
+                        .shadow(color: accent.opacity(isSelected ? 0.12 : 0.035),
+                                radius: 7, x: 0, y: 3)
                 }
                 .overlay(alignment: .topTrailing) {
                     if tab == .certificates {
-                        certificateDaysBadge
-                            .offset(x: 7, y: -7)
+                        certificateDaysBadge.offset(x: 7, y: -7)
                     }
                 }
                 .scaleEffect(isSelected ? 1.03 : 1.0)
@@ -101,7 +85,7 @@ struct TabbarView: View {
         }
         .buttonStyle(.plain)
         .frame(width: 48, height: 48)
-        .accessibilityLabel(accessibilityTitle(for: tab))
+        .accessibilityLabel(tab.rawValue)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -109,18 +93,14 @@ struct TabbarView: View {
     private var certificateDaysBadge: some View {
         if certificates.indices.contains(selectedCert) {
             let certificate = certificates[selectedCert]
-
             if certificate.revoked == true {
                 badgeView(text: "!", color: .red)
             } else if let expiration = certificate.expiration {
-                let timeLeft = expiration.timeIntervalSinceNow
-                let daysLeft = Int(timeLeft / 86_400)
-
+                let remaining = expiration.timeIntervalSinceNow
+                let days = Int(remaining / 86_400)
                 badgeView(
-                    text: timeLeft <= 0 ? "0" : "\\(max(0, daysLeft))",
-                    color: timeLeft <= 0
-                        ? .red
-                        : Color.expiration(days: daysLeft)
+                    text: remaining <= 0 ? "0" : "\\(max(0, days))",
+                    color: remaining <= 0 ? .red : Color.expiration(days: days)
                 )
             }
         }
@@ -134,19 +114,7 @@ struct TabbarView: View {
             .frame(minWidth: 17, minHeight: 17)
             .background(color, in: Capsule())
             .overlay {
-                Capsule()
-                    .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+                Capsule().strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
             }
-            .accessibilityLabel(text == "!" ? "Certificate revoked" : "\\(text) days remaining")
-    }
-
-    private func accessibilityTitle(for tab: TabEnum) -> String {
-        if tab == .certificates,
-           certificates.indices.contains(selectedCert),
-           certificates[selectedCert].revoked == true {
-            return "\\(tab.rawValue), certificate revoked"
-        }
-
-        return tab.rawValue
     }
 }
