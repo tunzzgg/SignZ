@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// SignZ vertical navigation rail with a softly blurred app-wide wallpaper.
+/// SignZ navigation rail with a sharp, full-screen app-wide wallpaper.
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
     @AppStorage("feather.selectedCert") private var selectedCertIndex: Int = 0
@@ -25,7 +25,10 @@ struct TabbarView: View {
             .background { appBackground }
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .tint(accentColor)
-            .onAppear { wallpaperImage = WallpaperStore.load() }
+            .onAppear {
+                SignZGlassAppearance.apply()
+                wallpaperImage = WallpaperStore.load()
+            }
             .onChange(of: wallpaperApplied) { _ in wallpaperImage = WallpaperStore.load() }
     }
 
@@ -37,8 +40,7 @@ struct TabbarView: View {
                     .scaledToFill()
                     .frame(width: proxy.size.width, height: proxy.size.height)
                     .clipped()
-                    // Keep the selected wallpaper sharp; only a very subtle veil remains.
-                    .overlay { Color.white.opacity(0.06) }
+                    // No blur and no white veil: preserve the original wallpaper colors.
             } else { backgroundColor }
         }
         .ignoresSafeArea()
@@ -57,6 +59,7 @@ struct TabbarView: View {
         .background(Color.clear)
         .clipped()
         .animation(.easeInOut(duration: 0.22), value: selectedTab)
+        .background(Color.clear)
     }
 
     private var tabRail: some View {
@@ -126,5 +129,15 @@ private extension TabEnum {
         case .certificates: return "Chứng chỉ"
         default: return rawValue
         }
+    }
+}
+
+/// Clears UIKit-backed scrolling surfaces used by SwiftUI Form/List so they
+/// do not paint an opaque system background over the app wallpaper.
+private enum SignZGlassAppearance {
+    static func apply() {
+        UITableView.appearance().backgroundColor = .clear
+        UITableViewCell.appearance().backgroundColor = .clear
+        UICollectionView.appearance().backgroundColor = .clear
     }
 }
