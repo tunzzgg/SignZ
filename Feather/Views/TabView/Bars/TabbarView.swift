@@ -33,10 +33,12 @@ struct TabbarView: View {
         GeometryReader { proxy in
             if wallpaperApplied, let wallpaperImage {
                 Image(uiImage: wallpaperImage)
-                    .resizable().scaledToFill()
+                    .resizable()
+                    .scaledToFill()
                     .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped().blur(radius: 19)
-                    .overlay { backgroundColor.opacity(0.48) }
+                    .clipped()
+                    // Keep the selected wallpaper sharp; only a very subtle veil remains.
+                    .overlay { Color.white.opacity(0.06) }
             } else { backgroundColor }
         }
         .ignoresSafeArea()
