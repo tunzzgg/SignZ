@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// SignZ navigation rail with a sharp, full-screen app-wide wallpaper.
+/// SignZ Tabbar By Tunzg
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
     @AppStorage("feather.selectedCert") private var selectedCertIndex: Int = 0
