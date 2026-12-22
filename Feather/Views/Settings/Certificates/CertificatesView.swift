@@ -10,12 +10,11 @@ struct CertificatesView: View {
     @AppStorage("feather.selectedCertUUID")
     private var _storedSelectedCertUUID: String = ""
 
-    @State private var _isAddingPresenting = false
+    @State private var _activeSheet: ActiveSheet?
     @State private var _isRenamingPresenting = false
-    @State private var _isSelectedInfoPresenting: CertificatePair?
+    @State private var _isDeleteConfirming = false
     @State private var _certToRename: CertificatePair?
     @State private var _certToDelete: CertificatePair?
-    @State private var _isDeleteConfirming = false
     @State private var _newNickname = ""
 
     @FetchRequest(
@@ -28,6 +27,20 @@ struct CertificatesView: View {
     private var _certificates: FetchedResults<CertificatePair>
 
     private var _bindingSelectedCert: Binding<Int>?
+
+    private enum ActiveSheet: Identifiable {
+        case add
+        case info(CertificatePair)
+
+        var id: String {
+            switch self {
+            case .add:
+                return "add-certificate"
+            case .info(let cert):
+                return "info-\(cert.objectID.uriRepresentation().absoluteString)"
+            }
+        }
+    }
 
     private var _selectedCertBinding: Binding<Int> {
         if let binding = _bindingSelectedCert {
@@ -77,7 +90,7 @@ struct CertificatesView: View {
                         Text(.localized("Get started signing by importing your first certificate."))
                     } actions: {
                         Button {
-                            _isAddingPresenting = true
+                            _activeSheet = .add
                         } label: {
                             NBButton(.localized("Import"), style: .text)
                         }
@@ -92,16 +105,18 @@ struct CertificatesView: View {
                     style: .icon,
                     placement: .topBarTrailing
                 ) {
-                    _isAddingPresenting = true
+                    _activeSheet = .add
                 }
             }
         }
-        .sheet(item: $_isSelectedInfoPresenting) { cert in
-            CertificatesInfoView(cert: cert)
-        }
-        .sheet(isPresented: $_isAddingPresenting) {
-            CertificatesAddView()
-                .presentationDetents([.medium])
+        .sheet(item: $_activeSheet) { sheet in
+            switch sheet {
+            case .add:
+                CertificatesAddView()
+                    .presentationDetents([.medium])
+            case .info(let cert):
+                CertificatesInfoView(cert: cert)
+            }
         }
         .alert(
             .localized("Change Nickname"),
@@ -116,18 +131,19 @@ struct CertificatesView: View {
                 Storage.shared.saveContext()
             }
         }
-        .alert(
+        .confirmationDialog(
             .localized("Delete Certificate"),
             isPresented: $_isDeleteConfirming,
             presenting: _certToDelete
         ) { cert in
-            Button(.localized("Cancel"), role: .cancel) {}
             Button(.localized("Delete"), role: .destructive) {
+                let deletingSelected = cert.uuid == _storedSelectedCertUUID
                 Storage.shared.deleteCertificate(for: cert)
-                if cert.uuid == _storedSelectedCertUUID {
+                if deletingSelected {
                     _storedSelectedCertUUID = ""
                 }
             }
+            Button(.localized("Cancel"), role: .cancel) {}
         } message: { _ in
             Text(.localized("Are you sure you want to delete this certificate?"))
         }
@@ -145,8 +161,11 @@ private extension CertificatesView {
 
         CertificatesCellView(
             cert: cert,
+            onSelect: {
+                _selectedCertBinding.wrappedValue = index
+            },
             onInfo: {
-                _isSelectedInfoPresenting = cert
+                _activeSheet = .info(cert)
             },
             onRename: {
                 _newNickname = cert.nickname ?? ""
@@ -169,10 +188,7 @@ private extension CertificatesView {
                     isSelected ? Color.accentColor : Color.clear,
                     lineWidth: 2
                 )
-        }
-        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .onTapGesture {
-            _selectedCertBinding.wrappedValue = index
+                .allowsHitTesting(false)
         }
     }
 }
