@@ -100,7 +100,7 @@ struct SettingsView: View {
             // Make the Form itself transparent so the app-wide wallpaper can show through.
             .modifier(SignZTransparentScrollBackground())
             // Render grouped rows as glass instead of opaque white cards.
-            .listRowBackground(Rectangle().fill(Material.ultraThin))
+            .listRowBackground(Color.clear)
             .background(Color.clear)
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
