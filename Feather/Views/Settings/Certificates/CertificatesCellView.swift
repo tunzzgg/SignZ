@@ -44,19 +44,19 @@ struct CertificatesCellView: View {
         HStack(spacing: 7) {
             HStack(spacing: 8) {
                 Text(certificateName)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if let days = daysRemaining {
                     Text(isExpired ? "!" : "\(max(0, days))")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundStyle(badgeColor)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 30, height: 30)
                         .overlay {
                             Circle()
-                                .strokeBorder(badgeColor, lineWidth: 2)
+                                .strokeBorder(badgeColor, lineWidth: 1.8)
                         }
                         .accessibilityLabel(
                             isExpired
@@ -89,9 +89,9 @@ struct CertificatesCellView: View {
                 )
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(minHeight: 52)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .frame(minHeight: 40)
         .frame(maxWidth: .infinity)
         .task(id: cert.objectID) {
             data = Storage.shared.getProvisionFileDecoded(for: cert)
@@ -106,9 +106,9 @@ struct CertificatesCellView: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(color)
-                .frame(width: 34, height: 38)
+                .frame(width: 28, height: 30)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
