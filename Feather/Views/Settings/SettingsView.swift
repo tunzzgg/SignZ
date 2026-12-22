@@ -39,13 +39,13 @@ struct SettingsView: View {
                         _settingsLabel("App Icon", icon: "app.badge")
                     }
                     NavigationLink(destination: WallpaperSettingsView()) {
-                        _settingsLabel("Ảnh Nền", icon: "photo.on.rectangle.angled")
+                        _settingsLabel("Ảnh nền", icon: "photo.on.rectangle.angled")
                     }
                 }
 
                 Section {
                     NavigationLink(destination: DeviceUDIDView()) {
-                        _settingsLabel("UDID Thiết Bị", icon: "iphone.gen3")
+                        _settingsLabel("UDID thiết bị", icon: "iphone.gen3")
                     }
                 }
 
@@ -97,9 +97,15 @@ struct SettingsView: View {
             }
             .font(.system(size: 12))
             .listStyle(.insetGrouped)
+            // Make the Form itself transparent so the app-wide wallpaper can show through.
+            .modifier(SignZTransparentScrollBackground())
+            // Render grouped rows as glass instead of opaque white cards.
+            .listRowBackground(.ultraThinMaterial)
+            .background(Color.clear)
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background(Color.clear)
     }
 
     @ViewBuilder
@@ -153,6 +159,19 @@ extension SettingsView {
         } footer: {
             Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
                 .font(.system(size: 10))
+        }
+    }
+}
+
+/// Hides the default opaque Form/List canvas on iOS 16+ while remaining
+/// compatible with older deployment targets.
+private struct SignZTransparentScrollBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.scrollContentBackground(.hidden)
+        } else {
+            content
         }
     }
 }
