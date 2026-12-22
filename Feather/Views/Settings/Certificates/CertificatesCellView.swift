@@ -7,33 +7,45 @@ import SwiftUI
 import NimbleViews
 
 struct CertificatesCellView: View {
-    @State private var data: Certificate?
     @ObservedObject var cert: CertificatePair
-    let onInfo: () -> Void
+    @State private var data: Certificate?
+    private let onInfo: () -> Void
 
-    init(cert: CertificatePair, onInfo: @escaping () -> Void) {
+    init(cert: CertificatePair, onInfo: @escaping () -> Void = {}) {
         self._cert = ObservedObject(wrappedValue: cert)
         self.onInfo = onInfo
     }
 
     private var certificateTitle: String {
-        var title = cert.nickname ?? data?.Name ?? .localized("Unknown")
-        if let getTaskAllow = data?.Entitlements?["get-task-allow"]?.value as? Bool,
-           getTaskAllow {
-            title = "🐞 " + title
-        }
-        return title
+        let baseTitle = cert.nickname ?? data?.Name ?? .localized("Unknown")
+        let hasGetTaskAllow = (data?.Entitlements?["get-task-allow"]?.value as? Bool) == true
+        return hasGetTaskAllow ? "🐞 \(baseTitle)" : baseTitle
     }
 
-    private var remainingDays: String {
-        guard let expiration = cert.expiration else { return "—" }
-        return "\(max(0, Int(expiration.timeIntervalSinceNow / 86_400)))"
+    private var remainingDaysCount: Int? {
+        guard let expiration = cert.expiration else { return nil }
+        let startOfNow = Calendar.current.startOfDay(for: .now)
+        let startOfExpiration = Calendar.current.startOfDay(for: expiration)
+        let days = Calendar.current.dateComponents([.day], from: startOfNow, to: startOfExpiration).day ?? 0
+        return max(0, days)
+    }
+
+    private var remainingDaysText: String {
+        guard let remainingDaysCount else { return "—" }
+        return "\(remainingDaysCount)"
     }
 
     private var badgeColor: Color {
-        if cert.revoked == true { return .red }
+        if cert.revoked { return .red }
         guard let expiration = cert.expiration else { return .secondary }
         return expiration.expirationInfo().color
+    }
+
+    private var daysAccessibilityLabel: String {
+        guard let remainingDaysCount else {
+            return .localized("Expiration unknown")
+        }
+        return String(format: .localized("%d days remaining"), remainingDaysCount)
     }
 
     var body: some View {
@@ -45,12 +57,12 @@ struct CertificatesCellView: View {
 
             Spacer(minLength: 6)
 
-            Text(remainingDays)
+            Text(remainingDaysText)
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .frame(width: 34, height: 34)
                 .background(badgeColor, in: Circle())
-                .accessibilityLabel("Còn \(remainingDays) ngày")
+                .accessibilityLabel(daysAccessibilityLabel)
 
             Button(action: onInfo) {
                 Image(systemName: "exclamationmark")
@@ -62,12 +74,12 @@ struct CertificatesCellView: View {
                         Circle().strokeBorder(Color.accentColor.opacity(0.25), lineWidth: 1)
                     }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             .accessibilityLabel(.localized("Get Info"))
         }
         .frame(maxWidth: .infinity, minHeight: 48)
         .contentShape(Rectangle())
-        .onAppear {
+        .task(id: ObjectIdentifier(cert)) {
             data = Storage.shared.getProvisionFileDecoded(for: cert)
         }
     }
