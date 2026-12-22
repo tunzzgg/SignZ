@@ -156,6 +156,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		_ application: UIApplication,
 		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
 	) -> Bool {
+		SignZLiquidGlassEngine.installGlobalAppearance()
 		_createPipeline()
 		_createDocumentsDirectories()
 		ResetView.clearWorkCache()
