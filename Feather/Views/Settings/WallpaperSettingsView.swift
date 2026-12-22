@@ -28,6 +28,7 @@ struct WallpaperSettingsView: View {
                 .listRowInsets(EdgeInsets())
                 .padding(.vertical, 8)
             }
+            .listRowBackground(Color.clear)
             Section {
                 Button { showingPhotoPicker = true } label: {
                     Label("Chọn ảnh từ thư viện", systemImage: "photo.on.rectangle")
@@ -57,7 +58,10 @@ struct WallpaperSettingsView: View {
                      : "Chọn ảnh, sau đó nhấn Áp dụng hình nền để sử dụng làm nền chính của SignZ.")
                     .font(.system(size: 11))
             }
+            .listRowBackground(Color.clear)
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.clear)
         .navigationTitle("Ảnh nền")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingPhotoPicker) {
