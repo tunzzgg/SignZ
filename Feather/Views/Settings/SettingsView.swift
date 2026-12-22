@@ -2,9 +2,6 @@
 //  SettingsView.swift
 //  SignZ / Feather
 //
-//  Compact settings content. The parent TabbarView owns the
-//  left-content/right-navigation split.
-//
 
 import SwiftUI
 import NimbleViews
@@ -41,11 +38,14 @@ struct SettingsView: View {
                     NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
                         _settingsLabel("App Icon", icon: "app.badge")
                     }
+                    NavigationLink(destination: WallpaperSettingsView()) {
+                        _settingsLabel("áº¢nh ná»n", icon: "photo.on.rectangle.angled")
+                    }
                 }
 
                 Section {
                     NavigationLink(destination: DeviceUDIDView()) {
-                        _settingsLabel("UDID thiết bị", icon: "iphone.gen3")
+                        _settingsLabel("UDID thiáº¿t bá»", icon: "iphone.gen3")
                     }
                 }
 
@@ -125,7 +125,7 @@ extension SettingsView {
         Section {
             NavigationLink(destination: AboutView()) {
                 Label {
-                    Text("Giới Thiệu SignZ")
+                    Text("Giá»i Thiá»u SignZ")
                         .font(.system(size: 12))
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
