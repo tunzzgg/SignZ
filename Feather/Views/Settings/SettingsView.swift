@@ -39,13 +39,13 @@ struct SettingsView: View {
                         _settingsLabel("App Icon", icon: "app.badge")
                     }
                     NavigationLink(destination: WallpaperSettingsView()) {
-                        _settingsLabel("áº¢nh ná»n", icon: "photo.on.rectangle.angled")
+                        _settingsLabel("Ảnh Nền", icon: "photo.on.rectangle.angled")
                     }
                 }
 
                 Section {
                     NavigationLink(destination: DeviceUDIDView()) {
-                        _settingsLabel("UDID thiáº¿t bá»", icon: "iphone.gen3")
+                        _settingsLabel("UDID Thiết Bị", icon: "iphone.gen3")
                     }
                 }
 
@@ -125,7 +125,7 @@ extension SettingsView {
         Section {
             NavigationLink(destination: AboutView()) {
                 Label {
-                    Text("Giá»i Thiá»u SignZ")
+                    Text("Giới Thiệu SignZ")
                         .font(.system(size: 12))
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
