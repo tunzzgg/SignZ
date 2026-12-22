@@ -7,45 +7,73 @@ import SwiftUI
 import NimbleViews
 
 struct CertificatesView: View {
-    @AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
+    @AppStorage("feather.selectedCertUUID")
+    private var _storedSelectedCertUUID: String = ""
 
     @State private var _isAddingPresenting = false
     @State private var _isRenamingPresenting = false
     @State private var _isSelectedInfoPresenting: CertificatePair?
     @State private var _certToRename: CertificatePair?
-    @State private var _newNickname: String = ""
+    @State private var _certToDelete: CertificatePair?
+    @State private var _isDeleteConfirming = false
+    @State private var _newNickname = ""
 
     @FetchRequest(
         entity: CertificatePair.entity(),
-        sortDescriptors: [NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)],
+        sortDescriptors: [
+            NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)
+        ],
         animation: .snappy
-    ) private var _certificates: FetchedResults<CertificatePair>
+    )
+    private var _certificates: FetchedResults<CertificatePair>
 
     private var _bindingSelectedCert: Binding<Int>?
+
     private var _selectedCertBinding: Binding<Int> {
-        _bindingSelectedCert ?? $_storedSelectedCert
+        _bindingSelectedCert ?? Binding(
+            get: {
+                if let idx = _certificates.firstIndex(where: { $0.uuid?.uuidString == _storedSelectedCertUUID }) {
+                    return idx
+                }
+                return _certificates.firstIndex(where: { $0.isDefault }) ?? 0
+            },
+            set: { newIndex in
+                guard _certificates.indices.contains(newIndex),
+                      let uuidString = _certificates[newIndex].uuid?.uuidString else { return }
+                _storedSelectedCertUUID = uuidString
+            }
+        )
     }
 
     init(selectedCert: Binding<Int>? = nil) {
-        self._bindingSelectedCert = selectedCert
+        _bindingSelectedCert = selectedCert
     }
 
     var body: some View {
-        NBGrid {
-            ForEach(Array(_certificates.enumerated()), id: \.element.uuid) { index, cert in
-                _cellButton(for: cert, at: index)
+        ScrollView {
+            LazyVStack(spacing: 9) {
+                ForEach(Array(_certificates.enumerated()), id: \.element.objectID) { index, cert in
+                    _certificateRow(cert, index: index)
+                }
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
         }
         .navigationTitle(.localized("Certificates"))
         .overlay {
             if _certificates.isEmpty {
                 if #available(iOS 17, *) {
                     ContentUnavailableView {
-                        Label(.localized("No Certificates"), systemImage: "questionmark.folder.fill")
+                        Label(
+                            .localized("No Certificates"),
+                            systemImage: "questionmark.folder.fill"
+                        )
                     } description: {
                         Text(.localized("Get started signing by importing your first certificate."))
                     } actions: {
-                        Button { _isAddingPresenting = true } label: {
+                        Button {
+                            _isAddingPresenting = true
+                        } label: {
                             NBButton(.localized("Import"), style: .text)
                         }
                     }
@@ -54,16 +82,21 @@ struct CertificatesView: View {
         }
         .toolbar {
             if _bindingSelectedCert == nil {
-                NBToolbarButton(systemImage: "plus", style: .icon, placement: .topBarTrailing) {
+                NBToolbarButton(
+                    systemImage: "plus",
+                    style: .icon,
+                    placement: .topBarTrailing
+                ) {
                     _isAddingPresenting = true
                 }
             }
         }
-        .sheet(item: $_isSelectedInfoPresenting) { cert in
+        .sheet(item: $_isSelectedInfoPresenting, id: \.objectID) { cert in
             CertificatesInfoView(cert: cert)
         }
         .sheet(isPresented: $_isAddingPresenting) {
-            CertificatesAddView().presentationDetents([.medium])
+            CertificatesAddView()
+                .presentationDetents([.medium])
         }
         .alert(
             .localized("Change Nickname"),
@@ -73,72 +106,65 @@ struct CertificatesView: View {
             TextField(.localized("Nickname"), text: $_newNickname)
             Button(.localized("Cancel"), role: .cancel) {}
             Button(.localized("OK")) {
-                cert.nickname = _newNickname.isEmpty ? nil : _newNickname
+                let trimmed = _newNickname.trimmingCharacters(in: .whitespacesAndNewlines)
+                cert.nickname = trimmed.isEmpty ? nil : trimmed
                 Storage.shared.saveContext()
             }
+        }
+        .alert(
+            .localized("Delete Certificate"),
+            isPresented: $_isDeleteConfirming,
+            presenting: _certToDelete
+        ) { cert in
+            Button(.localized("Cancel"), role: .cancel) {}
+            Button(.localized("Delete"), role: .destructive) {
+                Storage.shared.deleteCertificate(for: cert)
+            }
+        } message: { _ in
+            Text(.localized("Are you sure you want to delete this certificate?"))
         }
     }
 }
 
-extension CertificatesView {
+private extension CertificatesView {
     @ViewBuilder
-    private func _cellButton(for cert: CertificatePair, at index: Int) -> some View {
+    func _certificateRow(_ cert: CertificatePair, index: Int) -> some View {
         let cornerRadius: CGFloat = {
             if #available(iOS 26.0, *) { return 20 }
-            return 12
+            return 14
         }()
+        let isSelected = _selectedCertBinding.wrappedValue == index
 
-        Button {
-            _selectedCertBinding.wrappedValue = index
-        } label: {
-            CertificatesCellView(cert: cert) {
+        CertificatesCellView(
+            cert: cert,
+            onInfo: {
                 _isSelectedInfoPresenting = cert
+            },
+            onRename: {
+                _newNickname = cert.nickname ?? ""
+                _certToRename = cert
+                _isRenamingPresenting = true
+            },
+            onDelete: {
+                guard !cert.isDefault else { return }
+                _certToDelete = cert
+                _isDeleteConfirming = true
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(Color(uiColor: .quaternarySystemFill))
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .strokeBorder(
-                        _selectedCertBinding.wrappedValue == index ? Color.accentColor : Color.clear,
-                        lineWidth: 2
-                    )
-            }
-            .contextMenu {
-                _contextActions(for: cert)
-                if cert.isDefault != true {
-                    Divider()
-                    _actions(for: cert)
-                }
-            }
-            .transaction { $0.animation = nil }
+        )
+        .background {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         }
-        .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private func _actions(for cert: CertificatePair) -> some View {
-        Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
-            Storage.shared.deleteCertificate(for: cert)
+        .overlay {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(
+                    isSelected ? Color.accentColor : Color.clear,
+                    lineWidth: 2
+                )
         }
-    }
-
-    @ViewBuilder
-    private func _contextActions(for cert: CertificatePair) -> some View {
-        Button(.localized("Get Info"), systemImage: "info.circle") {
-            _isSelectedInfoPresenting = cert
-        }
-        Button(.localized("Change Nickname"), systemImage: "pencil") {
-            _newNickname = cert.nickname ?? ""
-            _certToRename = cert
-            _isRenamingPresenting = true
-        }
-        Divider()
-        Button(.localized("Check Revokage"), systemImage: "person.text.rectangle") {
-            Storage.shared.revokagedCertificate(for: cert)
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .onTapGesture {
+            _selectedCertBinding.wrappedValue = index
         }
     }
 }

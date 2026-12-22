@@ -9,20 +9,18 @@ import NimbleViews
 struct CertificatesCellView: View {
     @ObservedObject var cert: CertificatePair
     @State private var data: Certificate?
-    private let onInfo: () -> Void
 
-    init(cert: CertificatePair, onInfo: @escaping () -> Void = {}) {
-        self._cert = ObservedObject(wrappedValue: cert)
-        self.onInfo = onInfo
-    }
+    var onInfo: () -> Void = {}
+    var onRename: () -> Void = {}
+    var onDelete: () -> Void = {}
 
-    private var certificateTitle: String {
-        let baseTitle = cert.nickname ?? data?.Name ?? .localized("Unknown")
+    private var certificateName: String {
+        let baseName = cert.nickname ?? data?.Name ?? .localized("Unknown")
         let hasGetTaskAllow = (data?.Entitlements?["get-task-allow"]?.value as? Bool) == true
-        return hasGetTaskAllow ? "🐞 \(baseTitle)" : baseTitle
+        return hasGetTaskAllow ? "🐞 \(baseName)" : baseName
     }
 
-    private var remainingDaysCount: Int? {
+    private var daysRemaining: Int? {
         guard let expiration = cert.expiration else { return nil }
         let startOfNow = Calendar.current.startOfDay(for: .now)
         let startOfExpiration = Calendar.current.startOfDay(for: expiration)
@@ -30,57 +28,85 @@ struct CertificatesCellView: View {
         return max(0, days)
     }
 
-    private var remainingDaysText: String {
-        guard let remainingDaysCount else { return "—" }
-        return "\(remainingDaysCount)"
+    private var isExpired: Bool {
+        guard let expiration = cert.expiration else { return false }
+        return expiration <= .now
     }
 
     private var badgeColor: Color {
-        if cert.revoked { return .red }
-        guard let expiration = cert.expiration else { return .secondary }
-        return expiration.expirationInfo().color
-    }
-
-    private var daysAccessibilityLabel: String {
-        guard let remainingDaysCount else {
-            return .localized("Expiration unknown")
-        }
-        return String(format: .localized("%d days remaining"), remainingDaysCount)
+        (cert.revoked || isExpired)
+            ? .red
+            : Color(red: 0.12, green: 0.39, blue: 0.92)
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Text(certificateTitle)
-                .font(.system(size: 16, weight: .semibold))
-                .lineLimit(1)
+        HStack(spacing: 8) {
+            Text(certificateName)
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 6)
-
-            Text(remainingDaysText)
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(badgeColor, in: Circle())
-                .accessibilityLabel(daysAccessibilityLabel)
-
-            Button(action: onInfo) {
-                Image(systemName: "exclamationmark")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 30, height: 30)
-                    .background(Color.accentColor.opacity(0.10), in: Circle())
+            if let days = daysRemaining {
+                Text(isExpired ? "!" : "\(days)")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(badgeColor)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(Color.clear))
                     .overlay {
-                        Circle().strokeBorder(Color.accentColor.opacity(0.25), lineWidth: 1)
+                        Circle()
+                            .strokeBorder(badgeColor, lineWidth: 2)
                     }
+                    .accessibilityLabel(
+                        isExpired
+                            ? .localized("Expired")
+                            : String(format: .localized("%lld days remaining"), Int64(days))
+                    )
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(.localized("Get Info"))
+
+            actionButton(
+                systemName: "info",
+                accessibility: .localized("Get Info"),
+                action: onInfo
+            )
+
+            actionButton(
+                systemName: "pencil",
+                accessibility: .localized("Change Nickname"),
+                action: onRename
+            )
+
+            actionButton(
+                systemName: "trash",
+                accessibility: .localized("Delete"),
+                color: .red,
+                action: onDelete
+            )
         }
-        .frame(maxWidth: .infinity, minHeight: 48)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .frame(minHeight: 54)
+        .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
-        .task(id: ObjectIdentifier(cert)) {
+        .task(id: cert.objectID) {
             data = Storage.shared.getProvisionFileDecoded(for: cert)
         }
+    }
+
+    private func actionButton(
+        systemName: String,
+        accessibility: String,
+        color: Color = .accentColor,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(width: 30, height: 34)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(accessibility)
     }
 }
