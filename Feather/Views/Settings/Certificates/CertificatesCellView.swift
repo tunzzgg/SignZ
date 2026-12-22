@@ -22,9 +22,9 @@ struct CertificatesCellView: View {
 
     private var daysRemaining: Int? {
         guard let expiration = cert.expiration else { return nil }
-        let startOfNow = Calendar.current.startOfDay(for: .now)
-        let startOfExpiration = Calendar.current.startOfDay(for: expiration)
-        let days = Calendar.current.dateComponents([.day], from: startOfNow, to: startOfExpiration).day ?? 0
+        let startOfToday = Calendar.current.startOfDay(for: .now)
+        let expirationDay = Calendar.current.startOfDay(for: expiration)
+        let days = Calendar.current.dateComponents([.day], from: startOfToday, to: expirationDay).day ?? 0
         return max(0, days)
     }
 
@@ -34,13 +34,13 @@ struct CertificatesCellView: View {
     }
 
     private var badgeColor: Color {
-        (cert.revoked || isExpired)
+        (cert.revoked == true || isExpired)
             ? .red
             : Color(red: 0.12, green: 0.39, blue: 0.92)
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 7) {
             Text(certificateName)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.primary)
@@ -51,8 +51,7 @@ struct CertificatesCellView: View {
                 Text(isExpired ? "!" : "\(days)")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(badgeColor)
-                    .frame(width: 38, height: 38)
-                    .background(Circle().fill(Color.clear))
+                    .frame(width: 36, height: 36)
                     .overlay {
                         Circle()
                             .strokeBorder(badgeColor, lineWidth: 2)
@@ -76,16 +75,18 @@ struct CertificatesCellView: View {
                 action: onRename
             )
 
-            actionButton(
-                systemName: "trash",
-                accessibility: .localized("Delete"),
-                color: .red,
-                action: onDelete
-            )
+            if cert.isDefault != true {
+                actionButton(
+                    systemName: "trash",
+                    accessibility: .localized("Delete"),
+                    color: .red,
+                    action: onDelete
+                )
+            }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .frame(minHeight: 54)
+        .padding(.vertical, 6)
+        .frame(minHeight: 52)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .task(id: cert.objectID) {
@@ -103,7 +104,7 @@ struct CertificatesCellView: View {
             Image(systemName: systemName)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(color)
-                .frame(width: 30, height: 34)
+                .frame(width: 29, height: 34)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)

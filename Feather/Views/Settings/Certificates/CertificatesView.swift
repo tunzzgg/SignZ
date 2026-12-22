@@ -30,17 +30,22 @@ struct CertificatesView: View {
     private var _bindingSelectedCert: Binding<Int>?
 
     private var _selectedCertBinding: Binding<Int> {
-        _bindingSelectedCert ?? Binding(
+        if let binding = _bindingSelectedCert {
+            return binding
+        }
+
+        return Binding<Int>(
             get: {
-                if let idx = _certificates.firstIndex(where: { $0.uuid?.uuidString == _storedSelectedCertUUID }) {
-                    return idx
+                if let index = _certificates.firstIndex(where: {
+                    $0.uuid == _storedSelectedCertUUID
+                }) {
+                    return index
                 }
-                return _certificates.firstIndex(where: { $0.isDefault }) ?? 0
+                return _certificates.firstIndex(where: { $0.isDefault == true }) ?? 0
             },
             set: { newIndex in
-                guard _certificates.indices.contains(newIndex),
-                      let uuidString = _certificates[newIndex].uuid?.uuidString else { return }
-                _storedSelectedCertUUID = uuidString
+                guard _certificates.indices.contains(newIndex) else { return }
+                _storedSelectedCertUUID = _certificates[newIndex].uuid ?? ""
             }
         )
     }
@@ -91,7 +96,7 @@ struct CertificatesView: View {
                 }
             }
         }
-        .sheet(item: $_isSelectedInfoPresenting, id: \.objectID) { cert in
+        .sheet(item: $_isSelectedInfoPresenting) { cert in
             CertificatesInfoView(cert: cert)
         }
         .sheet(isPresented: $_isAddingPresenting) {
@@ -119,6 +124,9 @@ struct CertificatesView: View {
             Button(.localized("Cancel"), role: .cancel) {}
             Button(.localized("Delete"), role: .destructive) {
                 Storage.shared.deleteCertificate(for: cert)
+                if cert.uuid == _storedSelectedCertUUID {
+                    _storedSelectedCertUUID = ""
+                }
             }
         } message: { _ in
             Text(.localized("Are you sure you want to delete this certificate?"))
@@ -146,7 +154,7 @@ private extension CertificatesView {
                 _isRenamingPresenting = true
             },
             onDelete: {
-                guard !cert.isDefault else { return }
+                guard cert.isDefault != true else { return }
                 _certToDelete = cert
                 _isDeleteConfirming = true
             }
