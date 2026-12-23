@@ -66,7 +66,6 @@ struct TabbarView: View {
         VStack(spacing: 12) {
             SignZStatusIndicator()
                 .padding(.top, 8)
-                .padding(.bottom, 6)
 
             Spacer(minLength: 0)
 
@@ -128,28 +127,32 @@ struct TabbarView: View {
 
     @ViewBuilder
     private var certificateDaysBadge: some View {
-        if certificates.indices.contains(selectedCertIndex) {
-            let certificate = certificates[selectedCertIndex]
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            if certificates.indices.contains(selectedCertIndex) {
+                let certificate = certificates[selectedCertIndex]
 
-            if certificate.revoked {
-                badgeView(
-                    text: "!",
-                    color: .red,
-                    accessibilityLabel: "Chứng chỉ đã bị thu hồi"
-                )
-            } else if let expiration = certificate.expiration {
-                let remaining = expiration.timeIntervalSinceNow
-                let isExpired = remaining <= 0
-                let daysLeft = isExpired ? 0 : max(0, Int(remaining / secondsPerDay))
-                let badgeColor: Color = isExpired ? .red : Color.expiration(days: daysLeft)
+                if certificate.revoked {
+                    badgeView(
+                        text: "!",
+                        color: .red,
+                        accessibilityLabel: "Chứng chỉ đã bị thu hồi"
+                    )
+                } else if let expiration = certificate.expiration {
+                    // Use calendar days, matching the certificate row in Settings.
+                    let today = Calendar.current.startOfDay(for: context.date)
+                    let expirationDay = Calendar.current.startOfDay(for: expiration)
+                    let daysLeft = max(0, Calendar.current.dateComponents([.day], from: today, to: expirationDay).day ?? 0)
+                    let isExpired = expiration <= context.date
+                    let badgeColor: Color = isExpired ? .red : Color.expiration(days: daysLeft)
 
-                badgeView(
-                    text: "\(daysLeft)",
-                    color: badgeColor,
-                    accessibilityLabel: isExpired
-                        ? "Chứng chỉ đã hết hạn"
-                        : "Chứng chỉ còn \(daysLeft) ngày"
-                )
+                    badgeView(
+                        text: isExpired ? "!" : "\(daysLeft)",
+                        color: badgeColor,
+                        accessibilityLabel: isExpired
+                            ? "Chứng chỉ đã hết hạn"
+                            : "Chứng chỉ còn \(daysLeft) ngày"
+                    )
+                }
             }
         }
     }
