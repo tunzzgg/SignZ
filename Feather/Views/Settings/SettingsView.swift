@@ -134,9 +134,9 @@ extension SettingsView {
                         .minimumScaleFactor(0.82)
                 } icon: {
                     FRAppIconView(size: 12
-                        .frame(width: 18, height: 24)
+                        .frame(width: 18, height: 18)
                 }
-                .frame(minHeight: 36, alignment: .leading)
+                .frame(minHeight: 24, alignment: .leading)
             }
         }
     }
