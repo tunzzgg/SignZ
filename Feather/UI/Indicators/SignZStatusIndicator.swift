@@ -118,29 +118,42 @@ final class SignZStatusMonitor: ObservableObject {
 struct SignZStatusIndicator: View {
     @StateObject private var status = SignZStatusMonitor()
 
+    private let arcStart: CGFloat = 0.125
+    private let arcLength: CGFloat = 0.75
+
     private var batteryColor: Color {
-        status.isLowPowerMode ? Color(red: 0.94, green: 0.68, blue: 0.12) : .primary
+        status.isLowPowerMode
+            ? Color(red: 0.96, green: 0.72, blue: 0.16)
+            : Color.primary
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: -1) {
             ZStack {
-                // A single solid battery arc: no grey track or faded segment.
+                // Pale remaining arc, matching the reference design.
                 Circle()
-                    .trim(from: 0.12, to: 0.12 + (0.76 * status.batteryLevel))
+                    .trim(from: arcStart, to: arcStart + arcLength)
+                    .stroke(
+                        Color.primary.opacity(0.14),
+                        style: StrokeStyle(lineWidth: 3.6, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(90))
+
+                // The active battery segment grows/shrinks with the real level.
+                Circle()
+                    .trim(from: arcStart, to: arcStart + arcLength * status.batteryLevel)
                     .stroke(
                         batteryColor,
-                        style: StrokeStyle(lineWidth: 3.8, lineCap: .round)
+                        style: StrokeStyle(lineWidth: 3.6, lineCap: .round)
                     )
                     .rotationEffect(.degrees(90))
 
                 VStack(spacing: 1) {
-                    // Keep the percentage centered just inside the upper arc.
                     Text("\(Int((status.batteryLevel * 100).rounded()))")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(batteryColor)
-                        .offset(y: -3)
+                        .foregroundStyle(.primary)
+                        .offset(y: -1)
 
                     networkSymbol
                         .frame(height: 19)
@@ -148,17 +161,13 @@ struct SignZStatusIndicator: View {
                 }
                 .offset(y: -1)
             }
-            .frame(width: 43, height: 43)
+            .frame(width: 46, height: 46)
 
-            // Two curved dot rows represent SIM 1 and SIM 2.
-            VStack(spacing: 1.5) {
-                DotArc(count: 5, size: 3.1)
-                DotArc(count: 5, size: 2.6)
-                    .opacity(0.72)
-            }
-            .padding(.top, -1)
+            // Five dots form the lower half of the circular motif.
+            DotArc(count: 5, size: 3.2)
+                .padding(.top, 0)
         }
-        .frame(width: 54, height: 65)
+        .frame(width: 52, height: 60)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
@@ -172,11 +181,11 @@ struct SignZStatusIndicator: View {
                 .foregroundStyle(.primary)
         case .cellular:
             Text(status.cellularLabel)
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.system(size: 11, weight: .heavy, design: .rounded))
                 .foregroundStyle(.primary)
         case .offline:
             Image(systemName: "xmark")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -196,18 +205,18 @@ private struct DotArc: View {
     let count: Int
     let size: CGFloat
 
-    // Dots form a U-shaped lower arc, continuing the upper battery ring.
-    private let offsets: [CGFloat] = [0, 2.2, 3.2, 2.2, 0]
+    // A shallow U curve, with the middle dots slightly lower.
+    private let offsets: [CGFloat] = [0, 2.0, 3.0, 2.0, 0]
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 4.2) {
             ForEach(0..<count, id: \.self) { index in
                 Circle()
-                    .fill(Color.primary.opacity(0.88))
+                    .fill(Color.primary.opacity(0.92))
                     .frame(width: size, height: size)
                     .offset(y: offsets[index % offsets.count])
             }
         }
-        .frame(height: size + 4)
+        .frame(height: size + 3)
     }
 }
