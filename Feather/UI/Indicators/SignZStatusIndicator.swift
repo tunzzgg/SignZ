@@ -62,8 +62,10 @@ final class SignZStatusMonitor: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in self?.refreshBattery() }
         }
+        // iOS does not expose ProcessInfo.powerStateDidChangeNotification.
+        // Refresh the Low Power Mode state whenever the app becomes active.
         center.addObserver(
-            forName: ProcessInfo.powerStateDidChangeNotification,
+            forName: UIApplication.didBecomeActiveNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
