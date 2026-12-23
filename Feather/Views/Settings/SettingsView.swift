@@ -42,7 +42,7 @@ struct SettingsView: View {
                         _settingsLabel("App Icon", icon: "app.badge")
                     }
                     NavigationLink(destination: SignZWallpaperSettingsView()) {
-                        _settingsLabel("Hình nền & Kính lỏng", icon: "drop.halffull")
+                        _settingsLabel("Hình nền", icon: "drop.halffull")
                     }
                 }
 
