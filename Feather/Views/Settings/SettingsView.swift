@@ -27,7 +27,10 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NBNavigationView(.localized("Settings")) {
+        ZStack {
+            SignZAppWallpaper()
+
+            NBNavigationView(.localized("Settings")) {
             Form {
                 _feedback()
 
@@ -97,13 +100,22 @@ struct SettingsView: View {
             }
             .font(.system(size: 12))
             .listStyle(.insetGrouped)
-            // Make the Form itself transparent so the app-wide wallpaper can show through.
-            .modifier(SignZTransparentScrollBackground())
-            // Render grouped rows as glass instead of opaque white cards.
-            .listRowBackground(Color.clear)
+            // Form/List has its own opaque canvas unless explicitly hidden.
+            .scrollContentBackground(.hidden)
+            // Give each grouped row a translucent glass surface.
+            .listRowBackground(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.42), lineWidth: 0.8)
+                    }
+            )
             .background(Color.clear)
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .background(Color.clear)
         }
         .background(Color.clear)
     }
@@ -159,19 +171,6 @@ extension SettingsView {
         } footer: {
             Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
                 .font(.system(size: 10))
-        }
-    }
-}
-
-/// Hides the default opaque Form/List canvas on iOS 16+ while remaining
-/// compatible with older deployment targets.
-private struct SignZTransparentScrollBackground: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(iOS 16.0, *) {
-            content.scrollContentBackground(.hidden)
-        } else {
-            content
         }
     }
 }
