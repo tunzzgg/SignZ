@@ -22,9 +22,10 @@ struct FeatherApp: App {
 	var body: some Scene {
 		WindowGroup {
 			ZStack {
-				// One shared wallpaper layer behind every screen in the app.
+				// One shared wallpaper layer behind every tab and navigation screen.
 				SignZAppWallpaper()
-				VStack {
+
+				VStack(spacing: 0) {
 					DownloadHeaderView(downloadManager: downloadManager)
 						.transition(.move(edge: .top).combined(with: .opacity))
 					VariedTabbarView()
@@ -34,6 +35,7 @@ struct FeatherApp: App {
 				}
 				.background(Color.clear)
 			}
+			.background(Color.clear)
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
 			.onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
 				DispatchQueue.main.async {
