@@ -21,27 +21,26 @@ struct CertificatesCellView: View {
         return hasGetTaskAllow ? "🐞 \(baseName)" : baseName
     }
 
-    private var daysRemaining: Int? {
+    private func daysRemaining(at date: Date) -> Int? {
         guard let expiration = cert.expiration else { return nil }
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: date)
         let expirationDay = Calendar.current.startOfDay(for: expiration)
         return Calendar.current.dateComponents([.day], from: today, to: expirationDay).day
     }
 
-    private var isExpired: Bool {
+    private func isExpired(at date: Date) -> Bool {
         guard let expiration = cert.expiration else { return false }
-        return expiration <= .now
+        return expiration <= date
     }
 
-    private var badgeColor: Color {
-        if cert.revoked == true || isExpired {
-            return .red
-        }
+    private func badgeColor(isExpired: Bool) -> Color {
+        if cert.revoked == true || isExpired { return .red }
         return Color(red: 0.12, green: 0.39, blue: 0.92)
     }
 
     var body: some View {
-        HStack(spacing: 7) {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            HStack(spacing: 7) {
             HStack(spacing: 8) {
                 Text(certificateName)
                     .font(.system(size: 14, weight: .semibold))
@@ -49,17 +48,18 @@ struct CertificatesCellView: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                if let days = daysRemaining {
-                    Text(isExpired ? "!" : "\(max(0, days))")
+                if let days = daysRemaining(at: context.date) {
+                    let expired = isExpired(at: context.date)
+                    Text(expired ? "!" : "\(max(0, days))")
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(badgeColor)
+                        .foregroundStyle(badgeColor(isExpired: expired))
                         .frame(width: 30, height: 30)
                         .overlay {
                             Circle()
-                                .strokeBorder(badgeColor, lineWidth: 1.8)
+                                .strokeBorder(badgeColor(isExpired: expired), lineWidth: 1.8)
                         }
                         .accessibilityLabel(
-                            isExpired
+                            expired
                                 ? .localized("Expired")
                                 : String(format: .localized("%lld days remaining"), Int64(max(0, days)))
                         )
@@ -93,8 +93,9 @@ struct CertificatesCellView: View {
         .padding(.vertical, 3)
         .frame(minHeight: 40)
         .frame(maxWidth: .infinity)
-        .task(id: cert.objectID) {
-            data = Storage.shared.getProvisionFileDecoded(for: cert)
+            .task(id: cert.objectID) {
+                data = Storage.shared.getProvisionFileDecoded(for: cert)
+            }
         }
     }
 
