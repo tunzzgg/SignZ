@@ -3,18 +3,13 @@ import UIKit
 import Network
 import CoreTelephony
 
-/// Public-API-only battery and network indicator for the SignZ tab rail.
-/// iOS does not expose a reliable public API for per-SIM signal strength or
-/// exact cellular radio generation, so cellular is represented as LTE.
+/// Reads battery, charging, Low Power Mode and the active network using public APIs.
 @MainActor
 final class SignZStatusMonitor: ObservableObject {
-    enum NetworkKind {
-        case wifi
-        case cellular
-        case offline
-    }
+    enum NetworkKind { case wifi, cellular, offline }
 
-    @Published private(set) var batteryLevel: Double = 1
+    @Published private(set) var batteryLevel: Double? = nil
+    @Published private(set) var batteryState: UIDevice.BatteryState = .unknown
     @Published private(set) var isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published private(set) var networkKind: NetworkKind = .offline
     @Published private(set) var cellularLabel = "LTE"
@@ -41,133 +36,109 @@ final class SignZStatusMonitor: ObservableObject {
             } else {
                 kind = .offline
             }
-
-            Task { @MainActor [weak self] in
-                self?.networkKind = kind
-            }
+            Task { @MainActor [weak self] in self?.networkKind = kind }
         }
         pathMonitor.start(queue: monitorQueue)
     }
 
-    deinit {
-        pathMonitor.cancel()
-    }
+    deinit { pathMonitor.cancel() }
 
     private func observeSystemChanges() {
         let center = NotificationCenter.default
-        center.addObserver(
-            forName: UIDevice.batteryLevelDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
+        center.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.refreshBattery() }
         }
-        // iOS does not expose ProcessInfo.powerStateDidChangeNotification.
-        // Refresh the Low Power Mode state whenever the app becomes active.
-        center.addObserver(
-            forName: UIApplication.didBecomeActiveNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.refreshPowerMode() }
+        center.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.refreshBattery() }
         }
-        center.addObserver(
-            forName: NSNotification.Name.CTServiceRadioAccessTechnologyDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
+        // ProcessInfo.powerStateDidChangeNotification is unavailable in some SDKs.
+        // Re-read Low Power Mode when the app returns to the foreground.
+        center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.refreshBattery()
+                self?.refreshPowerMode()
+                self?.refreshRadioTechnology()
+            }
+        }
+        center.addObserver(forName: NSNotification.Name.CTServiceRadioAccessTechnologyDidChange, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.refreshRadioTechnology() }
-        }
-    }
-
-    private func refreshRadioTechnology() {
-        guard let technology = telephonyInfo.serviceCurrentRadioAccessTechnology?.values.first else {
-            return
-        }
-
-        if technology == CTRadioAccessTechnologyLTE ||
-            technology == CTRadioAccessTechnologyNRNSA ||
-            technology == CTRadioAccessTechnologyNR {
-            cellularLabel = "LTE"
-        } else if technology == CTRadioAccessTechnologyWCDMA ||
-                    technology == CTRadioAccessTechnologyHSDPA ||
-                    technology == CTRadioAccessTechnologyHSUPA ||
-                    technology == CTRadioAccessTechnologyCDMA1x ||
-                    technology == CTRadioAccessTechnologyCDMAEVDORev0 ||
-                    technology == CTRadioAccessTechnologyCDMAEVDORevA ||
-                    technology == CTRadioAccessTechnologyCDMAEVDORevB ||
-                    technology == CTRadioAccessTechnologyeHRPD {
-            cellularLabel = "3G"
-        } else {
-            cellularLabel = "3G"
         }
     }
 
     private func refreshBattery() {
         let level = UIDevice.current.batteryLevel
-        if level >= 0 {
-            batteryLevel = min(max(Double(level), 0), 1)
-        }
+        batteryLevel = level >= 0 ? min(max(Double(level), 0), 1) : nil
+        batteryState = UIDevice.current.batteryState
     }
 
     private func refreshPowerMode() {
         isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+    }
+
+    private func refreshRadioTechnology() {
+        guard let technology = telephonyInfo.serviceCurrentRadioAccessTechnology?.values.first else { return }
+        if technology == CTRadioAccessTechnologyLTE {
+            cellularLabel = "LTE"
+        } else {
+            cellularLabel = "3G"
+        }
     }
 }
 
 struct SignZStatusIndicator: View {
     @StateObject private var status = SignZStatusMonitor()
 
-    private let arcStart: CGFloat = 0.125
-    private let arcLength: CGFloat = 0.75
-
     private var batteryColor: Color {
-        status.isLowPowerMode
-            ? Color(red: 0.96, green: 0.72, blue: 0.16)
-            : Color.primary
+        if status.batteryState == .charging || status.batteryState == .full {
+            return Color(red: 0.20, green: 0.72, blue: 0.34)
+        }
+        if status.isLowPowerMode {
+            return Color(red: 0.96, green: 0.68, blue: 0.12)
+        }
+        return .primary
+    }
+
+    private var batteryText: String {
+        guard let level = status.batteryLevel else { return "--" }
+        return "\(Int((level * 100).rounded()))"
     }
 
     var body: some View {
         VStack(spacing: -1) {
             ZStack {
-                // Pale remaining arc, matching the reference design.
-                Circle()
-                    .trim(from: arcStart, to: arcStart + arcLength)
-                    .stroke(
-                        Color.primary.opacity(0.14),
-                        style: StrokeStyle(lineWidth: 3.6, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(90))
+                // Only the live battery arc is drawn; no grey remainder/track.
+                if let level = status.batteryLevel {
+                    Circle()
+                        .trim(from: 0.125, to: 0.125 + 0.75 * level)
+                        .stroke(batteryColor, style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
+                        .rotationEffect(.degrees(90))
+                }
 
-                // The active battery segment grows/shrinks with the real level.
-                Circle()
-                    .trim(from: arcStart, to: arcStart + arcLength * status.batteryLevel)
-                    .stroke(
-                        batteryColor,
-                        style: StrokeStyle(lineWidth: 3.6, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(90))
-
-                VStack(spacing: 1) {
-                    Text("\(Int((status.batteryLevel * 100).rounded()))")
+                VStack(spacing: 2) {
+                    // Percentage sits at the top centre, inside the arc.
+                    Text(batteryText)
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.primary)
-                        .offset(y: -1)
+                        .foregroundStyle(batteryColor)
+                        .frame(height: 16)
+                        .offset(y: -3)
 
                     networkSymbol
                         .frame(height: 19)
-                        .offset(y: 1)
+                        .offset(y: -1)
                 }
-                .offset(y: -1)
+                .offset(y: 1)
             }
             .frame(width: 46, height: 46)
 
-            // Five dots form the lower half of the circular motif.
-            DotArc(count: 5, size: 3.2)
-                .padding(.top, 0)
+            // SIM 1 and SIM 2 dot arcs. iOS does not expose per-SIM signal bars publicly.
+            VStack(spacing: 1) {
+                SignZDotArc(size: 3.2)
+                SignZDotArc(size: 2.7).opacity(0.72)
+            }
+            .padding(.top, 0)
         }
-        .frame(width: 52, height: 60)
+        .frame(width: 54, height: 62)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
@@ -194,27 +165,24 @@ struct SignZStatusIndicator: View {
         let network: String
         switch status.networkKind {
         case .wifi: network = "Wi-Fi"
-        case .cellular: network = "Máº¡ng di Äá»ng"
-        case .offline: network = "KhÃ´ng cÃ³ káº¿t ná»i máº¡ng"
+        case .cellular: network = "Mạng di động"
+        case .offline: network = "Không có kết nối mạng"
         }
-        return "Pin \(Int((status.batteryLevel * 100).rounded())) pháº§n trÄm, \(network)"
+        return "Pin \(batteryText) phần trăm, \(network)"
     }
 }
 
-private struct DotArc: View {
-    let count: Int
+private struct SignZDotArc: View {
     let size: CGFloat
-
-    // A shallow U curve, with the middle dots slightly lower.
-    private let offsets: [CGFloat] = [0, 2.0, 3.0, 2.0, 0]
+    private let verticalOffsets: [CGFloat] = [0, 2.0, 3.0, 2.0, 0]
 
     var body: some View {
         HStack(spacing: 4.2) {
-            ForEach(0..<count, id: \.self) { index in
+            ForEach(0..<5, id: \.self) { index in
                 Circle()
                     .fill(Color.primary.opacity(0.92))
                     .frame(width: size, height: size)
-                    .offset(y: offsets[index % offsets.count])
+                    .offset(y: verticalOffsets[index])
             }
         }
         .frame(height: size + 3)
