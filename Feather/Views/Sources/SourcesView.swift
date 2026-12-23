@@ -123,7 +123,7 @@ struct SourcesView: View {
                                 .padding(11)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
-                                    Color(.secondarySystemGroupedBackground),
+                                    .ultraThinMaterial,
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 )
                             }
@@ -145,7 +145,7 @@ struct SourcesView: View {
                                 .padding(.vertical, 24)
                                 .padding(.horizontal, 8)
                                 .background(
-                                    Color(.secondarySystemGroupedBackground),
+                                    .ultraThinMaterial,
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 )
                             } else {
@@ -191,7 +191,7 @@ struct SourcesView: View {
                     .padding(.top, 12)
                     .padding(.bottom, 24)
                 }
-                .background(Color(uiColor: .systemGroupedBackground))
+                .background(Color.clear)
             }
             .searchable(text: $searchText, placement: .platform())
             .toolbar {
