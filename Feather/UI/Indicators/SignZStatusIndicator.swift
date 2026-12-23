@@ -125,42 +125,28 @@ struct SignZStatusIndicator: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                // Faint full track and live battery arc.
-                Circle()
-                    .trim(from: 0.12, to: 0.88)
-                    .stroke(Color.secondary.opacity(0.20),
-                            style: StrokeStyle(lineWidth: 3.4, lineCap: .round))
-                    .rotationEffect(.degrees(90))
-
+                // A single solid battery arc: no grey track or faded segment.
                 Circle()
                     .trim(from: 0.12, to: 0.12 + (0.76 * status.batteryLevel))
                     .stroke(
-                        AngularGradient(
-                            colors: [
-                                batteryColor.opacity(0.18),
-                                batteryColor,
-                                batteryColor.opacity(0.92)
-                            ],
-                            center: .center,
-                            startAngle: .degrees(125),
-                            endAngle: .degrees(415)
-                        ),
+                        batteryColor,
                         style: StrokeStyle(lineWidth: 3.8, lineCap: .round)
                     )
                     .rotationEffect(.degrees(90))
 
                 VStack(spacing: 1) {
+                    // Keep the percentage centered just inside the upper arc.
                     Text("\(Int((status.batteryLevel * 100).rounded()))")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(batteryColor)
-                        .offset(y: -1)
+                        .offset(y: -3)
 
                     networkSymbol
                         .frame(height: 19)
                         .offset(y: 1)
                 }
-                .offset(y: 1)
+                .offset(y: -1)
             }
             .frame(width: 43, height: 43)
 
@@ -210,8 +196,8 @@ private struct DotArc: View {
     let count: Int
     let size: CGFloat
 
-    // The outer dots sit slightly lower, creating a curved lower half-ring.
-    private let offsets: [CGFloat] = [3.2, 1.2, 0, 1.2, 3.2]
+    // Dots form a U-shaped lower arc, continuing the upper battery ring.
+    private let offsets: [CGFloat] = [0, 2.2, 3.2, 2.2, 0]
 
     var body: some View {
         HStack(spacing: 4) {
