@@ -30,7 +30,6 @@ struct TabbarView: View {
 
     var body: some View {
         ZStack {
-            SignZAppWallpaper()
             HStack(spacing: 0) {
                 contentArea
                 tabRail
