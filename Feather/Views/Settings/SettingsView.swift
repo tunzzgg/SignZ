@@ -27,10 +27,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        ZStack {
-            SignZAppWallpaper()
-
-            NBNavigationView(.localized("Settings")) {
+        NBNavigationView(.localized("Settings")) {
             Form {
                 _feedback()
 
@@ -41,26 +38,24 @@ struct SettingsView: View {
                     NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
                         _settingsLabel("App Icon", icon: "app.badge")
                     }
-                    NavigationLink(destination: SignZWallpaperSettingsView()) {
-                        _settingsLabel("Hình nền", icon: "drop.halffull")
-                    }
                 }
 
                 Section {
                     NavigationLink(destination: DeviceUDIDView()) {
-                        _settingsLabel("UDID thiết bị", icon: "iphone.gen3")
+                        _settingsLabel("UDID Thiết Bị", icon: "iphone.gen3")
                     }
                 }
 
                 NBSection(.localized("Certificates")) {
                     if let cert = selectedCertificate {
                         CertificatesCellView(cert: cert)
-                            .font(.system(size: 11))
-                            .padding(.vertical, 1)
+                            .font(.system(size: 13))
+                            .padding(.vertical, 5)
                     } else {
                         Text(.localized("No Certificate"))
-                            .font(.system(size: 11))
+                            .font(.system(size: 13))
                             .foregroundColor(.secondary)
+                            .padding(.vertical, 5)
                     }
 
                     NavigationLink(destination: CertificatesView()) {
@@ -68,7 +63,7 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text(.localized("Add and manage certificates used for signing applications."))
-                        .font(.system(size: 10))
+                        .font(.system(size: 12))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -84,7 +79,7 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
-                        .font(.system(size: 10))
+                        .font(.system(size: 12))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -94,28 +89,18 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
-                        .font(.system(size: 10))
+                        .font(.system(size: 12))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .font(.system(size: 12))
+            .font(.system(size: 14))
             .listStyle(.insetGrouped)
-            // Form/List has its own opaque canvas unless explicitly hidden.
-            .scrollContentBackground(.hidden)
-            // Give each grouped row a translucent glass surface.
-            .listRowBackground(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.42), lineWidth: 0.8)
-                    }
-            )
-            .background(Color.clear)
+            .modifier(SignZTransparentScrollBackground())
+            // Clean grouped appearance with subtle system-material cards.
+            .listRowBackground(Color(uiColor: .secondarySystemGroupedBackground))
+            .background(Color(uiColor: .systemGroupedBackground))
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .background(Color.clear)
         }
         .background(Color.clear)
     }
@@ -124,16 +109,16 @@ struct SettingsView: View {
     private func _settingsLabel(_ title: String, icon: String) -> some View {
         Label {
             Text(.localized(title))
-                .font(.system(size: 12, weight: .regular))
+                .font(.system(size: 14, weight: .medium))
                 .lineLimit(1)
-                .minimumScaleFactor(0.72)
+                .minimumScaleFactor(0.82)
         } icon: {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .regular))
-                .frame(width: 19)
+                .font(.system(size: 17, weight: .medium))
+                .frame(width: 24)
         }
-        .frame(minHeight: 29, alignment: .leading)
-        .padding(.vertical, 0)
+        .frame(minHeight: 42, alignment: .leading)
+        .padding(.vertical, 2)
     }
 }
 
@@ -144,14 +129,14 @@ extension SettingsView {
             NavigationLink(destination: AboutView()) {
                 Label {
                     Text("Giới Thiệu SignZ")
-                        .font(.system(size: 12))
+                        .font(.system(size: 14, weight: .medium))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.72)
+                        .minimumScaleFactor(0.82)
                 } icon: {
-                    FRAppIconView(size: 18)
-                        .frame(width: 20, height: 20)
+                    FRAppIconView(size: 12
+                        .frame(width: 18, height: 24)
                 }
-                .frame(minHeight: 29, alignment: .leading)
+                .frame(minHeight: 36, alignment: .leading)
             }
         }
     }
@@ -170,7 +155,20 @@ extension SettingsView {
             }
         } footer: {
             Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
-                .font(.system(size: 10))
+                .font(.system(size: 12))
+        }
+    }
+}
+
+/// Hides the default opaque Form/List canvas on iOS 16+ while remaining
+/// compatible with older deployment targets.
+private struct SignZTransparentScrollBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.scrollContentBackground(.hidden)
+        } else {
+            content
         }
     }
 }
