@@ -23,9 +23,12 @@ struct CertificatesCellView: View {
 
     private func daysRemaining(at date: Date) -> Int? {
         guard let expiration = cert.expiration else { return nil }
-        let today = Calendar.current.startOfDay(for: date)
-        let expirationDay = Calendar.current.startOfDay(for: expiration)
-        return Calendar.current.dateComponents([.day], from: today, to: expirationDay).day
+
+        // Count complete 24-hour periods remaining. This avoids counting
+        // an extra calendar day when the certificate expires later in the day.
+        let remainingSeconds = expiration.timeIntervalSince(date)
+        guard remainingSeconds > 0 else { return 0 }
+        return Int(remainingSeconds / 86_400)
     }
 
     private func isExpired(at date: Date) -> Bool {
