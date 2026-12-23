@@ -38,8 +38,8 @@ struct SettingsView: View {
                     NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
                         _settingsLabel("App Icon", icon: "app.badge")
                     }
-                    NavigationLink(destination: WallpaperSettingsView()) {
-                        _settingsLabel("Ảnh nền", icon: "photo.on.rectangle.angled")
+                    NavigationLink(destination: SignZWallpaperSettingsView()) {
+                        _settingsLabel("Hình nền & Kính lỏng", icon: "drop.halffull")
                     }
                 }
 
