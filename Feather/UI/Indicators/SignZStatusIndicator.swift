@@ -100,7 +100,7 @@ struct SignZStatusIndicator: View {
 
     private var batteryText: String {
         guard let level = status.batteryLevel else { return "--" }
-        return "\(Int((level * 100).rounded()))"
+        return "\(Int((level * 100).rounded(.down)))"
     }
 
     var body: some View {
