@@ -133,10 +133,10 @@ extension SettingsView {
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
                 } icon: {
-                    FRAppIconView(size: 12
-                        .frame(width: 18, height: 18)
+                    FRAppIconView(size: 18)
+                        .frame(width: 24, height: 24)
                 }
-                .frame(minHeight: 24, alignment: .leading)
+                .frame(minHeight: 42, alignment: .leading)
             }
         }
     }
