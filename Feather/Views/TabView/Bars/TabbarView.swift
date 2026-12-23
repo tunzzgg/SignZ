@@ -64,6 +64,10 @@ struct TabbarView: View {
 
     private var tabRail: some View {
         VStack(spacing: 12) {
+            SignZStatusIndicator()
+                .padding(.top, 8)
+                .padding(.bottom, 6)
+
             Spacer(minLength: 0)
 
             ForEach(TabEnum.defaultTabs, id: \.self) { tab in
