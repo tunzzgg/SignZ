@@ -13,13 +13,7 @@ final class SignZStatusMonitor: ObservableObject {
     @Published private(set) var isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published private(set) var networkKind: NetworkKind = .offline
     @Published private(set) var cellularLabel = "LTE"
-
-    /// Public iOS APIs do not expose Airplane Mode directly. An unavailable
-    /// cellular radio plus no active network is used as a best-effort hint.
-    var isAirplaneModeLikely: Bool {
-        networkKind == .offline &&
-        (telephonyInfo.serviceCurrentRadioAccessTechnology?.isEmpty ?? true)
-    }
+    @Published private(set) var isAirplaneModeLikely = false
 
     private let pathMonitor = NWPathMonitor()
     private let monitorQueue = DispatchQueue(label: "com.signz.status-monitor")
@@ -46,6 +40,8 @@ final class SignZStatusMonitor: ObservableObject {
 
             Task { @MainActor [weak self] in
                 self?.networkKind = kind
+                // Refresh the radio hint when the active route changes too.
+                self?.refreshRadioTechnology()
             }
         }
         pathMonitor.start(queue: monitorQueue)
@@ -74,7 +70,6 @@ final class SignZStatusMonitor: ObservableObject {
             Task { @MainActor in self?.refreshBattery() }
         }
 
-        // Re-read system values whenever the app returns to the foreground.
         center.addObserver(
             forName: UIApplication.didBecomeActiveNotification,
             object: nil,
@@ -98,8 +93,7 @@ final class SignZStatusMonitor: ObservableObject {
 
     private func refreshBattery() {
         let level = UIDevice.current.batteryLevel
-        // Do not subtract a guessed correction: it caused the indicator to
-        // disagree with the device status bar. Round the public UIKit value.
+        // UIKit reports a normalized battery value; no fixed +/- correction is applied.
         batteryLevel = level >= 0 ? min(max(Double(level), 0), 1) : nil
         batteryState = UIDevice.current.batteryState
     }
@@ -109,10 +103,14 @@ final class SignZStatusMonitor: ObservableObject {
     }
 
     private func refreshRadioTechnology() {
-        guard let technology = telephonyInfo.serviceCurrentRadioAccessTechnology?.values.first else {
-            return
-        }
+        let technologies = telephonyInfo.serviceCurrentRadioAccessTechnology ?? [:]
+        let technology = technologies.values.first
 
+        // Best-effort only: iOS does not expose a public Airplane Mode status API.
+        // A missing cellular radio technology can also mean no SIM/no coverage.
+        isAirplaneModeLikely = technologies.isEmpty
+
+        guard let technology else { return }
         if technology == CTRadioAccessTechnologyLTE ||
             technology == CTRadioAccessTechnologyNRNSA ||
             technology == CTRadioAccessTechnologyNR {
@@ -127,7 +125,6 @@ struct SignZStatusIndicator: View {
     @StateObject private var status = SignZStatusMonitor()
 
     private var batteryColor: Color {
-        // Charging green takes priority over Low Power Mode yellow.
         if status.batteryState == .charging || status.batteryState == .full {
             return Color(red: 0.20, green: 0.72, blue: 0.34)
         }
@@ -143,9 +140,9 @@ struct SignZStatusIndicator: View {
     }
 
     var body: some View {
-        VStack(spacing: -7) {
+        VStack(spacing: -5) {
             ZStack {
-                // Faint complete track below the live battery arc.
+                // Pale full circular track underneath the live battery arc.
                 Circle()
                     .trim(from: 0.125, to: 0.875)
                     .stroke(
@@ -154,7 +151,6 @@ struct SignZStatusIndicator: View {
                     )
                     .rotationEffect(.degrees(90))
 
-                // Battery arc: green while charging, yellow in Low Power Mode.
                 if let level = status.batteryLevel {
                     Circle()
                         .trim(from: 0.125, to: 0.125 + 0.75 * level)
@@ -165,32 +161,39 @@ struct SignZStatusIndicator: View {
                         .rotationEffect(.degrees(90))
                 }
 
-                // Wi-Fi / cellular state stays centered inside the ring.
+                // Keep Wi-Fi / LTE / 3G centered in the main ring, slightly higher.
                 networkSymbol
-                    .frame(width: 28, height: 22)
-                    .offset(y: 7)
+                    .frame(width: 30, height: 23)
+                    .offset(y: 8)
 
-                // Put the percentage directly over the top of the arc.
-                // Its background masks the arc underneath the digits.
+                // Small circular percentage badge overlaps and masks the top arc.
                 Text(batteryText)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
-                    .padding(.horizontal, 3)
-                    .frame(height: 18)
-                    .background(Color(uiColor: .systemBackground))
-                    .fixedSize()
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(Color(uiColor: .systemBackground)))
+                    .overlay(Circle().stroke(batteryColor, lineWidth: 2))
+                    .shadow(color: Color(uiColor: .systemBackground).opacity(0.9), radius: 1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .offset(y: -3)
+                    .offset(y: -1)
             }
             .frame(width: 48, height: 48)
 
-            // Four dots follow the lower half of the same circular outline.
-            SignZDotArc(size: 3.1)
-                .frame(width: 43, height: 13)
-                .offset(y: -2)
+            // In likely Airplane Mode, replace the four SIM dots with an airplane.
+            if status.isAirplaneModeLikely {
+                Image(systemName: "airplane")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 43, height: 14)
+                    .offset(y: -1)
+            } else {
+                SignZDotArc(size: 3.1)
+                    .frame(width: 43, height: 13)
+                    .offset(y: -1)
+            }
         }
-        .frame(width: 56, height: 54, alignment: .top)
+        .frame(width: 56, height: 56, alignment: .top)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
@@ -202,22 +205,14 @@ struct SignZStatusIndicator: View {
             Image(systemName: "wifi")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(.primary)
-
         case .cellular:
             Text(status.cellularLabel)
                 .font(.system(size: 11, weight: .heavy, design: .rounded))
                 .foregroundStyle(.primary)
-
         case .offline:
-            if status.isAirplaneModeLikely {
-                Image(systemName: "airplane")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.primary)
-            } else {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.secondary)
-            }
+            Image(systemName: "xmark")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -225,17 +220,17 @@ struct SignZStatusIndicator: View {
         let network: String
         switch status.networkKind {
         case .wifi: network = "Wi-Fi"
-        case .cellular: network = "MáşĄng di Äáťng"
-        case .offline: network = status.isAirplaneModeLikely ? "Cháşż Äáť mĂĄy bay" : "KhĂ´ng cĂł káşżt náťi máşĄng"
+        case .cellular: network = "Mạng di động"
+        case .offline: network = "Không có kết nối mạng"
         }
-        return "Pin \(batteryText) pháş§n trÄm, \(network)"
+        let mode = status.isAirplaneModeLikely ? ", có thể đang bật chế độ máy bay" : ""
+        return "Pin \(batteryText) phần trăm, \(network)\(mode)"
     }
 }
 
 private struct SignZDotArc: View {
     let size: CGFloat
 
-    // Four SIM indicator dots follow the lower edge of the circular motif.
     private let positions: [(x: CGFloat, y: CGFloat)] = [
         (-11, 2), (-4, 7), (4, 7), (11, 2)
     ]
