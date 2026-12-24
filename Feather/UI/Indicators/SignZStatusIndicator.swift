@@ -121,79 +121,117 @@ final class SignZStatusMonitor: ObservableObject {
     }
 }
 
+
 struct SignZStatusIndicator: View {
     @StateObject private var status = SignZStatusMonitor()
 
     private var batteryColor: Color {
-        if status.batteryState == .charging || status.batteryState == .full {
+        if status.batteryState == .charging ||
+            status.batteryState == .full {
             return Color(red: 0.20, green: 0.72, blue: 0.34)
         }
+
         if status.isLowPowerMode {
             return Color(red: 0.96, green: 0.68, blue: 0.12)
         }
+
         return .primary
     }
 
     private var batteryText: String {
-        guard let level = status.batteryLevel else { return "--" }
-        return "\(Int((level * 100).rounded()))"
+        guard let level = status.batteryLevel else {
+            return "--"
+        }
+
+        // Truncate instead of rounding to reduce 74% -> 75% mismatches.
+        return "\(Int(level * 100))"
     }
 
     var body: some View {
-        VStack(spacing: -5) {
+        VStack(spacing: -4) {
+
             ZStack {
-                // Pale full circular track underneath the live battery arc.
+                // Background battery arc.
                 Circle()
                     .trim(from: 0.125, to: 0.875)
                     .stroke(
-                        Color.primary.opacity(0.14),
-                        style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
+                        Color.primary.opacity(0.16),
+                        style: StrokeStyle(
+                            lineWidth: 3.5,
+                            lineCap: .round
+                        )
                     )
                     .rotationEffect(.degrees(90))
 
+                // Live battery arc.
                 if let level = status.batteryLevel {
                     Circle()
-                        .trim(from: 0.125, to: 0.125 + 0.75 * level)
+                        .trim(
+                            from: 0.125,
+                            to: 0.125 + (0.75 * level)
+                        )
                         .stroke(
                             batteryColor,
-                            style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
+                            style: StrokeStyle(
+                                lineWidth: 3.5,
+                                lineCap: .round
+                            )
                         )
                         .rotationEffect(.degrees(90))
                 }
 
-                // Keep Wi-Fi / LTE / 3G centered in the main ring, slightly higher.
+                // Wi-Fi / LTE / 3G in the center.
                 networkSymbol
-                    .frame(width: 30, height: 23)
-                    .offset(y: 8)
+                    .frame(width: 32, height: 22)
+                    .offset(y: 9)
 
-                // Small circular percentage badge overlaps and masks the top arc.
+                // Small battery percentage badge.
+                // Opaque background hides the large arc behind the number.
                 Text(batteryText)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(
+                        .system(
+                            size: 10,
+                            weight: .bold,
+                            design: .rounded
+                        )
+                    )
                     .monospacedDigit()
                     .foregroundStyle(.primary)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(Color(uiColor: .systemBackground)))
-                    .overlay(Circle().stroke(batteryColor, lineWidth: 2))
-                    .shadow(color: Color(uiColor: .systemBackground).opacity(0.9), radius: 1)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .offset(y: -1)
+                    .frame(width: 23, height: 23)
+                    .background {
+                        Circle()
+                            .fill(Color(uiColor: .systemBackground))
+                    }
+                    .overlay {
+                        Circle()
+                            .stroke(batteryColor, lineWidth: 1.8)
+                    }
+                    .shadow(
+                        color: Color(uiColor: .systemBackground),
+                        radius: 1
+                    )
+                    .frame(
+                        maxWidth: .infinity,
+                        maxHeight: .infinity,
+                        alignment: .top
+                    )
+                    .offset(y: -5)
             }
-            .frame(width: 48, height: 48)
+            .frame(width: 54, height: 54)
 
-            // In likely Airplane Mode, replace the four SIM dots with an airplane.
+            // Airplane Mode indicator or four SIM dots.
             if status.isAirplaneModeLikely {
                 Image(systemName: "airplane")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .frame(width: 43, height: 14)
-                    .offset(y: -1)
+                    .frame(width: 42, height: 13)
             } else {
-                SignZDotArc(size: 3.1)
-                    .frame(width: 43, height: 13)
-                    .offset(y: -1)
+                SignZDotArc(size: 3.2)
+                    .frame(width: 42, height: 13)
             }
         }
-        .frame(width: 56, height: 56, alignment: .top)
+        .frame(width: 60, height: 62, alignment: .top)
+        .offset(x: 2, y: 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
@@ -203,27 +241,43 @@ struct SignZStatusIndicator: View {
         switch status.networkKind {
         case .wifi:
             Image(systemName: "wifi")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(.primary)
+
         case .cellular:
             Text(status.cellularLabel)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(
+                    .system(
+                        size: 11,
+                        weight: .heavy,
+                        design: .rounded
+                    )
+                )
                 .foregroundStyle(.primary)
+
         case .offline:
             Image(systemName: "xmark")
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(.secondary)
         }
     }
 
     private var accessibilityDescription: String {
         let network: String
+
         switch status.networkKind {
-        case .wifi: network = "Wi-Fi"
-        case .cellular: network = "Mạng di động"
-        case .offline: network = "Không có kết nối mạng"
+        case .wifi:
+            network = "Wi-Fi"
+        case .cellular:
+            network = "Mạng di động"
+        case .offline:
+            network = "Không có kết nối mạng"
         }
-        let mode = status.isAirplaneModeLikely ? ", có thể đang bật chế độ máy bay" : ""
+
+        let mode = status.isAirplaneModeLikely
+            ? ", có thể đang bật chế độ máy bay"
+            : ""
+
         return "Pin \(batteryText) phần trăm, \(network)\(mode)"
     }
 }
@@ -231,8 +285,12 @@ struct SignZStatusIndicator: View {
 private struct SignZDotArc: View {
     let size: CGFloat
 
+    // Four dots curve upward at the sides and downward in the center.
     private let positions: [(x: CGFloat, y: CGFloat)] = [
-        (-11, 2), (-4, 7), (4, 7), (11, 2)
+        (-13, 3),
+        (-5, 9),
+        (5, 9),
+        (13, 3)
     ]
 
     var body: some View {
@@ -243,7 +301,7 @@ private struct SignZDotArc: View {
                     .frame(width: size, height: size)
                     .position(
                         x: proxy.size.width / 2 + positions[index].x,
-                        y: positions[index].y + 1
+                        y: positions[index].y
                     )
             }
         }
