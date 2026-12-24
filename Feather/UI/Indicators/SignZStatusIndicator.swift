@@ -14,6 +14,13 @@ final class SignZStatusMonitor: ObservableObject {
     @Published private(set) var networkKind: NetworkKind = .offline
     @Published private(set) var cellularLabel = "LTE"
 
+    /// Public iOS APIs do not expose Airplane Mode directly. An unavailable
+    /// cellular radio plus no active network is used as a best-effort hint.
+    var isAirplaneModeLikely: Bool {
+        networkKind == .offline &&
+        (telephonyInfo.serviceCurrentRadioAccessTechnology?.isEmpty ?? true)
+    }
+
     private let pathMonitor = NWPathMonitor()
     private let monitorQueue = DispatchQueue(label: "com.signz.status-monitor")
     private let telephonyInfo = CTTelephonyNetworkInfo()
@@ -170,15 +177,15 @@ struct SignZStatusIndicator: View {
                     .monospacedDigit()
                     .foregroundStyle(.primary)
                     .padding(.horizontal, 3)
-                    .frame(height: 17)
+                    .frame(height: 18)
                     .background(Color(uiColor: .systemBackground))
                     .fixedSize()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .offset(y: 1)
+                    .offset(y: -3)
             }
             .frame(width: 48, height: 48)
 
-            // Seven dots follow the lower half of the same circular outline.
+            // Four dots follow the lower half of the same circular outline.
             SignZDotArc(size: 3.1)
                 .frame(width: 43, height: 13)
                 .offset(y: -2)
@@ -202,9 +209,15 @@ struct SignZStatusIndicator: View {
                 .foregroundStyle(.primary)
 
         case .offline:
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.secondary)
+            if status.isAirplaneModeLikely {
+                Image(systemName: "airplane")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.primary)
+            } else {
+                Image(systemName: "xmark")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -212,19 +225,19 @@ struct SignZStatusIndicator: View {
         let network: String
         switch status.networkKind {
         case .wifi: network = "Wi-Fi"
-        case .cellular: network = "Máº¡ng di Äá»ng"
-        case .offline: network = "KhÃ´ng cÃ³ káº¿t ná»i máº¡ng"
+        case .cellular: network = "MáşĄng di Äáťng"
+        case .offline: network = status.isAirplaneModeLikely ? "Cháşż Äáť mĂĄy bay" : "KhĂ´ng cĂł káşżt náťi máşĄng"
         }
-        return "Pin \(batteryText) pháº§n trÄm, \(network)"
+        return "Pin \(batteryText) pháş§n trÄm, \(network)"
     }
 }
 
 private struct SignZDotArc: View {
     let size: CGFloat
 
-    // Raised end dots and a shallow lower curve visually join the upper ring.
+    // Four SIM indicator dots follow the lower edge of the circular motif.
     private let positions: [(x: CGFloat, y: CGFloat)] = [
-        (-18, 0), (-12, 4), (-6, 7), (0, 8), (6, 7), (12, 4), (18, 0)
+        (-11, 2), (-4, 7), (4, 7), (11, 2)
     ]
 
     var body: some View {
@@ -235,7 +248,7 @@ private struct SignZDotArc: View {
                     .frame(width: size, height: size)
                     .position(
                         x: proxy.size.width / 2 + positions[index].x,
-                        y: 1 + positions[index].y
+                        y: positions[index].y + 1
                     )
             }
         }
