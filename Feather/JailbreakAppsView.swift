@@ -2,24 +2,75 @@ import SwiftUI
 import UIKit
 import NimbleViews
 
-/// unc0ver version catalog for SignZ.
-/// Direct IPA downloads use Feather's existing download/import pipeline.
+/// Màn Hình Danh Mục Ứng Dụng Jailbreak.
 struct JailbreakAppsView: View {
+    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+
+    var body: some View {
+        NBNavigationView("App JB") {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Ứng Dụng Jailbreak")
+                            .font(.system(size: 23, weight: .bold))
+                        Text("Chọn Ứng Dụng Jailbreak Để Xem Phiên Bản và Tải Xuống.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    NavigationLink {
+                        Unc0verVersionsView()
+                    } label: {
+                        HStack(spacing: 13) {
+                            Image(systemName: "bolt.shield.fill")
+                                .font(.system(size: 25, weight: .semibold))
+                                .foregroundStyle(accent)
+                                .frame(width: 56, height: 56)
+                                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Unc0ver")
+                                    .font(.system(size: 18, weight: .bold))
+                                    .foregroundStyle(.primary)
+                                Text("Pwn20wnd • Phiên Bản Mới Nhất v8.1.0")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(.secondary)
+                                Text("Xem Phiên Bản Mới Nhất và Kho Phiên Bản Cũ")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(15)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 19))
+                        .contentShape(RoundedRectangle(cornerRadius: 19))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(16)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+        }
+    }
+}
+
+/// Trang Unc0ver: Phiên Bản Mới Nhất ở trên, Kho Phiên Bản ở dưới.
+struct Unc0verVersionsView: View {
     @State private var searchText = ""
     @State private var noticeMessage: String?
     @State private var isURLPromptPresented = false
     @State private var downloadURLString = ""
 
     private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
-    private let latestIPA = URL(string:
-        "https://unc0ver.dev/downloads/8.1.0/fc07a4f8b3417ef92ebe10440c2fa5a645d0453f/unc0ver_Release_8.1.0.ipa"
-    )!
+    private let latestIPA = URL(string: "https://unc0ver.dev/downloads/8.1.0/fc07a4f8b3417ef92ebe10440c2fa5a645d0453f/unc0ver_Release_8.1.0.ipa")!
     private let officialWebsite = URL(string: "https://unc0ver.dev/")!
-    private let historySource = URL(string: "https://getzeus.app/vn/app/zeus/science.xnu.undecimus/")!
     private let githubReleases = URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases")!
 
-    // Exact IPA URLs transcribed from the version archive. Only include
-    // entries for which a concrete URL was available; never synthesize hashes.
+    // Chỉ khai báo các URL IPA cụ thể đã có trong danh mục nguồn.
     private var verifiedDownloadURLs: [String: URL] {
         [
             "8.1.0": latestIPA,
@@ -67,89 +118,26 @@ struct JailbreakAppsView: View {
             "3.3.8": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.8/Undecimus-v3.3.8.ipa")!,
             "3.3.7": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.7/Undecimus-v3.3.7.ipa")!,
             "3.3.6": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.6/Undecimus-v3.3.6.ipa")!,
-            "3.3.5": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.5/Undecimus-v3.3.5.ipa")!,
+            "3.3.5": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.5/Undecimus-v3.3.5.ipa")!
         ]
     }
 
-    // Early RC/1.x releases plus the 72-version archive from v2.0.0 to v8.1.0.
-    // Early builds are routed to the original GitHub releases archive because
-    // direct IPA URLs for those builds are not consistently verifiable.
+    // Danh Sách Phiên Bản được giữ theo kho hiện tại của SignZ.
     private let versions: [String] = [
-        "RC1", "RC2", "RC3", "RC4", "RC5", "RC6", "RC7", "RC8", "RC9",
-        "1.0.0", "1.0.1", "1.0.2", "1.0.3",
-        "1.1.0", "1.1.1", "1.1.2", "1.1.3", "1.1.4",
-        "8.1.0",
-        "8.0.2",
-        "8.0.1",
-        "8.0.0",
-        "7.0.2",
-        "7.0.1",
-        "7.0.0",
-        "6.2.0",
-        "6.1.2",
-        "6.1.1",
-        "6.1.0",
-        "6.0.2",
-        "6.0.1",
-        "6.0.0",
-        "5.3.1",
-        "5.3.0",
-        "5.2.1",
-        "5.2.0",
-        "5.0.1",
-        "5.0.0",
-        "4.3.1",
-        "4.2.1",
-        "4.2.0",
-        "4.1.1",
-        "4.1.0",
-        "4.0.3",
-        "4.0.2",
-        "4.0.1",
-        "4.0.0",
-        "3.8.0~b1",
-        "3.7.0~b4",
-        "3.6.2+1.gb9c17cb",
-        "3.6.2",
-        "3.6.1",
-        "3.6.0",
-        "3.5.6",
-        "3.5.5",
-        "3.5.2",
-        "3.5.1",
-        "3.5.0",
-        "3.4.2",
-        "3.4.1",
-        "3.4.0",
-        "3.3.8",
-        "3.3.7",
-        "3.3.6",
-        "3.3.5",
-        "3.3.4",
-        "3.3.3",
-        "3.3.2",
-        "3.3.1",
-        "3.3.0",
-        "3.2.1",
-        "3.2.0",
-        "3.1.3",
-        "3.1.2",
-        "3.1.1",
-        "3.1.0",
-        "3.0.1",
-        "3.0.0",
-        "2.2.6",
-        "2.2.5",
-        "2.2.2",
-        "2.2.1",
-        "2.2.0",
-        "2.1.4",
-        "2.1.3+1.g8f6fd5b",
-        "2.1.1",
-        "2.1.0",
-        "2.0.2",
-        "2.0.1",
-        "2.0.0"
+        "8.1.0", "8.0.2", "8.0.1", "8.0.0",
+        "7.0.2", "7.0.1", "7.0.0",
+        "6.2.0", "6.1.2", "6.1.1", "6.1.0", "6.0.2", "6.0.1", "6.0.0",
+        "5.3.1", "5.3.0", "5.2.1", "5.2.0", "5.0.1", "5.0.0",
+        "4.3.1", "4.2.1", "4.2.0", "4.1.1", "4.1.0", "4.0.3", "4.0.2", "4.0.1", "4.0.0",
+        "3.8.0~b1", "3.7.0~b4", "3.6.3", "3.6.2+1.gb9c17cb", "3.6.2", "3.6.1", "3.6.0",
+        "3.5.6", "3.5.5", "3.5.2", "3.5.1", "3.5.0", "3.4.2", "3.4.1", "3.4.0",
+        "3.3.8", "3.3.7", "3.3.6", "3.3.5", "3.3.4", "3.3.3", "3.3.2", "3.3.1", "3.3.0",
+        "3.2.1", "3.2.0", "3.1.3", "3.1.2", "3.1.1", "3.1.0", "3.0.1", "3.0.0",
+        "2.2.6", "2.2.5", "2.2.2", "2.2.1", "2.2.0", "2.1.4", "2.1.3+1.g8f6fd5b",
+        "2.1.1", "2.1.0", "2.0.2", "2.0.1", "2.0.0",
+        "1.1.4", "1.1.3", "1.1.2", "1.1.1", "1.1.0",
+        "1.0.3", "1.0.2", "1.0.1", "1.0.0",
+        "RC9", "RC8", "RC7", "RC6", "RC5", "RC4", "RC3", "RC2", "RC1"
     ]
 
     private var filteredVersions: [String] {
@@ -157,18 +145,18 @@ struct JailbreakAppsView: View {
     }
 
     var body: some View {
-        NBNavigationView("App JB") {
+        NBNavigationView("unc0ver") {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Ứng Dụng Jailbreak")
+                        Text("unc0ver")
                             .font(.system(size: 23, weight: .bold))
-                        Text("Tải Các Phiên Bản Unc0ver Và Tự Động Thêm IPA Vào Thư Viện Ứng Dụng.")
+                        Text("Tải phiên bản mới nhất hoặc tìm trong kho phiên bản cũ.")
                             .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                     }
 
-                    featuredCard
+                    latestCard
 
                     HStack {
                         Label("Danh Sách Phiên Bản Unc0ver", systemImage: "clock.arrow.circlepath")
@@ -193,7 +181,7 @@ struct JailbreakAppsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Các Phiên Bản Đời Đầu")
                             .font(.system(size: 15, weight: .semibold))
-                        Text("unc0ver từng có các bản thử nghiệm RC từ tháng 10/2018, tiếp theo là các phiên bản 1.x. Danh sách này hiển thị các phiên bản cũ; với những bản chưa có liên kết IPA đáng tin cậy, SignZ sẽ mở trang phát hành để bạn tự kiểm tra.")
+                        Text("unc0ver từng có các bản thử nghiệm RC từ năm 2018, tiếp theo là các phiên bản 1.x. Với những bản chưa có liên kết IPA trực tiếp được xác minh, SignZ sẽ mở trang phát hành để bạn kiểm tra.")
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                         Button {
@@ -206,8 +194,7 @@ struct JailbreakAppsView: View {
                         .foregroundStyle(accent)
                     }
                     .padding(14)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground),
-                                in: RoundedRectangle(cornerRadius: 16))
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
 
                     Text("Các liên kết IPA trực tiếp sẽ được tải bằng trình tải tích hợp và chuyển vào Thư viện > Nhập File. Nếu phiên bản chưa có liên kết IPA được xác minh, SignZ sẽ mở trang GitHub đã lọc theo phiên bản đó để bạn kiểm tra tệp tải xuống.")
                         .font(.system(size: 12))
@@ -223,7 +210,7 @@ struct JailbreakAppsView: View {
                         Button("Tải Từ Liên Kết URL", systemImage: "globe") {
                             isURLPromptPresented = true
                         }
-                        Button("Trang Chính Thức Unc0ver", systemImage: "safari") {
+                        Button("Trang Chính Thức unc0ver", systemImage: "safari") {
                             UIApplication.shared.open(officialWebsite)
                         }
                     } label: {
@@ -236,7 +223,7 @@ struct JailbreakAppsView: View {
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
                     .autocorrectionDisabled()
-                Button("Huỷ", role: .cancel) { downloadURLString = "" }
+                Button("Hủy", role: .cancel) { downloadURLString = "" }
                 Button("Tải Xuống") { startCustomDownload() }
             } message: {
                 Text("Dán đường dẫn tải trực tiếp đến tệp .ipa hoặc .tipa.")
@@ -252,22 +239,7 @@ struct JailbreakAppsView: View {
         }
     }
 
-    private var searchField: some View {
-        HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("Tìm Phiên Bản Unc0ver¦", text: $searchText)
-                .font(.system(size: 14))
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-        }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 11)
-        .background(Color(uiColor: .tertiarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    private var featuredCard: some View {
+    private var latestCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Image(systemName: "bolt.shield.fill")
@@ -278,10 +250,10 @@ struct JailbreakAppsView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("unc0ver")
                         .font(.system(size: 18, weight: .bold))
-                    Text("Pwn20wnd â¢ v8.1.0")
+                    Text("Pwn20wnd • v8.1.0")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
-                    Text("iOS 11.0â14.8 â¢ IPA")
+                    Text("iOS 11.0–14.8 • IPA")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
@@ -295,7 +267,7 @@ struct JailbreakAppsView: View {
             }
 
             Button(action: downloadLatest) {
-                Label("Tải Unc0ver v8.1.0", systemImage: "arrow.down.circle.fill")
+                Label("Tải unc0ver v8.1.0", systemImage: "arrow.down.circle.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
@@ -306,7 +278,6 @@ struct JailbreakAppsView: View {
 
             HStack(spacing: 14) {
                 Button("Trang Chính Thức") { UIApplication.shared.open(officialWebsite) }
-                Button("Kho Phiên Bản Cũ") { UIApplication.shared.open(historySource) }
             }
             .font(.system(size: 11, weight: .medium))
             .buttonStyle(.plain)
@@ -317,8 +288,21 @@ struct JailbreakAppsView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(15)
-        .background(Color(uiColor: .secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 20))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("Tìm phiên bản unc0ver...", text: $searchText)
+                .font(.system(size: 14))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11)
+        .background(Color(uiColor: .tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func versionRow(_ version: String) -> some View {
@@ -334,18 +318,17 @@ struct JailbreakAppsView: View {
                     Text("unc0ver v\(version)")
                         .font(.system(size: 14, weight: .semibold))
                     if version == "8.1.0" {
-                        Text("Má»i nháº¥t")
+                        Text("Mới nhất")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(accent)
                     }
                 }
-                Text(version == "8.1.0" ? "Hỗ trợ iOS 12.5.6–12.5.8" : "Bản phát hành lịch sử­")
+                Text(version == "8.1.0" ? "Hỗ trợ iOS 12.5.6–12.5.8" : "Bản phát hành lịch sử")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 4)
-
             Button {
                 downloadVersion(version)
             } label: {
@@ -355,12 +338,11 @@ struct JailbreakAppsView: View {
                     .frame(width: 34, height: 38)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Tải Phiên Bản \(version)")
+            .accessibilityLabel("Tải phiên bản \(version)")
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
-        .background(Color(uiColor: .secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
     }
 
     private func downloadLatest() {
@@ -373,18 +355,10 @@ struct JailbreakAppsView: View {
             return
         }
 
-        // For versions without a verified direct IPA URL, open a GitHub
-        // release search pre-filtered to that exact version instead of
-        // sending every old version to the same generic archive page.
         var components = URLComponents(url: githubReleases, resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "q", value: version)]
-        if let versionSearchURL = components.url {
-            UIApplication.shared.open(versionSearchURL)
-        } else {
-            UIApplication.shared.open(githubReleases)
-        }
-
-        noticeMessage = "Đã mở trang phát hành unc0ver v\(version). Nếu GitHub vẫn còn lưu tệp IPA của phiên bản này, hãy chọn đúng tệp để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
+        UIApplication.shared.open(components.url ?? githubReleases)
+        noticeMessage = "Đã mở trang phát hành unc0ver v\(version). Nếu GitHub còn lưu tệp IPA của phiên bản này, hãy chọn đúng tệp để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
     }
 
     private func startOfficialDownload(_ url: URL, version: String) {
