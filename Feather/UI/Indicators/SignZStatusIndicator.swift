@@ -13,6 +13,7 @@ final class SignZStatusMonitor: ObservableObject {
     @Published private(set) var networkKind: NetworkKind = .offline
     @Published private(set) var cellularLabel = "LTE"
     @Published private(set) var isAirplaneModeLikely = false
+    @Published private(set) var isVPNActive = false
 
     private let pathMonitor = NWPathMonitor()
     private let monitorQueue = DispatchQueue(label: "com.signz.status-monitor")
@@ -40,6 +41,12 @@ final class SignZStatusMonitor: ObservableObject {
 
             Task { @MainActor [weak self] in
                 self?.networkKind = kind
+                self?.isVPNActive = path.availableInterfaces.contains { interface in
+                    let name = interface.name.lowercased()
+                    return name.hasPrefix("utun") || name.hasPrefix("ipsec") ||
+                        name.hasPrefix("ppp") || name.hasPrefix("tun") ||
+                        name.hasPrefix("tap") || name.hasPrefix("wg")
+                }
                 self?.refreshRadioTechnology()
             }
         }
@@ -142,44 +149,49 @@ struct SignZStatusIndicator: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                // Faint track beneath the 270-degree battery arc.
                 Circle()
                     .trim(from: 0.125, to: 0.875)
                     .stroke(
                         Color.primary.opacity(0.15),
-                        style: StrokeStyle(lineWidth: 3.2, lineCap: .round)
+                        style: StrokeStyle(lineWidth: 2.8, lineCap: .round)
                     )
                     .rotationEffect(.degrees(90))
 
-                // Live battery arc. No percentage number or badge is shown.
                 Circle()
                     .trim(from: 0.125, to: 0.125 + 0.75 * batteryProgress)
                     .stroke(
                         batteryColor,
-                        style: StrokeStyle(lineWidth: 3.2, lineCap: .round)
+                        style: StrokeStyle(lineWidth: 2.8, lineCap: .round)
                     )
                     .rotationEffect(.degrees(90))
 
-                // Wi-Fi / LTE / X sits at the exact center of the ring.
                 networkSymbol
-                    .frame(width: 32, height: 24)
-                    .position(x: 28, y: 28)
+                    .frame(width: 30, height: 22)
+                    .position(x: 24, y: 24)
             }
-            .frame(width: 56, height: 56)
+            .frame(width: 48, height: 48)
 
             if status.isAirplaneModeLikely {
                 Image(systemName: "airplane")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .frame(width: 44, height: 12)
-                    .offset(y: -1)
+                    .frame(width: 36, height: 9)
+                    .padding(.top, -1)
             } else {
                 SignZDotArc()
-                    .frame(width: 44, height: 12)
-                    .offset(y: -1)
+                    .frame(width: 36, height: 9)
+                    .padding(.top, -1)
+            }
+
+            if status.isVPNActive {
+                Image(systemName: "lock.shield.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color.green)
+                    .padding(.top, 3)
+                    .accessibilityLabel("VPN đang kết nối")
             }
         }
-        .frame(width: 60, height: 69, alignment: .top)
+        .frame(width: 48, alignment: .top)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
@@ -189,15 +201,15 @@ struct SignZStatusIndicator: View {
         switch status.networkKind {
         case .wifi:
             Image(systemName: "wifi")
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.primary)
         case .cellular:
             Text(status.cellularLabel)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.system(size: 10, weight: .heavy, design: .rounded))
                 .foregroundStyle(.primary)
         case .offline:
             Image(systemName: "xmark")
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -206,19 +218,20 @@ struct SignZStatusIndicator: View {
         let network: String
         switch status.networkKind {
         case .wifi: network = "Wi-Fi"
-        case .cellular: network = "Máº¡ng di Äá»ng"
-        case .offline: network = "KhÃ´ng cÃ³ káº¿t ná»i máº¡ng"
+        case .cellular: network = "Mạng di động"
+        case .offline: network = "Không có kết nối mạng"
         }
-        let mode = status.isAirplaneModeLikely ? ", cÃ³ thá» Äang báº­t cháº¿ Äá» mÃ¡y bay" : ""
-        return "Pin, \(network)\(mode)"
+        let mode = status.isAirplaneModeLikely ? ", có thể đang bật chế độ máy bay" : ""
+        let vpn = status.isVPNActive ? ", VPN đang kết nối" : ""
+        return "Pin, \(network)\(mode)\(vpn)"
     }
 }
 
-/// Four evenly spaced dots form a shallow U-shaped arc beneath the main ring.
+/// Four compact dots follow the lower curve of the battery ring without touching it.
 private struct SignZDotArc: View {
-    private let dotSize: CGFloat = 3.0
+    private let dotSize: CGFloat = 2.7
     private let points: [(x: CGFloat, y: CGFloat)] = [
-        (7.0, 3.0), (16.0, 9.0), (28.0, 9.0), (37.0, 3.0)
+        (5.0, 2.0), (13.0, 7.0), (23.0, 7.0), (31.0, 2.0)
     ]
 
     var body: some View {
@@ -227,10 +240,7 @@ private struct SignZDotArc: View {
                 Circle()
                     .fill(Color.primary.opacity(0.92))
                     .frame(width: dotSize, height: dotSize)
-                    .position(
-                        x: points[index].x * proxy.size.width / 44,
-                        y: points[index].y * proxy.size.height / 12
-                    )
+                    .position(x: points[index].x, y: points[index].y)
             }
         }
     }
