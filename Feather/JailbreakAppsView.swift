@@ -1,5 +1,7 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
+import NimbleViews
 
 /// A separate local repository for IPA packages intended for jailbroken devices.
 /// This view stores selected packages; it does not install them on iOS.
