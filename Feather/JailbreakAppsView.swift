@@ -1,101 +1,215 @@
 import SwiftUI
 import UIKit
-import UniformTypeIdentifiers
 import NimbleViews
 
-/// A separate local repository for IPA packages intended for jailbroken devices.
-/// This view stores selected packages; it does not install them on iOS.
+/// unc0ver version catalog for SignZ.
+/// Direct IPA downloads use Feather's existing download/import pipeline.
 struct JailbreakAppsView: View {
-    @State private var packages: [JBPackage] = []
-    @State private var isImporterPresented = false
-    @State private var errorMessage: String?
-    @State private var packageToDelete: JBPackage?
-    @State private var isDownloadURLPresented = false
-    @State private var downloadURLString = ""
+    @State private var searchText = ""
     @State private var noticeMessage: String?
+    @State private var isURLPromptPresented = false
+    @State private var downloadURLString = ""
 
     private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+    private let latestIPA = URL(string:
+        "https://unc0ver.dev/downloads/8.1.0/fc07a4f8b3417ef92ebe10440c2fa5a645d0453f/unc0ver_Release_8.1.0.ipa"
+    )!
+    private let officialWebsite = URL(string: "https://unc0ver.dev/")!
+    private let historySource = URL(string: "https://getzeus.app/vn/app/zeus/science.xnu.undecimus/")!
+    private let githubReleases = URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases")!
+
+    // Exact IPA URLs transcribed from the version archive. Only include
+    // entries for which a concrete URL was available; never synthesize hashes.
+    private var verifiedDownloadURLs: [String: URL] {
+        [
+            "8.1.0": latestIPA,
+            "8.0.2": URL(string: "https://unc0ver.dev/downloads/8.0.2/9e44edfbfd1905cadf23c3b9ad1d5bed683ce061/unc0ver_Release_8.0.2.ipa")!,
+            "8.0.1": URL(string: "https://unc0ver.dev/downloads/8.0.1/076aeba87b437a6e3e13aaf62d256888929eb70c/unc0ver_Release_8.0.1.ipa")!,
+            "8.0.0": URL(string: "https://unc0ver.dev/downloads/8.0.0/83c16266696b792b0988e0e2d8908ab99b426fe6/unc0ver_Release_8.0.0.ipa")!,
+            "7.0.2": URL(string: "https://unc0ver.dev/downloads/7.0.2/11c3f7b0eea806ba3cac975f74dcc2cc4e916bac/unc0ver_Release_7.0.2.ipa")!,
+            "7.0.1": URL(string: "https://unc0ver.dev/downloads/7.0.1/4f30bccf1fe1d24f2764f0e78dc12c67bbd002d6/unc0ver_Release_7.0.1.ipa")!,
+            "7.0.0": URL(string: "https://unc0ver.dev/downloads/7.0.0/48073ecf35dcf43d0607ec779079e8a4d69e90c2/unc0ver_Release_7.0.0.ipa")!,
+            "6.2.0": URL(string: "https://unc0ver.dev/downloads/6.2.0/15e18e455ca3971433261443a42355ee883a2092/unc0ver_Release_6.2.0.ipa")!,
+            "6.1.2": URL(string: "https://unc0ver.dev/downloads/6.1.2/56dd2827d0f4585f6cf21a8e08a1a4eba6f2cdb2/unc0ver_Release_6.1.2.ipa")!,
+            "6.1.1": URL(string: "https://unc0ver.dev/downloads/6.1.1/decf7c36cc08118dc83ba455f8ca42e0e3cf354c/unc0ver_Release_6.1.1.ipa")!,
+            "6.1.0": URL(string: "https://unc0ver.dev/downloads/6.1.0/c6de3a4c9486f74c49dbfe01507f3cf27e4e1219/unc0ver_Release_6.1.0.ipa")!,
+            "6.0.2": URL(string: "https://unc0ver.dev/downloads/6.0.2/295da57f139b0b2e4151458ffc966477872d36dc/unc0ver_Release_6.0.2.ipa")!,
+            "6.0.1": URL(string: "https://unc0ver.dev/downloads/6.0.1/3cf530404edc45a752b1e7a1674024a1430ec0af/unc0ver_Release_6.0.1.ipa")!,
+            "6.0.0": URL(string: "https://unc0ver.dev/downloads/6.0.0/dcf988f66cca8c732decf4d4e4b44eb4fc52582a/unc0ver_6.0.0.ipa")!,
+            "5.3.1": URL(string: "https://unc0ver.dev/downloads/5.3.1/72004596b31ba3eae886ac6cc781725879d3b7a4/unc0ver_5.3.1.ipa")!,
+            "5.3.0": URL(string: "https://unc0ver.dev/downloads/5.3.0/3253a9b4c0de990a9a06793117e5958f7164c2f4/unc0ver_5.3.0.ipa")!,
+            "5.2.1": URL(string: "https://unc0ver.dev/downloads/5.2.1/unc0ver_5.2.1.ipa")!,
+            "5.2.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.2.0/unc0ver_5.2.0.ipa")!,
+            "5.0.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.0.1/unc0ver-v5.0.1.ipa")!,
+            "5.0.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.0.0/unc0ver-v5.0.0.ipa")!,
+            "4.3.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.3.1/Undecimus-v4.3.1.ipa")!,
+            "4.2.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.2.1/Undecimus-v4.2.1.ipa")!,
+            "4.2.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.2.0/Undecimus-v4.2.0.ipa")!,
+            "4.1.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.1.1/Undecimus-v4.1.1.ipa")!,
+            "4.1.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.1.0/Undecimus-v4.1.0.ipa")!,
+            "4.0.3": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.3/Undecimus-v4.0.3.ipa")!,
+            "4.0.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.2/Undecimus-v4.0.2.ipa")!,
+            "4.0.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.1/Undecimus-v4.0.1.ipa")!,
+            "4.0.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.0/Undecimus-v4.0.0.ipa")!,
+            "3.8.0~b1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.8.0%25b1/Undecimus-v3.8.0.b1.ipa")!,
+            "3.7.0~b4": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.7.0%25b4/Undecimus-v3.7.0.b1.ipa")!,
+            "3.6.3": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.3/Undecimus-v3.6.3.ipa")!,
+            "3.6.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.2/Undecimus-v3.6.2.ipa")!,
+            "3.6.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.0/Undecimus-v3.6.0.ipa")!,
+            "3.5.6": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.6/Undecimus-v3.5.6.ipa")!,
+            "3.5.5": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.5/Undecimus-v3.5.5.ipa")!,
+            "3.5.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.2/Undecimus-v3.5.2.ipa")!,
+            "3.5.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.1/Undecimus-v3.5.1.ipa")!,
+            "3.5.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.0/Undecimus-v3.5.0.ipa")!,
+            "3.4.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.2/Undecimus-v3.4.2.ipa")!,
+            "3.4.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.1/Undecimus-v3.4.1.ipa")!,
+            "3.4.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.0/Undecimus-v3.4.0.ipa")!,
+            "3.3.8": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.8/Undecimus-v3.3.8.ipa")!,
+            "3.3.7": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.7/Undecimus-v3.3.7.ipa")!,
+            "3.3.6": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.6/Undecimus-v3.3.6.ipa")!,
+            "3.3.5": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.5/Undecimus-v3.3.5.ipa")!,
+        ]
+    }
+
+    // Early RC/1.x releases plus the 72-version archive from v2.0.0 to v8.1.0.
+    // Early builds are routed to the original GitHub releases archive because
+    // direct IPA URLs for those builds are not consistently verifiable.
+    private let versions: [String] = [
+        "RC1", "RC2", "RC3", "RC4", "RC5", "RC6", "RC7", "RC8", "RC9",
+        "1.0.0", "1.0.1", "1.0.2", "1.0.3",
+        "1.1.0", "1.1.1", "1.1.2", "1.1.3", "1.1.4",
+        "8.1.0",
+        "8.0.2",
+        "8.0.1",
+        "8.0.0",
+        "7.0.2",
+        "7.0.1",
+        "7.0.0",
+        "6.2.0",
+        "6.1.2",
+        "6.1.1",
+        "6.1.0",
+        "6.0.2",
+        "6.0.1",
+        "6.0.0",
+        "5.3.1",
+        "5.3.0",
+        "5.2.1",
+        "5.2.0",
+        "5.0.1",
+        "5.0.0",
+        "4.3.1",
+        "4.2.1",
+        "4.2.0",
+        "4.1.1",
+        "4.1.0",
+        "4.0.3",
+        "4.0.2",
+        "4.0.1",
+        "4.0.0",
+        "3.8.0~b1",
+        "3.7.0~b4",
+        "3.6.2+1.gb9c17cb",
+        "3.6.2",
+        "3.6.1",
+        "3.6.0",
+        "3.5.6",
+        "3.5.5",
+        "3.5.2",
+        "3.5.1",
+        "3.5.0",
+        "3.4.2",
+        "3.4.1",
+        "3.4.0",
+        "3.3.8",
+        "3.3.7",
+        "3.3.6",
+        "3.3.5",
+        "3.3.4",
+        "3.3.3",
+        "3.3.2",
+        "3.3.1",
+        "3.3.0",
+        "3.2.1",
+        "3.2.0",
+        "3.1.3",
+        "3.1.2",
+        "3.1.1",
+        "3.1.0",
+        "3.0.1",
+        "3.0.0",
+        "2.2.6",
+        "2.2.5",
+        "2.2.2",
+        "2.2.1",
+        "2.2.0",
+        "2.1.4",
+        "2.1.3+1.g8f6fd5b",
+        "2.1.1",
+        "2.1.0",
+        "2.0.2",
+        "2.0.1",
+        "2.0.0"
+    ]
+
+    private var filteredVersions: [String] {
+        searchText.isEmpty ? versions : versions.filter { $0.localizedCaseInsensitiveContains(searchText) }
+    }
 
     var body: some View {
         NBNavigationView("App JB") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Ứng dụng Jailbreak")
-                                .font(.system(size: 23, weight: .bold))
-                            Text("Lưu trữ và quản lý các gói IPA dành cho JB.")
-                                .font(.system(size: 13))
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        addButton
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Ứng dụng Jailbreak")
+                            .font(.system(size: 23, weight: .bold))
+                        Text("Tải các phiên bản unc0ver và đưa IPA vào Thư Viện.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
                     }
 
+                    featuredCard
+
                     HStack {
-                        Label("App JB", systemImage: "hammer.fill")
-                            .font(.system(size: 17, weight: .semibold))
+                        Label("Lịch sử phiên bản unc0ver", systemImage: "clock.arrow.circlepath")
+                            .font(.system(size: 16, weight: .semibold))
                         Spacer()
-                        Text("\(packages.count)")
-                            .font(.system(size: 13, weight: .semibold))
+                        Text("\(versions.count) bản")
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(Color.secondary.opacity(0.12), in: Capsule())
                     }
 
-                    if packages.isEmpty {
-                        VStack(spacing: 12) {
-                            Image(systemName: "shippingbox")
-                                .font(.system(size: 34))
-                                .foregroundStyle(.secondary)
-                            Text("Chưa Có Ứng Dụng JB")
-                                .font(.system(size: 16, weight: .semibold))
-                            Text("Nhấn nút + để nhập các tệp IPA hoặc TIPA vào kho ứng dụng Jailbreak riêng.")
-                                .font(.system(size: 13))
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 38)
-                        .padding(.horizontal, 20)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground),
-                                    in: RoundedRectangle(cornerRadius: 22))
-                    } else {
-                        LazyVStack(spacing: 10) {
-                            ForEach(packages) { package in
-                                packageRow(package)
-                            }
+                    searchField
+
+                    LazyVStack(spacing: 8) {
+                        ForEach(filteredVersions, id: \.self) { version in
+                            versionRow(version)
                         }
                     }
 
-                    VStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Các bản đời đầu")
+                            .font(.system(size: 15, weight: .semibold))
+                        Text("unc0ver bắt đầu với các bản thử nghiệm RC vào tháng 10/2018, sau đó có nhánh 1.x. Kho phiên bản tải được kiểm chứng ở đây bắt đầu từ v2.0.0; các bản RC/1.x chưa có liên kết IPA lưu trữ đáng tin cậy.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
                         Button {
-                            isImporterPresented = true
+                            UIApplication.shared.open(githubReleases)
                         } label: {
-                            Label("Nhập IPA từ Tệp", systemImage: "folder.badge.plus")
-                                .font(.system(size: 15, weight: .semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 15))
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(accent)
-
-                        Button {
-                            isDownloadURLPresented = true
-                        } label: {
-                            Label("Tải ứng dụng JB từ URL", systemImage: "arrow.down.circle")
-                                .font(.system(size: 15, weight: .semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15))
+                            Label("Mở kho phát hành GitHub", systemImage: "arrow.up.right.square")
+                                .font(.system(size: 13, weight: .semibold))
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(accent)
                     }
+                    .padding(14)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground),
+                                in: RoundedRectangle(cornerRadius: 16))
 
-                    Text("Ứng dụng trong App JB có thể được chuyển vào Thư Viện ứng dụng thông thường để tiếp tục xem thông tin và ký. Tải từ URL sẽ tự động được xử lý và thêm vào mục Nhập File khi tải hoàn tất.")
+                    Text("Các liên kết IPA trực tiếp sẽ được tải bằng trình tải hiện có của Feather và thêm vào Thư Viện > Nhập File. Với bản chưa có liên kết IPA xác minh, SignZ mở kết quả GitHub được lọc theo đúng phiên bản để bạn kiểm tra tệp phát hành.")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -106,27 +220,26 @@ struct JailbreakAppsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button("Nhập từ Tệp", systemImage: "folder") {
-                            isImporterPresented = true
-                        }
                         Button("Tải từ URL", systemImage: "globe") {
-                            isDownloadURLPresented = true
+                            isURLPromptPresented = true
+                        }
+                        Button("Trang chính thức unc0ver", systemImage: "safari") {
+                            UIApplication.shared.open(officialWebsite)
                         }
                     } label: {
                         Image(systemName: "plus")
                     }
-                    .accessibilityLabel("Thêm ứng dụng JB")
                 }
             }
-            .alert("Tải ứng dụng JB", isPresented: $isDownloadURLPresented) {
+            .alert("Tải ứng dụng JB từ URL", isPresented: $isURLPromptPresented) {
                 TextField("https://example.com/app.ipa", text: $downloadURLString)
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
                     .autocorrectionDisabled()
                 Button("Hủy", role: .cancel) { downloadURLString = "" }
-                Button("Tải xuống") { startDownloadFromURL() }
+                Button("Tải xuống") { startCustomDownload() }
             } message: {
-                Text("Dán liên kết tải trực tiếp đến tệp .ipa hoặc .tipa. Sau khi tải và xử lý thành công, ứng dụng sẽ tự xuất hiện trong Thư Viện > Nhập File.")
+                Text("Dán liên kết tải trực tiếp đến tệp .ipa hoặc .tipa.")
             }
             .alert("Thông báo", isPresented: Binding(
                 get: { noticeMessage != nil },
@@ -136,119 +249,161 @@ struct JailbreakAppsView: View {
             } message: {
                 Text(noticeMessage ?? "")
             }
-            .fileImporter(
-                isPresented: $isImporterPresented,
-                allowedContentTypes: Self.supportedTypes,
-                allowsMultipleSelection: true
-            ) { result in
-                importPackages(result)
-            }
-            .alert("Không thể nhập tệp", isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )) {
-                Button("Đóng", role: .cancel) { errorMessage = nil }
-            } message: {
-                Text(errorMessage ?? "Đã xảy ra lỗi.")
-            }
-            .confirmationDialog(
-                "Xóa ứng dụng này khỏi kho App JB?",
-                isPresented: Binding(
-                    get: { packageToDelete != nil },
-                    set: { if !$0 { packageToDelete = nil } }
-                ),
-                titleVisibility: .visible
-            ) {
-                Button("Xóa", role: .destructive) {
-                    if let packageToDelete { deletePackage(packageToDelete) }
-                    packageToDelete = nil
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("Tìm phiên bản unc0ver...", text: $searchText)
+                .font(.system(size: 14))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11)
+        .background(Color(uiColor: .tertiarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var featuredCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "bolt.shield.fill")
+                    .font(.system(size: 25, weight: .semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 50, height: 50)
+                    .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("unc0ver")
+                        .font(.system(size: 18, weight: .bold))
+                    Text("Pwn20wnd • v8.1.0")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                    Text("iOS 11.0–14.8 • IPA")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
                 }
-                Button("Hủy", role: .cancel) { packageToDelete = nil }
+                Spacer()
+                Text("MỚI NHẤT")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(accent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(accent.opacity(0.10), in: Capsule())
             }
-            .onAppear(perform: reloadPackages)
-        }
-    }
 
-    private var addButton: some View {
-        Button { isImporterPresented = true } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(accent)
-                .frame(width: 42, height: 42)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Thêm ứng dụng JB")
-    }
-
-    private func packageRow(_ package: JBPackage) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "doc.zipper")
-                .font(.system(size: 22))
-                .foregroundStyle(accent)
-                .frame(width: 46, height: 46)
-                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(package.name)
+            Button(action: downloadLatest) {
+                Label("Tải unc0ver v8.1.0", systemImage: "arrow.down.circle.fill")
                     .font(.system(size: 14, weight: .semibold))
-                    .lineLimit(2)
-                Text(package.details)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(accent)
+
+            HStack(spacing: 14) {
+                Button("Trang chính thức") { UIApplication.shared.open(officialWebsite) }
+                Button("Nguồn lịch sử 72 bản từ v2.0.0") { UIApplication.shared.open(historySource) }
+            }
+            .font(.system(size: 11, weight: .medium))
+            .buttonStyle(.plain)
+            .foregroundStyle(accent)
+
+            Text("unc0ver chỉ hỗ trợ các phiên bản iOS cũ tương thích. Hãy kiểm tra đúng thiết bị và iOS trước khi sử dụng.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        }
+        .padding(15)
+        .background(Color(uiColor: .secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func versionRow(_ version: String) -> some View {
+        HStack(spacing: 11) {
+            Image(systemName: "app.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(accent)
+                .frame(width: 38, height: 38)
+                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 11))
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text("unc0ver v\(version)")
+                        .font(.system(size: 14, weight: .semibold))
+                    if version == "8.1.0" {
+                        Text("Mới nhất")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(accent)
+                    }
+                }
+                Text(version == "8.1.0" ? "Hỗ trợ iOS 12.5.6–12.5.8" : "Bản phát hành lịch sử")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
+
             Spacer(minLength: 4)
+
             Button {
-                addPackageToLibrary(package)
+                downloadVersion(version)
             } label: {
-                Image(systemName: "square.and.arrow.down.on.square")
-                    .font(.system(size: 16, weight: .semibold))
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 23))
                     .foregroundStyle(accent)
-                    .frame(width: 34, height: 36)
+                    .frame(width: 34, height: 38)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Thêm \(package.name) vào Thư Viện")
-
-            Button(role: .destructive) {
-                packageToDelete = package
-            } label: {
-                Image(systemName: "trash")
-                    .font(.system(size: 15, weight: .medium))
-                    .frame(width: 32, height: 36)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Xóa \(package.name)")
+            .accessibilityLabel("Tải unc0ver phiên bản \(version)")
         }
-        .padding(12)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 8)
         .background(Color(uiColor: .secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 16))
+                    in: RoundedRectangle(cornerRadius: 14))
     }
 
-    /// Sends a locally stored JB package through Feather's existing import pipeline.
-    /// The imported copy is registered in Core Data and appears in Library > Nhập File.
-    private func addPackageToLibrary(_ package: JBPackage) {
-        let download = DownloadManager.shared.startArchive(
-            from: package.url,
-            id: "SignZJBImport_\(UUID().uuidString)"
-        )
-        do {
-            try DownloadManager.shared.handlePachageFile(url: package.url, dl: download)
-            noticeMessage = "Đã gửi \(package.name) vào quy trình nhập. Khi xử lý hoàn tất, ứng dụng sẽ xuất hiện trong Thư Viện > Nhập File."
-        } catch {
-            noticeMessage = "Không thể thêm ứng dụng: \(error.localizedDescription)"
+    private func downloadLatest() {
+        startOfficialDownload(latestIPA, version: "8.1.0")
+    }
+
+    private func downloadVersion(_ version: String) {
+        if let url = verifiedDownloadURLs[version] {
+            startOfficialDownload(url, version: version)
+            return
         }
+
+        // For versions without a verified direct IPA URL, open a GitHub
+        // release search pre-filtered to that exact version instead of
+        // sending every old version to the same generic archive page.
+        var components = URLComponents(string: githubReleases)!
+        components.queryItems = [URLQueryItem(name: "q", value: version)]
+        if let versionSearchURL = components.url {
+            UIApplication.shared.open(versionSearchURL)
+        } else {
+            UIApplication.shared.open(githubReleases)
+        }
+
+        noticeMessage = "Đã mở kết quả phát hành cho unc0ver v\(version). Nếu GitHub còn lưu tệp IPA của bản này, hãy chọn đúng tài sản IPA để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
     }
 
-    /// Downloads a direct IPA/TIPA URL using the app's existing download manager.
-    /// DownloadManager then invokes the same package handler used by LibraryView.
-    private func startDownloadFromURL() {
-        let rawValue = downloadURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+    private func startOfficialDownload(_ url: URL, version: String) {
+        _ = DownloadManager.shared.startDownload(
+            from: url,
+            id: "FeatherManualDownload_SignZ_unc0ver_\(version)_\(UUID().uuidString)"
+        )
+        noticeMessage = "Đã bắt đầu tải unc0ver v\(version). Khi tải và xử lý hoàn tất, IPA sẽ được thêm vào Thư Viện > Nhập File."
+    }
+
+    private func startCustomDownload() {
+        let raw = downloadURLString.trimmingCharacters(in: .whitespacesAndNewlines)
         downloadURLString = ""
-        guard let url = URL(string: rawValue),
+
+        guard let url = URL(string: raw),
               let scheme = url.scheme?.lowercased(),
               ["https", "http"].contains(scheme),
               ["ipa", "tipa"].contains(url.pathExtension.lowercased()) else {
-            noticeMessage = "Liên kết không hợp lệ. Hãy dùng URL tải trực tiếp có đuôi .ipa hoặc .tipa."
+            noticeMessage = "URL không hợp lệ. Hãy dùng liên kết trực tiếp có đuôi .ipa hoặc .tipa."
             return
         }
 
@@ -256,87 +411,6 @@ struct JailbreakAppsView: View {
             from: url,
             id: "FeatherManualDownload_SignZJB_\(UUID().uuidString)"
         )
-        noticeMessage = "Đã bắt đầu tải ứng dụng JB. Khi tải và xử lý hoàn tất, ứng dụng sẽ tự xuất hiện trong Thư Viện > Nhập File."
-    }
-
-    private static var supportedTypes: [UTType] {
-        [UTType(filenameExtension: "ipa") ?? .data,
-         UTType(filenameExtension: "tipa") ?? .data]
-    }
-
-    private var packageDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AppJB", isDirectory: true)
-    }
-
-    private func importPackages(_ result: Result<[URL], Error>) {
-        do {
-            let urls = try result.get()
-            try FileManager.default.createDirectory(
-                at: packageDirectory,
-                withIntermediateDirectories: true
-            )
-
-            for sourceURL in urls {
-                let hasAccess = sourceURL.startAccessingSecurityScopedResource()
-                defer {
-                    if hasAccess { sourceURL.stopAccessingSecurityScopedResource() }
-                }
-
-                let ext = sourceURL.pathExtension.lowercased()
-                guard ext == "ipa" || ext == "tipa" else { continue }
-
-                var destination = packageDirectory.appendingPathComponent(sourceURL.lastPathComponent)
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    let baseName = sourceURL.deletingPathExtension().lastPathComponent
-                    destination = packageDirectory.appendingPathComponent(
-                        "\(baseName)-\(UUID().uuidString.prefix(8)).\(ext)"
-                    )
-                }
-                try FileManager.default.copyItem(at: sourceURL, to: destination)
-            }
-            reloadPackages()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func reloadPackages() {
-        do {
-            try FileManager.default.createDirectory(
-                at: packageDirectory,
-                withIntermediateDirectories: true
-            )
-            let urls = try FileManager.default.contentsOfDirectory(
-                at: packageDirectory,
-                includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
-                options: [.skipsHiddenFiles]
-            )
-            packages = urls
-                .filter { ["ipa", "tipa"].contains($0.pathExtension.lowercased()) }
-                .map { JBPackage(url: $0) }
-                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func deletePackage(_ package: JBPackage) {
-        do {
-            try FileManager.default.removeItem(at: package.url)
-            reloadPackages()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-}
-
-private struct JBPackage: Identifiable {
-    let url: URL
-    var id: String { url.path }
-    var name: String { url.deletingPathExtension().lastPathComponent }
-    var details: String {
-        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-        return "\(url.pathExtension.uppercased()) • \(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))"
+        noticeMessage = "Đã bắt đầu tải. Khi hoàn tất, ứng dụng sẽ được chuyển vào Thư Viện > Nhập File."
     }
 }
