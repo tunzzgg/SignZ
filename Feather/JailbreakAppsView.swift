@@ -1,4 +1,4 @@
-import SwiftUI
+Import SwiftUI
 import UIKit
 import NimbleViews
 
@@ -163,7 +163,7 @@ struct JailbreakAppsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Ứng dụng Jailbreak")
                             .font(.system(size: 23, weight: .bold))
-                        Text("Tải các phiên bản unc0ver và đưa IPA vào Thư Viện.")
+                        Text("Tải các phiên bản unc0ver và tự động thêm tệp IPA vào Thư viện ứng dụng.")
                             .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                     }
@@ -171,7 +171,7 @@ struct JailbreakAppsView: View {
                     featuredCard
 
                     HStack {
-                        Label("Lịch sử phiên bản unc0ver", systemImage: "clock.arrow.circlepath")
+                        Label("Danh sách phiên bản unc0ver", systemImage: "clock.arrow.circlepath")
                             .font(.system(size: 16, weight: .semibold))
                         Spacer()
                         Text("\(versions.count) bản")
@@ -191,15 +191,15 @@ struct JailbreakAppsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Các bản đời đầu")
+                        Text("Các phiên bản đời đầu")
                             .font(.system(size: 15, weight: .semibold))
-                        Text("unc0ver bắt đầu với các bản thử nghiệm RC vào tháng 10/2018, sau đó có nhánh 1.x. Kho phiên bản tải được kiểm chứng ở đây bắt đầu từ v2.0.0; các bản RC/1.x chưa có liên kết IPA lưu trữ đáng tin cậy.")
+                        Text("unc0ver từng có các bản thử nghiệm RC từ tháng 10/2018, tiếp theo là các phiên bản 1.x. Danh sách này hiển thị các phiên bản cũ; với những bản chưa có liên kết IPA đáng tin cậy, SignZ sẽ mở trang phát hành để bạn tự kiểm tra.")
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                         Button {
                             UIApplication.shared.open(githubReleases)
                         } label: {
-                            Label("Mở kho phát hành GitHub", systemImage: "arrow.up.right.square")
+                            Label("Xem các bản phát hành trên GitHub", systemImage: "arrow.up.right.square")
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         .buttonStyle(.plain)
@@ -209,7 +209,7 @@ struct JailbreakAppsView: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground),
                                 in: RoundedRectangle(cornerRadius: 16))
 
-                    Text("Các liên kết IPA trực tiếp sẽ được tải bằng trình tải hiện có của Feather và thêm vào Thư Viện > Nhập File. Với bản chưa có liên kết IPA xác minh, SignZ mở kết quả GitHub được lọc theo đúng phiên bản để bạn kiểm tra tệp phát hành.")
+                    Text("Các liên kết IPA trực tiếp sẽ được tải bằng trình tải tích hợp và chuyển vào Thư viện > Nhập File. Nếu phiên bản chưa có liên kết IPA được xác minh, SignZ sẽ mở trang GitHub đã lọc theo phiên bản đó để bạn kiểm tra tệp tải xuống.")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -218,9 +218,9 @@ struct JailbreakAppsView: View {
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
-                        Button("Tải từ URL", systemImage: "globe") {
+                        Button("Tải từ liên kết URL", systemImage: "globe") {
                             isURLPromptPresented = true
                         }
                         Button("Trang chính thức unc0ver", systemImage: "safari") {
@@ -239,7 +239,7 @@ struct JailbreakAppsView: View {
                 Button("Hủy", role: .cancel) { downloadURLString = "" }
                 Button("Tải xuống") { startCustomDownload() }
             } message: {
-                Text("Dán liên kết tải trực tiếp đến tệp .ipa hoặc .tipa.")
+                Text("Dán đường dẫn tải trực tiếp đến tệp .ipa hoặc .tipa.")
             }
             .alert("Thông báo", isPresented: Binding(
                 get: { noticeMessage != nil },
@@ -256,7 +256,7 @@ struct JailbreakAppsView: View {
         HStack(spacing: 9) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Tìm phiên bản unc0ver...", text: $searchText)
+            TextField("Tìm phiên bản unc0ver…", text: $searchText)
                 .font(.system(size: 14))
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -306,13 +306,13 @@ struct JailbreakAppsView: View {
 
             HStack(spacing: 14) {
                 Button("Trang chính thức") { UIApplication.shared.open(officialWebsite) }
-                Button("Nguồn lịch sử 72 bản từ v2.0.0") { UIApplication.shared.open(historySource) }
+                Button("Kho phiên bản cũ") { UIApplication.shared.open(historySource) }
             }
             .font(.system(size: 11, weight: .medium))
             .buttonStyle(.plain)
             .foregroundStyle(accent)
 
-            Text("unc0ver chỉ hỗ trợ các phiên bản iOS cũ tương thích. Hãy kiểm tra đúng thiết bị và iOS trước khi sử dụng.")
+            Text("unc0ver chỉ tương thích với một số phiên bản iOS và thiết bị nhất định. Hãy kiểm tra khả năng tương thích trước khi tải và sử dụng.")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         }
@@ -376,7 +376,7 @@ struct JailbreakAppsView: View {
         // For versions without a verified direct IPA URL, open a GitHub
         // release search pre-filtered to that exact version instead of
         // sending every old version to the same generic archive page.
-        var components = URLComponents(string: githubReleases)!
+        var components = URLComponents(url: githubReleases, resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "q", value: version)]
         if let versionSearchURL = components.url {
             UIApplication.shared.open(versionSearchURL)
@@ -384,7 +384,7 @@ struct JailbreakAppsView: View {
             UIApplication.shared.open(githubReleases)
         }
 
-        noticeMessage = "Đã mở kết quả phát hành cho unc0ver v\(version). Nếu GitHub còn lưu tệp IPA của bản này, hãy chọn đúng tài sản IPA để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
+        noticeMessage = "Đã mở trang phát hành unc0ver v\(version). Nếu GitHub còn lưu tệp IPA của phiên bản này, hãy chọn đúng tệp để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
     }
 
     private func startOfficialDownload(_ url: URL, version: String) {
@@ -392,7 +392,7 @@ struct JailbreakAppsView: View {
             from: url,
             id: "FeatherManualDownload_SignZ_unc0ver_\(version)_\(UUID().uuidString)"
         )
-        noticeMessage = "Đã bắt đầu tải unc0ver v\(version). Khi tải và xử lý hoàn tất, IPA sẽ được thêm vào Thư Viện > Nhập File."
+        noticeMessage = "Đã bắt đầu tải unc0ver v\(version). Sau khi tải và xử lý hoàn tất, IPA sẽ xuất hiện trong Thư viện > Nhập File."
     }
 
     private func startCustomDownload() {
@@ -403,7 +403,7 @@ struct JailbreakAppsView: View {
               let scheme = url.scheme?.lowercased(),
               ["https", "http"].contains(scheme),
               ["ipa", "tipa"].contains(url.pathExtension.lowercased()) else {
-            noticeMessage = "URL không hợp lệ. Hãy dùng liên kết trực tiếp có đuôi .ipa hoặc .tipa."
+            noticeMessage = "Đường dẫn không hợp lệ. Vui lòng nhập liên kết trực tiếp kết thúc bằng .ipa hoặc .tipa."
             return
         }
 
@@ -411,6 +411,6 @@ struct JailbreakAppsView: View {
             from: url,
             id: "FeatherManualDownload_SignZJB_\(UUID().uuidString)"
         )
-        noticeMessage = "Đã bắt đầu tải. Khi hoàn tất, ứng dụng sẽ được chuyển vào Thư Viện > Nhập File."
+        noticeMessage = "Đã bắt đầu tải. Sau khi tải xong, ứng dụng sẽ xuất hiện trong Thư viện > Nhập File."
     }
 }
