@@ -4,6 +4,7 @@ import NimbleViews
 enum TabEnum: String, CaseIterable, Hashable {
     case sources
     case library
+    case jailbreak
     case settings
     case certificates
 
@@ -11,6 +12,7 @@ enum TabEnum: String, CaseIterable, Hashable {
         switch self {
         case .sources: return .localized("Sources")
         case .library: return .localized("Library")
+        case .jailbreak: return "App JB"
         case .settings: return .localized("Settings")
         case .certificates: return .localized("Certificates")
         }
@@ -20,6 +22,7 @@ enum TabEnum: String, CaseIterable, Hashable {
         switch self {
         case .sources: return "globe.desk"
         case .library: return "square.grid.2x2"
+        case .jailbreak: return "hammer"
         case .settings: return "gearshape.2"
         case .certificates: return "person.text.rectangle"
         }
@@ -29,6 +32,7 @@ enum TabEnum: String, CaseIterable, Hashable {
         switch self {
         case .sources: return "globe.desk.fill"
         case .library: return "square.grid.2x2.fill"
+        case .jailbreak: return "hammer.fill"
         case .settings: return "gearshape.2.fill"
         case .certificates: return "person.text.rectangle.fill"
         }
@@ -39,6 +43,7 @@ enum TabEnum: String, CaseIterable, Hashable {
         switch tab {
         case .sources: SourcesView()
         case .library: LibraryView()
+        case .jailbreak: JailbreakAppsView()
         case .settings: SettingsView()
         case .certificates:
             NBNavigationView(.localized("Certificates")) { CertificatesView() }
@@ -46,7 +51,7 @@ enum TabEnum: String, CaseIterable, Hashable {
     }
 
     static var defaultTabs: [TabEnum] {
-        [.sources, .library, .certificates, .settings]
+        [.sources, .library, .jailbreak, .certificates, .settings]
     }
 
     static var customizableTabs: [TabEnum] {
