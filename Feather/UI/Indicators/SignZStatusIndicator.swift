@@ -128,120 +128,176 @@ final class SignZStatusMonitor: ObservableObject {
 
 struct SignZStatusIndicator: View {
     @StateObject private var status = SignZStatusMonitor()
-
-    private var batteryColor: Color {
-        if status.batteryState == .charging || status.batteryState == .full {
-            return Color(red: 0.20, green: 0.72, blue: 0.34)
-        }
-        if status.isLowPowerMode {
-            return Color(red: 0.96, green: 0.68, blue: 0.12)
-        }
-        if let level = status.batteryLevel, level <= 0.20 {
-            return Color(red: 0.92, green: 0.25, blue: 0.32)
-        }
-        return .primary
-    }
-
-    private var batteryProgress: CGFloat {
-        CGFloat(status.batteryLevel ?? 0)
-    }
+    @AppStorage("signZBatteryPercentage") private var showPercentage = true
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Circle()
-                    .trim(from: 0.125, to: 0.875)
-                    .stroke(
-                        Color.primary.opacity(0.15),
-                        style: StrokeStyle(lineWidth: 2.8, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(90))
-
-                Circle()
-                    .trim(from: 0.125, to: 0.125 + 0.75 * batteryProgress)
-                    .stroke(
-                        batteryColor,
-                        style: StrokeStyle(lineWidth: 2.8, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(90))
-
-                networkSymbol
-                    .frame(width: 30, height: 22)
-                    .position(x: 24, y: 24)
-            }
-            .frame(width: 48, height: 48)
-
-            if status.isAirplaneModeLikely {
-                Image(systemName: "airplane")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .frame(width: 36, height: 9)
-                    .padding(.top, -1)
-            } else {
-                SignZDotArc()
-                    .frame(width: 36, height: 9)
-                    .padding(.top, -1)
-            }
-
+        SignZIndicatorDrawing(
+            level: status.batteryLevel,
+            network: status.networkKind,
+            cellularLabel: status.cellularLabel,
+            showPercentage: showPercentage,
+            charging: status.batteryState == .charging || status.batteryState == .full,
+            lowPower: status.isLowPowerMode
+        )
+        .overlay(alignment: .bottomTrailing) {
             if status.isVPNActive {
                 Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color.green)
-                    .padding(.top, 3)
-                    .accessibilityLabel("VPN đang kết nối")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.green)
+                    .offset(x: 6, y: 5)
+                    .accessibilityHidden(true)
             }
         }
-        .frame(width: 48, alignment: .top)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityDescription)
+        .accessibilityLabel(accessibilityText)
     }
 
-    @ViewBuilder
-    private var networkSymbol: some View {
-        switch status.networkKind {
-        case .wifi:
-            Image(systemName: "wifi")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.primary)
-        case .cellular:
-            Text(status.cellularLabel)
-                .font(.system(size: 10, weight: .heavy, design: .rounded))
-                .foregroundStyle(.primary)
-        case .offline:
-            Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var accessibilityDescription: String {
+    private var accessibilityText: String {
+        let battery = status.batteryLevel.map { "Pin \(Int(($0 * 100).rounded())) phần trăm" } ?? "Chưa rõ mức pin"
         let network: String
         switch status.networkKind {
         case .wifi: network = "Wi-Fi"
         case .cellular: network = "Mạng di động"
         case .offline: network = "Không có kết nối mạng"
         }
-        let mode = status.isAirplaneModeLikely ? ", có thể đang bật chế độ máy bay" : ""
-        let vpn = status.isVPNActive ? ", VPN đang kết nối" : ""
-        return "Pin, \(network)\(mode)\(vpn)"
+        return "\(battery), \(network)"
     }
 }
 
-/// Four compact dots follow the lower curve of the battery ring without touching it.
-private struct SignZDotArc: View {
-    private let dotSize: CGFloat = 2.7
-    private let points: [(x: CGFloat, y: CGFloat)] = [
-        (5.0, 2.0), (13.0, 7.0), (23.0, 7.0), (31.0, 2.0)
-    ]
+private struct SignZIndicatorDrawing: View {
+    let level: Double?
+    let network: SignZStatusMonitor.NetworkKind
+    var cellularLabel = "LTE"
+    var showPercentage = true
+    var charging = false
+    var lowPower = false
+
+    private var ringColor: Color {
+        if charging { return .green }
+        if lowPower { return .orange }
+        if let level, level <= 0.20 { return Color(red: 0.95, green: 0.20, blue: 0.32) }
+        return .primary
+    }
 
     var body: some View {
-        GeometryReader { proxy in
-            ForEach(points.indices, id: \.self) { index in
+        ZStack {
+            SignZSplitArc(progress: 1)
+                .stroke(Color.primary.opacity(0.12), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            if let level, level > 0 {
+                SignZSplitArc(progress: min(max(level, 0), 1))
+                    .stroke(ringColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            }
+            networkIcon
+                .position(x: 24, y: 24)
+            if showPercentage, let level {
+                Text("\(Int((min(max(level, 0), 1) * 100).rounded()))")
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+                    .fixedSize()
+                    .position(x: 24, y: 5)
+            }
+            ForEach(0..<4) { index in
+                let points: [CGPoint] = [CGPoint(x: 12, y: 42), CGPoint(x: 20, y: 46),
+                                         CGPoint(x: 28, y: 46), CGPoint(x: 36, y: 42)]
                 Circle()
-                    .fill(Color.primary.opacity(0.92))
-                    .frame(width: dotSize, height: dotSize)
-                    .position(x: points[index].x, y: points[index].y)
+                    .fill(Color.primary)
+                    .frame(width: 4.3, height: 4.3)
+                    .position(points[index])
             }
         }
+        .frame(width: 48, height: 50)
+        .accessibilityElement(children: .ignore)
+    }
+
+    @ViewBuilder private var networkIcon: some View {
+        switch network {
+        case .wifi:
+            Image(systemName: "wifi")
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(.primary)
+        case .cellular:
+            Text(cellularLabel)
+                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                .foregroundStyle(.primary)
+        case .offline:
+            Image(systemName: "xmark")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Two arcs leave room for the percentage above and the dots below.
+private struct SignZSplitArc: Shape {
+    var progress: Double
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: 24)
+        let radius: CGFloat = 21
+        let amount = min(max(progress, 0), 1) * 160
+        var path = Path()
+        for (start, offset) in [(150.0, 0.0), (310.0, 80.0)] {
+            let length = min(max(amount - offset, 0), 80)
+            guard length > 0 else { continue }
+            let steps = max(1, Int(ceil(length)))
+            for step in 0...steps {
+                let angle = (start + length * Double(step) / Double(steps)) * .pi / 180
+                let point = CGPoint(x: center.x + radius * CGFloat(cos(angle)),
+                                    y: center.y + radius * CGFloat(sin(angle)))
+                if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+        }
+        return path
+    }
+}
+
+/// Add this row to a settings screen to control the live indicator.
+struct SignZBatteryPercentageToggle: View {
+    @AppStorage("signZBatteryPercentage") private var showPercentage = true
+
+    var body: some View {
+        Toggle("Battery Percentage", isOn: $showPercentage)
+            .font(.system(size: 13, weight: .medium))
+            .tint(.green)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+    }
+}
+
+/// Fixed values make it easy to compare the design with the reference images.
+struct SignZStatusIndicatorDemo: View {
+    @AppStorage("signZBatteryPercentage") private var showPercentage = true
+
+    var body: some View {
+        VStack(spacing: 34) {
+            HStack(spacing: 36) {
+                sample(0.50)
+                sample(0.16)
+            }
+            SignZBatteryPercentageToggle()
+                .frame(width: 200)
+        }
+        .padding(36)
+        .background(Color(white: 0.89))
+        .preferredColorScheme(.light)
+    }
+
+    private func sample(_ level: Double) -> some View {
+        SignZIndicatorDrawing(level: level, network: .wifi, showPercentage: showPercentage)
+            .scaleEffect(1.6)
+            .frame(width: 77, height: 80)
+    }
+}
+
+struct SignZStatusIndicatorDemo_Previews: PreviewProvider {
+    static var previews: some View {
+        SignZStatusIndicatorDemo()
+            .previewLayout(.sizeThatFits)
     }
 }
