@@ -339,7 +339,7 @@ struct JailbreakAppsView: View {
                             .foregroundStyle(accent)
                     }
                 }
-                Text(version == "8.1.0" ? "Hỗ trợ iOS 12.5.6–12.5.8 : Bản phát hành lịch sử­")
+                Text(version == "8.1.0" ? "Hỗ trợ iOS 12.5.6–12.5.8" : "Bản phát hành lịch sử­")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
