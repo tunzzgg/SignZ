@@ -270,9 +270,12 @@ struct DopamineVersionsView: View {
             let ext = URL(fileURLWithPath: $0.name).pathExtension.lowercased()
             return ext == "ipa" || ext == "tipa"
         }), let url = URL(string: asset.downloadURL) {
+            // Dùng tiền tố manual để SignZ hiển thị tiến trình tải.
+            // DownloadManager sẽ chuyển IPA/TIPA qua FR.handlePackageFile,
+            // giải nén Payload và thêm ứng dụng vào Core Data/Thư viện.
             _ = DownloadManager.shared.startDownload(
                 from: url,
-                id: "SignZ_Dopamine_\(release.tagName)_\(UUID().uuidString)"
+                id: "FeatherManualDownload_Dopamine_\(release.tagName)_\(UUID().uuidString)"
             )
             return
         }
@@ -284,34 +287,36 @@ struct DopamineVersionsView: View {
     }
 }
 
-// MARK: - Icon
+// MARK: - Official Dopamine app icon
 
 struct DopamineAppIcon: View {
     var size: CGFloat
     var cornerRadius: CGFloat
 
+    private let iconURL = URL(string: "https://raw.githubusercontent.com/opa334/Dopamine/3.x/Application/Dopamine/Assets.xcassets/AppIcon.appiconset/Icon-60@3x.png")!
+
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(
+        AsyncImage(url: iconURL) { phase in
+            if let image = phase.image {
+                image
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+            } else {
+                ZStack {
                     LinearGradient(
-                        colors: [
-                            Color(red: 0.20, green: 0.12, blue: 0.43),
-                            Color(red: 0.40, green: 0.25, blue: 0.78),
-                            Color(red: 0.13, green: 0.52, blue: 0.77)
-                        ],
+                        colors: [Color(red: 0.20, green: 0.12, blue: 0.43), Color(red: 0.13, green: 0.52, blue: 0.77)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
-                )
-            Image(systemName: "drop.fill")
-                .font(.system(size: size * 0.48, weight: .medium))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
+                    Image(systemName: "drop.fill")
+                        .font(.system(size: size * 0.48, weight: .medium))
+                        .foregroundStyle(.white)
+                }
+            }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .accessibilityLabel("Biểu tượng Dopamine")
+        .accessibilityLabel("Biểu tượng Dopamine chính thức")
     }
 }
 
