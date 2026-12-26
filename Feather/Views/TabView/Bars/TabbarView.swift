@@ -1,12 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// Thanh điều hướng dạng rail dọc bên phải với các nút hiệu ứng kính mờ (glass)
-/// và huy hiệu hiển thị số ngày còn lại của chứng chỉ đang chọn.
+/// Thanh điều hướng thu gọn: chỉ hiển thị tab hiện tại.
+/// Khi nhấn, các tab còn lại bung ra theo chiều dọc với hiệu ứng spring.
 struct TabbarView: View {
-    // MARK: - Trạng thái & dữ liệu
-
     @State private var selectedTab: TabEnum = .sources
+    @State private var isMenuExpanded = false
     @AppStorage("feather.selectedCert") private var selectedCertIndex: Int = 0
 
     @FetchRequest(
@@ -16,24 +15,13 @@ struct TabbarView: View {
     )
     private var certificates: FetchedResults<CertificatePair>
 
-    // MARK: - Hằng số giao diện
-
     private let accentColor = Color(red: 0.12, green: 0.39, blue: 0.92)
     private let railWidth: CGFloat = 64
-    private let secondsPerDay: TimeInterval = 86_400
-
-    private var backgroundColor: Color {
-        Color(uiColor: .systemGroupedBackground)
-    }
-
-    // MARK: - Thân giao diện
 
     var body: some View {
-        ZStack {
-            HStack(spacing: 0) {
-                contentArea
-                tabRail
-            }
+        HStack(spacing: 0) {
+            contentArea
+            tabRail
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.clear)
@@ -41,13 +29,9 @@ struct TabbarView: View {
         .tint(accentColor)
     }
 
-    // MARK: - Khu vực nội dung chính
-
     private var contentArea: some View {
         ZStack {
             Color.clear.ignoresSafeArea()
-
-            // Giữ đúng một tab hiển thị ở thời điểm hiện tại để tránh khởi tạo thừa view.
             TabEnum.view(for: selectedTab)
                 .id(selectedTab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -60,8 +44,6 @@ struct TabbarView: View {
         .animation(.easeInOut(duration: 0.22), value: selectedTab)
     }
 
-    // MARK: - Cột nút điều hướng bên phải
-
     private var tabRail: some View {
         VStack(spacing: 12) {
             SignZStatusIndicator()
@@ -69,9 +51,45 @@ struct TabbarView: View {
 
             Spacer(minLength: 0)
 
-            ForEach(TabEnum.defaultTabs, id: \.self) { tab in
-                glassTabButton(for: tab)
+            VStack(spacing: 10) {
+                if isMenuExpanded {
+                    ForEach(TabEnum.defaultTabs.filter { $0 != selectedTab }, id: \.self) { tab in
+                        tabButton(for: tab)
+                            .transition(
+                                .asymmetric(
+                                    insertion: .scale(scale: 0.45, anchor: .bottom).combined(with: .opacity).combined(with: .move(edge: .bottom)),
+                                    removal: .scale(scale: 0.45, anchor: .bottom).combined(with: .opacity).combined(with: .move(edge: .bottom))
+                                )
+                            )
+                    }
+                }
+
+                // Nút duy nhất khi thu gọn; khi bung ra, đây là nút đóng menu.
+                Button {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.76)) {
+                        isMenuExpanded.toggle()
+                    }
+                } label: {
+                    Image(systemName: isMenuExpanded ? "xmark" : selectedTab.selectedIcon)
+                        .font(.system(size: isMenuExpanded ? 17 : 19, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(isMenuExpanded ? Color.secondary : accentColor)
+                        .frame(width: 48, height: 48)
+                        .background(glassCircle(isSelected: !isMenuExpanded))
+                        .overlay(alignment: .topTrailing) {
+                            if !isMenuExpanded && selectedTab == .certificates {
+                                certificateDaysBadge.offset(x: 5, y: -5)
+                            }
+                        }
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isMenuExpanded ? "Đóng thanh điều hướng" : "Mở thanh điều hướng")
+                .accessibilityHint("Hiển thị hoặc thu gọn các mục điều hướng")
             }
+            .frame(maxWidth: .infinity)
+            .animation(.spring(response: 0.42, dampingFraction: 0.76), value: isMenuExpanded)
+
         }
         .frame(width: railWidth)
         .frame(maxHeight: .infinity)
@@ -79,51 +97,47 @@ struct TabbarView: View {
         .background(Color.clear)
     }
 
-    private func glassTabButton(for tab: TabEnum) -> some View {
-        let isSelected = selectedTab == tab
-
-        return Button {
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+    private func tabButton(for tab: TabEnum) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
                 selectedTab = tab
+                isMenuExpanded = false
             }
         } label: {
-            Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
+            Image(systemName: tab.icon)
                 .font(.system(size: 18, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(isSelected ? accentColor : Color.secondary)
+                .foregroundStyle(Color.secondary)
                 .frame(width: 44, height: 44)
-                .background {
-                    Circle()
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            Circle().strokeBorder(
-                                Color.white.opacity(isSelected ? 0.78 : 0.52),
-                                lineWidth: 0.8
-                            )
-                        }
-                        .shadow(
-                            color: accentColor.opacity(isSelected ? 0.12 : 0.035),
-                            radius: 7,
-                            x: 0,
-                            y: 3
-                        )
-                }
+                .background(glassCircle(isSelected: false))
                 .overlay(alignment: .topTrailing) {
                     if tab == .certificates {
-                        certificateDaysBadge
-                            .offset(x: 5, y: -5)
+                        certificateDaysBadge.offset(x: 5, y: -5)
                     }
                 }
-                .scaleEffect(isSelected ? 1.03 : 1.0)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .frame(width: 48, height: 48)
         .accessibilityLabel(tab.localizedTitle)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - Huy hiệu chứng chỉ
+    private func glassCircle(isSelected: Bool) -> some View {
+        Circle()
+            .fill(.ultraThinMaterial)
+            .overlay {
+                Circle().strokeBorder(
+                    Color.white.opacity(isSelected ? 0.78 : 0.52),
+                    lineWidth: 0.8
+                )
+            }
+            .shadow(
+                color: accentColor.opacity(isSelected ? 0.12 : 0.035),
+                radius: 7,
+                x: 0,
+                y: 3
+            )
+    }
 
     @ViewBuilder
     private var certificateDaysBadge: some View {
@@ -132,13 +146,8 @@ struct TabbarView: View {
                 let certificate = certificates[selectedCertIndex]
 
                 if certificate.revoked {
-                    badgeView(
-                        text: "!",
-                        color: .red,
-                        accessibilityLabel: "Chứng chỉ đã bị thu hồi"
-                    )
+                    badgeView(text: "!", color: .red, accessibilityLabel: "Chứng chỉ đã bị thu hồi")
                 } else if let expiration = certificate.expiration {
-                    // Use calendar days, matching the certificate row in Settings.
                     let today = Calendar.current.startOfDay(for: context.date)
                     let expirationDay = Calendar.current.startOfDay(for: expiration)
                     let daysLeft = max(0, Calendar.current.dateComponents([.day], from: today, to: expirationDay).day ?? 0)
@@ -148,9 +157,7 @@ struct TabbarView: View {
                     badgeView(
                         text: isExpired ? "!" : "\(daysLeft)",
                         color: badgeColor,
-                        accessibilityLabel: isExpired
-                            ? "Chứng chỉ đã hết hạn"
-                            : "Chứng chỉ còn \(daysLeft) ngày"
+                        accessibilityLabel: isExpired ? "Chứng chỉ đã hết hạn" : "Chứng chỉ còn \(daysLeft) ngày"
                     )
                 }
             }
@@ -165,26 +172,20 @@ struct TabbarView: View {
             .frame(minWidth: 17, minHeight: 17)
             .padding(.horizontal, 3)
             .background(color, in: Capsule())
-            .overlay {
-                Capsule()
-                    .strokeBorder(Color.white.opacity(0.9), lineWidth: 1)
-            }
+            .overlay { Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1) }
             .fixedSize()
             .accessibilityLabel(accessibilityLabel)
     }
 }
 
-// MARK: - Hỗ trợ tiếng Việt cho TabEnum
-
 private extension TabEnum {
     var localizedTitle: String {
         switch self {
-        case .sources:
-            return "Nguồn"
-        case .certificates:
-            return "Chứng chỉ"
-        default:
-            return rawValue
+        case .sources: return "Nguồn"
+        case .library: return "Thư viện"
+        case .jailbreak: return "App JB"
+        case .settings: return "Cài đặt"
+        case .certificates: return "Chứng chỉ"
         }
     }
 }
