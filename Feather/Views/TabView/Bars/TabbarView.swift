@@ -1,10 +1,11 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Thanh điều hướng thu gọn: chỉ hiển thị tab hiện tại.
 /// Khi nhấn, các tab còn lại bung ra theo chiều dọc với hiệu ứng spring.
 struct TabbarView: View {
-    @State private var selectedTab: TabEnum = .sources
+    @State private var selectedTab: SignZRailTab = .existing(.sources)
     @State private var isMenuExpanded = false
     @AppStorage("feather.selectedCert") private var selectedCertIndex: Int = 0
 
@@ -32,7 +33,7 @@ struct TabbarView: View {
     private var contentArea: some View {
         ZStack {
             Color.clear.ignoresSafeArea()
-            TabEnum.view(for: selectedTab)
+            selectedTabContent
                 .id(selectedTab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.clear)
@@ -53,7 +54,7 @@ struct TabbarView: View {
 
             VStack(spacing: 10) {
                 if isMenuExpanded {
-                    ForEach(TabEnum.defaultTabs.filter { $0 != selectedTab }, id: \.self) { tab in
+                    ForEach(SignZRailTab.allTabs.filter { $0 != selectedTab }, id: \.self) { tab in
                         tabButton(for: tab)
                             .transition(
                                 .asymmetric(
@@ -77,7 +78,7 @@ struct TabbarView: View {
                         .frame(width: 48, height: 48)
                         .background(glassCircle(isSelected: !isMenuExpanded))
                         .overlay(alignment: .topTrailing) {
-                            if !isMenuExpanded && selectedTab == .certificates {
+                            if !isMenuExpanded && selectedTab == .existing(.certificates) {
                                 certificateDaysBadge.offset(x: 5, y: -5)
                             }
                         }
@@ -97,7 +98,17 @@ struct TabbarView: View {
         .background(Color.clear)
     }
 
-    private func tabButton(for tab: TabEnum) -> some View {
+    @ViewBuilder
+    private var selectedTabContent: some View {
+        switch selectedTab {
+        case .existing(let tab):
+            TabEnum.view(for: tab)
+        case .injection:
+            TabbarInjectionFilesView()
+        }
+    }
+
+    private func tabButton(for tab: SignZRailTab) -> some View {
         Button {
             withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
                 selectedTab = tab
@@ -111,7 +122,7 @@ struct TabbarView: View {
                 .frame(width: 44, height: 44)
                 .background(glassCircle(isSelected: false))
                 .overlay(alignment: .topTrailing) {
-                    if tab == .certificates {
+                    if tab == .existing(.certificates) {
                         certificateDaysBadge.offset(x: 5, y: -5)
                     }
                 }
@@ -189,3 +200,179 @@ private extension TabEnum {
         }
     }
 }
+
+/// Giữ nguyên TabEnum hiện có và thêm một mục vào thanh điều hướng.
+private enum SignZRailTab: Hashable {
+    case existing(TabEnum)
+    case injection
+
+    static var allTabs: [Self] {
+        var tabs: [Self] = []
+        for tab in TabEnum.defaultTabs {
+            tabs.append(.existing(tab))
+            if tab == .jailbreak {
+                tabs.append(.injection)
+            }
+        }
+        return tabs
+    }
+
+    var icon: String {
+        switch self {
+        case .existing(let tab): return tab.icon
+        case .injection: return "folder"
+        }
+    }
+
+    var selectedIcon: String {
+        switch self {
+        case .existing(let tab): return tab.selectedIcon
+        case .injection: return "folder.fill"
+        }
+    }
+
+    var localizedTitle: String {
+        switch self {
+        case .existing(let tab): return tab.localizedTitle
+        case .injection: return "File Tiêm"
+        }
+    }
+}
+
+private struct TabbarInjectionFilesView: View {
+    @State private var files: [URL] = []
+    @State private var importing = false
+    @State private var errorMessage: String?
+
+    private let fileManager = FileManager.default
+    private let extensions = ["deb", "dylib", "zip", "tweak"]
+
+    private var directory: URL {
+        fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("SignZInjectionFiles", isDirectory: true)
+    }
+
+    private var allowedTypes: [UTType] {
+        [.zip] + extensions.compactMap { UTType(filenameExtension: $0) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Button {
+                        importing = true
+                    } label: {
+                        Label("Nhập file tiêm", systemImage: "folder.badge.plus")
+                    }
+                    Text("Hỗ trợ DEB, DYLIB, TWEAK và ZIP.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section("Tệp đã lưu (\(files.count))") {
+                    if files.isEmpty {
+                        Text("Chưa có tệp nào.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(files, id: \.self) { file in
+                            Label(file.lastPathComponent, systemImage: "doc.zipper")
+                                .lineLimit(2)
+                        }
+                        .onDelete(perform: deleteFiles)
+                    }
+                }
+            }
+            .navigationTitle("File Tiêm")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        importing = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Nhập file tiêm")
+                }
+                if !files.isEmpty {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        EditButton()
+                    }
+                }
+            }
+            .fileImporter(
+                isPresented: $importing,
+                allowedContentTypes: allowedTypes,
+                allowsMultipleSelection: true
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    importFiles(urls)
+                case .failure(let error):
+                    errorMessage = error.localizedDescription
+                }
+            }
+            .alert("Thông báo", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("Đóng", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "")
+            }
+            .onAppear(perform: reloadFiles)
+        }
+    }
+
+    private func reloadFiles() {
+        do {
+            try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            files = try fileManager.contentsOfDirectory(
+                at: directory,
+                includingPropertiesForKeys: [.isRegularFileKey],
+                options: [.skipsHiddenFiles]
+            )
+            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+            .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importFiles(_ urls: [URL]) {
+        var failures: [String] = []
+        for url in urls {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard extensions.contains(url.pathExtension.lowercased()) else {
+                failures.append("\(url.lastPathComponent): định dạng không được hỗ trợ.")
+                continue
+            }
+            do {
+                try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+                var destination = directory.appendingPathComponent(url.lastPathComponent)
+                if fileManager.fileExists(atPath: destination.path) {
+                    let name = url.deletingPathExtension().lastPathComponent
+                    destination = directory.appendingPathComponent("\(name)-\(UUID().uuidString)")
+                        .appendingPathExtension(url.pathExtension)
+                }
+                try fileManager.copyItem(at: url, to: destination)
+            } catch {
+                failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+        reloadFiles()
+        if !failures.isEmpty { errorMessage = failures.joined(separator: "\n") }
+    }
+
+    private func deleteFiles(at offsets: IndexSet) {
+        for index in offsets {
+            do {
+                try fileManager.removeItem(at: files[index])
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+        reloadFiles()
+    }
+}
+
