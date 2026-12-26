@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import NimbleViews
 
-/// Màn Hình Danh Mục Ứng Dụng Jailbreak.
+/// Màn hình danh mục ứng dụng Jailbreak.
 struct JailbreakAppsView: View {
     private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
 
@@ -13,7 +13,7 @@ struct JailbreakAppsView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Ứng Dụng Jailbreak")
                             .font(.system(size: 23, weight: .bold))
-                        Text("Chọn Ứng Dụng Jailbreak Để Xem Phiên Bản và Tải Xuống.")
+                        Text("Chọn ứng dụng Jailbreak để xem phiên bản và tải xuống.")
                             .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                     }
@@ -22,24 +22,18 @@ struct JailbreakAppsView: View {
                         Unc0verVersionsView()
                     } label: {
                         HStack(spacing: 13) {
-                            Image(systemName: "bolt.shield.fill")
-                                .font(.system(size: 25, weight: .semibold))
-                                .foregroundStyle(accent)
-                                .frame(width: 56, height: 56)
-                                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
-
+                            Unc0verAppIcon(size: 56, cornerRadius: 16)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Unc0ver")
+                                Text("unc0ver")
                                     .font(.system(size: 18, weight: .bold))
                                     .foregroundStyle(.primary)
-                                Text("Pwn20wnd • Phiên Bản Mới Nhất v8.1.0")
+                                Text("Pwn20wnd • Phiên bản mới nhất v8.1.0")
                                     .font(.system(size: 12))
                                     .foregroundStyle(.secondary)
-                                Text("Xem Phiên Bản Mới Nhất và Kho Phiên Bản Cũ")
+                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
                                     .font(.system(size: 11))
                                     .foregroundStyle(.secondary)
                             }
-
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 14, weight: .semibold))
@@ -58,7 +52,22 @@ struct JailbreakAppsView: View {
     }
 }
 
-/// Trang Unc0ver: Phiên Bản Mới Nhất ở trên, Kho Phiên Bản ở dưới.
+/// Ảnh lấy từ Feather/Resources/Assets.xcassets/unc0ver.imageset/unc0ver.png.
+private struct Unc0verAppIcon: View {
+    var size: CGFloat
+    var cornerRadius: CGFloat
+
+    var body: some View {
+        Image("unc0ver")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .accessibilityLabel("Biểu tượng unc0ver")
+    }
+}
+
+/// Trang unc0ver: phiên bản mới nhất ở trên, danh sách phiên bản ở dưới.
 struct Unc0verVersionsView: View {
     @State private var searchText = ""
     @State private var noticeMessage: String?
@@ -70,62 +79,61 @@ struct Unc0verVersionsView: View {
     private let officialWebsite = URL(string: "https://unc0ver.dev/")!
     private let githubReleases = URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases")!
 
-    // Chỉ khai báo các URL IPA cụ thể đã có trong danh mục nguồn.
+    // Các URL IPA được khai báo trong danh mục ban đầu.
     private var verifiedDownloadURLs: [String: URL] {
-        [
-            "8.1.0": latestIPA,
-            "8.0.2": URL(string: "https://unc0ver.dev/downloads/8.0.2/9e44edfbfd1905cadf23c3b9ad1d5bed683ce061/unc0ver_Release_8.0.2.ipa")!,
-            "8.0.1": URL(string: "https://unc0ver.dev/downloads/8.0.1/076aeba87b437a6e3e13aaf62d256888929eb70c/unc0ver_Release_8.0.1.ipa")!,
-            "8.0.0": URL(string: "https://unc0ver.dev/downloads/8.0.0/83c16266696b792b0988e0e2d8908ab99b426fe6/unc0ver_Release_8.0.0.ipa")!,
-            "7.0.2": URL(string: "https://unc0ver.dev/downloads/7.0.2/11c3f7b0eea806ba3cac975f74dcc2cc4e916bac/unc0ver_Release_7.0.2.ipa")!,
-            "7.0.1": URL(string: "https://unc0ver.dev/downloads/7.0.1/4f30bccf1fe1d24f2764f0e78dc12c67bbd002d6/unc0ver_Release_7.0.1.ipa")!,
-            "7.0.0": URL(string: "https://unc0ver.dev/downloads/7.0.0/48073ecf35dcf43d0607ec779079e8a4d69e90c2/unc0ver_Release_7.0.0.ipa")!,
-            "6.2.0": URL(string: "https://unc0ver.dev/downloads/6.2.0/15e18e455ca3971433261443a42355ee883a2092/unc0ver_Release_6.2.0.ipa")!,
-            "6.1.2": URL(string: "https://unc0ver.dev/downloads/6.1.2/56dd2827d0f4585f6cf21a8e08a1a4eba6f2cdb2/unc0ver_Release_6.1.2.ipa")!,
-            "6.1.1": URL(string: "https://unc0ver.dev/downloads/6.1.1/decf7c36cc08118dc83ba455f8ca42e0e3cf354c/unc0ver_Release_6.1.1.ipa")!,
-            "6.1.0": URL(string: "https://unc0ver.dev/downloads/6.1.0/c6de3a4c9486f74c49dbfe01507f3cf27e4e1219/unc0ver_Release_6.1.0.ipa")!,
-            "6.0.2": URL(string: "https://unc0ver.dev/downloads/6.0.2/295da57f139b0b2e4151458ffc966477872d36dc/unc0ver_Release_6.0.2.ipa")!,
-            "6.0.1": URL(string: "https://unc0ver.dev/downloads/6.0.1/3cf530404edc45a752b1e7a1674024a1430ec0af/unc0ver_Release_6.0.1.ipa")!,
-            "6.0.0": URL(string: "https://unc0ver.dev/downloads/6.0.0/dcf988f66cca8c732decf4d4e4b44eb4fc52582a/unc0ver_6.0.0.ipa")!,
-            "5.3.1": URL(string: "https://unc0ver.dev/downloads/5.3.1/72004596b31ba3eae886ac6cc781725879d3b7a4/unc0ver_5.3.1.ipa")!,
-            "5.3.0": URL(string: "https://unc0ver.dev/downloads/5.3.0/3253a9b4c0de990a9a06793117e5958f7164c2f4/unc0ver_5.3.0.ipa")!,
-            "5.2.1": URL(string: "https://unc0ver.dev/downloads/5.2.1/unc0ver_5.2.1.ipa")!,
-            "5.2.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.2.0/unc0ver_5.2.0.ipa")!,
-            "5.0.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.0.1/unc0ver-v5.0.1.ipa")!,
-            "5.0.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.0.0/unc0ver-v5.0.0.ipa")!,
-            "4.3.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.3.1/Undecimus-v4.3.1.ipa")!,
-            "4.2.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.2.1/Undecimus-v4.2.1.ipa")!,
-            "4.2.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.2.0/Undecimus-v4.2.0.ipa")!,
-            "4.1.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.1.1/Undecimus-v4.1.1.ipa")!,
-            "4.1.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.1.0/Undecimus-v4.1.0.ipa")!,
-            "4.0.3": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.3/Undecimus-v4.0.3.ipa")!,
-            "4.0.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.2/Undecimus-v4.0.2.ipa")!,
-            "4.0.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.1/Undecimus-v4.0.1.ipa")!,
-            "4.0.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.0/Undecimus-v4.0.0.ipa")!,
-            "3.8.0~b1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.8.0%25b1/Undecimus-v3.8.0.b1.ipa")!,
-            "3.7.0~b4": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.7.0%25b4/Undecimus-v3.7.0.b1.ipa")!,
-            "3.6.3": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.3/Undecimus-v3.6.3.ipa")!,
-            "3.6.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.2/Undecimus-v3.6.2.ipa")!,
-            "3.6.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.0/Undecimus-v3.6.0.ipa")!,
-            "3.5.6": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.6/Undecimus-v3.5.6.ipa")!,
-            "3.5.5": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.5/Undecimus-v3.5.5.ipa")!,
-            "3.5.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.2/Undecimus-v3.5.2.ipa")!,
-            "3.5.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.1/Undecimus-v3.5.1.ipa")!,
-            "3.5.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.0/Undecimus-v3.5.0.ipa")!,
-            "3.4.2": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.2/Undecimus-v3.4.2.ipa")!,
-            "3.4.1": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.1/Undecimus-v3.4.1.ipa")!,
-            "3.4.0": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.0/Undecimus-v3.4.0.ipa")!,
-            "3.3.8": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.8/Undecimus-v3.3.8.ipa")!,
-            "3.3.7": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.7/Undecimus-v3.3.7.ipa")!,
-            "3.3.6": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.6/Undecimus-v3.3.6.ipa")!,
-            "3.3.5": URL(string: "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.5/Undecimus-v3.3.5.ipa")!
+        let links: [String: String] = [
+            "8.1.0": "https://unc0ver.dev/downloads/8.1.0/fc07a4f8b3417ef92ebe10440c2fa5a645d0453f/unc0ver_Release_8.1.0.ipa",
+            "8.0.2": "https://unc0ver.dev/downloads/8.0.2/9e44edfbfd1905cadf23c3b9ad1d5bed683ce061/unc0ver_Release_8.0.2.ipa",
+            "8.0.1": "https://unc0ver.dev/downloads/8.0.1/076aeba87b437a6e3e13aaf62d256888929eb70c/unc0ver_Release_8.0.1.ipa",
+            "8.0.0": "https://unc0ver.dev/downloads/8.0.0/83c16266696b792b0988e0e2d8908ab99b426fe6/unc0ver_Release_8.0.0.ipa",
+            "7.0.2": "https://unc0ver.dev/downloads/7.0.2/11c3f7b0eea806ba3cac975f74dcc2cc4e916bac/unc0ver_Release_7.0.2.ipa",
+            "7.0.1": "https://unc0ver.dev/downloads/7.0.1/4f30bccf1fe1d24f2764f0e78dc12c67bbd002d6/unc0ver_Release_7.0.1.ipa",
+            "7.0.0": "https://unc0ver.dev/downloads/7.0.0/48073ecf35dcf43d0607ec779079e8a4d69e90c2/unc0ver_Release_7.0.0.ipa",
+            "6.2.0": "https://unc0ver.dev/downloads/6.2.0/15e18e455ca3971433261443a42355ee883a2092/unc0ver_Release_6.2.0.ipa",
+            "6.1.2": "https://unc0ver.dev/downloads/6.1.2/56dd2827d0f4585f6cf21a8e08a1a4eba6f2cdb2/unc0ver_Release_6.1.2.ipa",
+            "6.1.1": "https://unc0ver.dev/downloads/6.1.1/decf7c36cc08118dc83ba455f8ca42e0e3cf354c/unc0ver_Release_6.1.1.ipa",
+            "6.1.0": "https://unc0ver.dev/downloads/6.1.0/c6de3a4c9486f74c49dbfe01507f3cf27e4e1219/unc0ver_Release_6.1.0.ipa",
+            "6.0.2": "https://unc0ver.dev/downloads/6.0.2/295da57f139b0b2e4151458ffc966477872d36dc/unc0ver_Release_6.0.2.ipa",
+            "6.0.1": "https://unc0ver.dev/downloads/6.0.1/3cf530404edc45a752b1e7a1674024a1430ec0af/unc0ver_Release_6.0.1.ipa",
+            "6.0.0": "https://unc0ver.dev/downloads/6.0.0/dcf988f66cca8c732decf4d4e4b44eb4fc52582a/unc0ver_6.0.0.ipa",
+            "5.3.1": "https://unc0ver.dev/downloads/5.3.1/72004596b31ba3eae886ac6cc781725879d3b7a4/unc0ver_5.3.1.ipa",
+            "5.3.0": "https://unc0ver.dev/downloads/5.3.0/3253a9b4c0de990a9a06793117e5958f7164c2f4/unc0ver_5.3.0.ipa",
+            "5.2.1": "https://unc0ver.dev/downloads/5.2.1/unc0ver_5.2.1.ipa",
+            "5.2.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.2.0/unc0ver_5.2.0.ipa",
+            "5.0.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.0.1/unc0ver-v5.0.1.ipa",
+            "5.0.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v5.0.0/unc0ver-v5.0.0.ipa",
+            "4.3.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.3.1/Undecimus-v4.3.1.ipa",
+            "4.2.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.2.1/Undecimus-v4.2.1.ipa",
+            "4.2.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.2.0/Undecimus-v4.2.0.ipa",
+            "4.1.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.1.1/Undecimus-v4.1.1.ipa",
+            "4.1.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.1.0/Undecimus-v4.1.0.ipa",
+            "4.0.3": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.3/Undecimus-v4.0.3.ipa",
+            "4.0.2": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.2/Undecimus-v4.0.2.ipa",
+            "4.0.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.1/Undecimus-v4.0.1.ipa",
+            "4.0.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v4.0.0/Undecimus-v4.0.0.ipa",
+            "3.8.0~b1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.8.0%25b1/Undecimus-v3.8.0.b1.ipa",
+            "3.7.0~b4": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.7.0%25b4/Undecimus-v3.7.0.b1.ipa",
+            "3.6.3": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.3/Undecimus-v3.6.3.ipa",
+            "3.6.2": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.2/Undecimus-v3.6.2.ipa",
+            "3.6.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.6.0/Undecimus-v3.6.0.ipa",
+            "3.5.6": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.6/Undecimus-v3.5.6.ipa",
+            "3.5.5": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.5/Undecimus-v3.5.5.ipa",
+            "3.5.2": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.2/Undecimus-v3.5.2.ipa",
+            "3.5.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.1/Undecimus-v3.5.1.ipa",
+            "3.5.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.5.0/Undecimus-v3.5.0.ipa",
+            "3.4.2": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.2/Undecimus-v3.4.2.ipa",
+            "3.4.1": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.1/Undecimus-v3.4.1.ipa",
+            "3.4.0": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.4.0/Undecimus-v3.4.0.ipa",
+            "3.3.8": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.8/Undecimus-v3.3.8.ipa",
+            "3.3.7": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.7/Undecimus-v3.3.7.ipa",
+            "3.3.6": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.6/Undecimus-v3.3.6.ipa",
+            "3.3.5": "https://github.com/pwn20wndstuff/Undecimus/releases/download/v3.3.5/Undecimus-v3.3.5.ipa"
         ]
+        return links.compactMapValues(URL.init(string:))
     }
 
-    // Danh Sách Phiên Bản được giữ theo kho hiện tại của SignZ.
     private let versions: [String] = [
-        "8.1.0", "8.0.2", "8.0.1", "8.0.0",
-        "7.0.2", "7.0.1", "7.0.0",
+        "8.1.0", "8.0.2", "8.0.1", "8.0.0", "7.0.2", "7.0.1", "7.0.0",
         "6.2.0", "6.1.2", "6.1.1", "6.1.0", "6.0.2", "6.0.1", "6.0.0",
         "5.3.1", "5.3.0", "5.2.1", "5.2.0", "5.0.1", "5.0.0",
         "4.3.1", "4.2.1", "4.2.0", "4.1.1", "4.1.0", "4.0.3", "4.0.2", "4.0.1", "4.0.0",
@@ -135,8 +143,7 @@ struct Unc0verVersionsView: View {
         "3.2.1", "3.2.0", "3.1.3", "3.1.2", "3.1.1", "3.1.0", "3.0.1", "3.0.0",
         "2.2.6", "2.2.5", "2.2.2", "2.2.1", "2.2.0", "2.1.4", "2.1.3+1.g8f6fd5b",
         "2.1.1", "2.1.0", "2.0.2", "2.0.1", "2.0.0",
-        "1.1.4", "1.1.3", "1.1.2", "1.1.1", "1.1.0",
-        "1.0.3", "1.0.2", "1.0.1", "1.0.0",
+        "1.1.4", "1.1.3", "1.1.2", "1.1.1", "1.1.0", "1.0.3", "1.0.2", "1.0.1", "1.0.0",
         "RC9", "RC8", "RC7", "RC6", "RC5", "RC4", "RC3", "RC2", "RC1"
     ]
 
@@ -151,7 +158,7 @@ struct Unc0verVersionsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("unc0ver")
                             .font(.system(size: 23, weight: .bold))
-                        Text("Tải phiên bản mới nhất hoặc tìm trong kho phiên bản cũ.")
+                        Text("Tải phiên bản mới nhất hoặc tìm trong danh sách phiên bản cũ.")
                             .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                     }
@@ -159,10 +166,10 @@ struct Unc0verVersionsView: View {
                     latestCard
 
                     HStack {
-                        Label("Danh Sách Phiên Bản Unc0ver", systemImage: "clock.arrow.circlepath")
+                        Label("Danh sách phiên bản unc0ver", systemImage: "clock.arrow.circlepath")
                             .font(.system(size: 16, weight: .semibold))
                         Spacer()
-                        Text("\(versions.count) Bản")
+                        Text("\(versions.count) bản")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 10)
@@ -171,7 +178,6 @@ struct Unc0verVersionsView: View {
                     }
 
                     searchField
-
                     LazyVStack(spacing: 8) {
                         ForEach(filteredVersions, id: \.self) { version in
                             versionRow(version)
@@ -179,7 +185,7 @@ struct Unc0verVersionsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Các Phiên Bản Đời Đầu")
+                        Text("Các phiên bản đời đầu")
                             .font(.system(size: 15, weight: .semibold))
                         Text("unc0ver từng có các bản thử nghiệm RC từ năm 2018, tiếp theo là các phiên bản 1.x. Với những bản chưa có liên kết IPA trực tiếp được xác minh, SignZ sẽ mở trang phát hành để bạn kiểm tra.")
                             .font(.system(size: 12))
@@ -187,7 +193,7 @@ struct Unc0verVersionsView: View {
                         Button {
                             UIApplication.shared.open(githubReleases)
                         } label: {
-                            Label("Xem Các Bản Phát Hành Trên GitHub", systemImage: "arrow.up.right.square")
+                            Label("Xem các bản phát hành trên GitHub", systemImage: "arrow.up.right.square")
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         .buttonStyle(.plain)
@@ -207,10 +213,10 @@ struct Unc0verVersionsView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
-                        Button("Tải Từ Liên Kết URL", systemImage: "globe") {
+                        Button("Tải từ liên kết URL", systemImage: "globe") {
                             isURLPromptPresented = true
                         }
-                        Button("Trang Chính Thức unc0ver", systemImage: "safari") {
+                        Button("Trang chính thức unc0ver", systemImage: "safari") {
                             UIApplication.shared.open(officialWebsite)
                         }
                     } label: {
@@ -218,17 +224,17 @@ struct Unc0verVersionsView: View {
                     }
                 }
             }
-            .alert("Tải Ứng Dụng JB Từ URL", isPresented: $isURLPromptPresented) {
+            .alert("Tải ứng dụng JB từ URL", isPresented: $isURLPromptPresented) {
                 TextField("https://example.com/app.ipa", text: $downloadURLString)
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
                     .autocorrectionDisabled()
                 Button("Hủy", role: .cancel) { downloadURLString = "" }
-                Button("Tải Xuống") { startCustomDownload() }
+                Button("Tải xuống") { startCustomDownload() }
             } message: {
                 Text("Dán đường dẫn tải trực tiếp đến tệp .ipa hoặc .tipa.")
             }
-            .alert("Thông Báo", isPresented: Binding(
+            .alert("Thông báo", isPresented: Binding(
                 get: { noticeMessage != nil },
                 set: { if !$0 { noticeMessage = nil } }
             )) {
@@ -242,11 +248,7 @@ struct Unc0verVersionsView: View {
     private var latestCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: "bolt.shield.fill")
-                    .font(.system(size: 25, weight: .semibold))
-                    .foregroundStyle(accent)
-                    .frame(width: 50, height: 50)
-                    .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                Unc0verAppIcon(size: 50, cornerRadius: 14)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("unc0ver")
                         .font(.system(size: 18, weight: .bold))
@@ -258,7 +260,7 @@ struct Unc0verVersionsView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("Mới Nhất")
+                Text("Mới nhất")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(accent)
                     .padding(.horizontal, 8)
@@ -276,10 +278,12 @@ struct Unc0verVersionsView: View {
             .buttonStyle(.plain)
             .foregroundStyle(accent)
 
-            HStack(spacing: 14) {
-                Button("Trang Chính Thức") { UIApplication.shared.open(officialWebsite) }
+            Button {
+                UIApplication.shared.open(officialWebsite)
+            } label: {
+                Text("Trang chính thức")
+                    .font(.system(size: 11, weight: .medium))
             }
-            .font(.system(size: 11, weight: .medium))
             .buttonStyle(.plain)
             .foregroundStyle(accent)
 
@@ -307,12 +311,7 @@ struct Unc0verVersionsView: View {
 
     private func versionRow(_ version: String) -> some View {
         HStack(spacing: 11) {
-            Image(systemName: "app.fill")
-                .font(.system(size: 18))
-                .foregroundStyle(accent)
-                .frame(width: 38, height: 38)
-                .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 11))
-
+            Unc0verAppIcon(size: 38, cornerRadius: 11)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text("unc0ver v\(version)")
@@ -327,7 +326,6 @@ struct Unc0verVersionsView: View {
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
-
             Spacer(minLength: 4)
             Button {
                 downloadVersion(version)
@@ -350,41 +348,42 @@ struct Unc0verVersionsView: View {
     }
 
     private func downloadVersion(_ version: String) {
-        if let url = verifiedDownloadURLs[version] {
-            startOfficialDownload(url, version: version)
+        guard let url = verifiedDownloadURLs[version] else {
+            var components = URLComponents(url: githubReleases, resolvingAgainstBaseURL: false)
+            components?.queryItems = [URLQueryItem(name: "q", value: version)]
+            UIApplication.shared.open(components?.url ?? githubReleases)
+            noticeMessage = "Đã mở trang phát hành unc0ver v\(version). Nếu GitHub còn lưu tệp IPA của phiên bản này, hãy chọn đúng tệp để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
             return
         }
-
-        var components = URLComponents(url: githubReleases, resolvingAgainstBaseURL: false)!
-        components.queryItems = [URLQueryItem(name: "q", value: version)]
-        UIApplication.shared.open(components.url ?? githubReleases)
-        noticeMessage = "Đã mở trang phát hành unc0ver v\(version). Nếu GitHub còn lưu tệp IPA của phiên bản này, hãy chọn đúng tệp để tải. Một số bản thử nghiệm rất cũ có thể không còn tệp IPA công khai."
+        startOfficialDownload(url, version: version)
     }
 
     private func startOfficialDownload(_ url: URL, version: String) {
         _ = DownloadManager.shared.startDownload(
             from: url,
-            id: "FeatherManualDownload_SignZ_unc0ver_\(version)_\(UUID().uuidString)"
+            id: "SignZ_unc0ver_\(version)_\(UUID().uuidString)"
         )
-        noticeMessage = "Đã bắt đầu tải unc0ver v\(version). Sau khi tải và xử lý hoàn tất, tệp IPA sẽ xuất hiện trong Thư viện > Nhập File."
+        noticeMessage = "Đã gửi yêu cầu tải unc0ver v\(version) đến trình tải tích hợp. Kiểm tra Thư viện > Nhập File sau khi tải và xử lý hoàn tất."
     }
 
     private func startCustomDownload() {
         let raw = downloadURLString.trimmingCharacters(in: .whitespacesAndNewlines)
         downloadURLString = ""
 
-        guard let url = URL(string: raw),
-              let scheme = url.scheme?.lowercased(),
-              ["https", "http"].contains(scheme),
-              ["ipa", "tipa"].contains(url.pathExtension.lowercased()) else {
+        guard
+            let url = URL(string: raw),
+            let scheme = url.scheme?.lowercased(),
+            ["https", "http"].contains(scheme),
+            ["ipa", "tipa"].contains(url.pathExtension.lowercased())
+        else {
             noticeMessage = "Đường dẫn không hợp lệ. Vui lòng nhập liên kết trực tiếp kết thúc bằng .ipa hoặc .tipa."
             return
         }
 
         _ = DownloadManager.shared.startDownload(
             from: url,
-            id: "FeatherManualDownload_SignZJB_\(UUID().uuidString)"
+            id: "SignZ_JB_\(UUID().uuidString)"
         )
-        noticeMessage = "Đã bắt đầu tải. Sau khi tải xong, ứng dụng sẽ xuất hiện trong Thư viện > Nhập File."
+        noticeMessage = "Đã gửi yêu cầu tải đến trình tải tích hợp. Kiểm tra Thư viện > Nhập File sau khi tải xong."
     }
 }
