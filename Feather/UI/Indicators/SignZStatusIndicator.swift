@@ -152,12 +152,12 @@ struct SignZStatusIndicator: View {
     }
 
     private var accessibilityText: String {
-        let battery = status.batteryLevel.map { "Pin \(Int(($0 * 100).rounded())) phần trăm" } ?? "Chưa rõ mức pin"
+        let battery = status.batteryLevel.map { "Pin \(Int(($0 * 100).rounded())) pháº§n trÄm" } ?? "ChÆ°a rÃµ má»©c pin"
         let network: String
         switch status.networkKind {
         case .wifi: network = "Wi-Fi"
-        case .cellular: network = "Mạng di động"
-        case .offline: network = "Không có kết nối mạng"
+        case .cellular: network = "Máº¡ng di Äá»ng"
+        case .offline: network = "KhÃ´ng cÃ³ káº¿t ná»i máº¡ng"
         }
         return "\(battery), \(network)"
     }
@@ -190,11 +190,11 @@ private struct SignZIndicatorDrawing: View {
                 .position(x: 24, y: 24)
             if showPercentage, let level {
                 Text("\(Int((min(max(level, 0), 1) * 100).rounded()))")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .font(.system(size: 10, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
                     .fixedSize()
-                    .position(x: 24, y: 5)
+                    .position(x: 24, y: 5.5)
             }
             ForEach(0..<4) { index in
                 let points: [CGPoint] = [CGPoint(x: 12, y: 42), CGPoint(x: 20, y: 46),
