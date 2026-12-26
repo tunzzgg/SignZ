@@ -44,6 +44,39 @@ struct JailbreakAppsView: View {
                         .contentShape(RoundedRectangle(cornerRadius: 19))
                     }
                     .buttonStyle(.plain)
+					NavigationLink {
+    DopamineVersionsView()
+} label: {
+    HStack(spacing: 13) {
+        DopamineAppIcon(size: 56, cornerRadius: 16)
+
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Dopamine")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.primary)
+
+            Text("opa334 • Đang kiểm tra phiên bản mới nhất")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+
+            Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        }
+
+        Spacer(minLength: 4)
+
+        Image(systemName: "chevron.right")
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.tertiary)
+    }
+    .padding(15)
+    .background(
+        Color(uiColor: .secondarySystemGroupedBackground),
+        in: RoundedRectangle(cornerRadius: 19)
+    )
+}
+.buttonStyle(.plain)
                 }
                 .padding(16)
             }
