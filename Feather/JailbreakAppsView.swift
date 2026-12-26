@@ -4,79 +4,80 @@ import NimbleViews
 
 /// Màn hình danh mục ứng dụng Jailbreak.
 struct JailbreakAppsView: View {
-    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
-
     var body: some View {
         NBNavigationView("App JB") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Ứng Dụng Jailbreak")
-                            .font(.system(size: 23, weight: .bold))
+                            .font(.system(size: 22, weight: .bold))
                         Text("Chọn ứng dụng Jailbreak để xem phiên bản và tải xuống.")
-                            .font(.system(size: 13))
+                            .font(.system(size: 12))
                             .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     NavigationLink {
                         Unc0verVersionsView()
                     } label: {
-                        HStack(spacing: 13) {
-                            Unc0verAppIcon(size: 56, cornerRadius: 16)
-                            VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 11) {
+                            Unc0verAppIcon(size: 44, cornerRadius: 13)
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text("unc0ver")
-                                    .font(.system(size: 18, weight: .bold))
+                                    .font(.system(size: 16, weight: .bold))
                                     .foregroundStyle(.primary)
                                 Text("Pwn20wnd • Phiên bản mới nhất v8.1.0")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
                                     .font(.system(size: 11))
                                     .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
                             }
-                            Spacer(minLength: 4)
+                            Spacer(minLength: 2)
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(.tertiary)
                         }
-                        .padding(15)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 19))
-                        .contentShape(RoundedRectangle(cornerRadius: 19))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 11)
+                        .frame(minHeight: 78)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .contentShape(RoundedRectangle(cornerRadius: 16))
                     }
                     .buttonStyle(.plain)
-					NavigationLink {
-    DopamineVersionsView()
-} label: {
-    HStack(spacing: 13) {
-        DopamineAppIcon(size: 56, cornerRadius: 16)
 
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Dopamine")
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.primary)
-
-            Text("opa334 • Đang kiểm tra phiên bản mới nhất")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-
-            Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-        }
-
-        Spacer(minLength: 4)
-
-        Image(systemName: "chevron.right")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.tertiary)
-    }
-    .padding(15)
-    .background(
-        Color(uiColor: .secondarySystemGroupedBackground),
-        in: RoundedRectangle(cornerRadius: 19)
-    )
-}
-.buttonStyle(.plain)
+                    NavigationLink {
+                        DopamineVersionsView()
+                    } label: {
+                        HStack(spacing: 11) {
+                            DopamineAppIcon(size: 44, cornerRadius: 13)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Dopamine")
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundStyle(.primary)
+                                Text("opa334 • Đang kiểm tra phiên bản mới nhất")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+                            Spacer(minLength: 2)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 11)
+                        .frame(minHeight: 78)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .contentShape(RoundedRectangle(cornerRadius: 16))
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(16)
             }
