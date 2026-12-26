@@ -286,7 +286,7 @@ struct DopamineVersionsView: View {
 
 // MARK: - Icon
 
-private struct DopamineAppIcon: View {
+struct DopamineAppIcon: View {
     var size: CGFloat
     var cornerRadius: CGFloat
 
