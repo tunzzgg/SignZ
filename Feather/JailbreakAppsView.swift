@@ -41,7 +41,7 @@ struct JailbreakAppsView: View {
                     HStack(alignment: .top, spacing: 10) {
                         // Cột trái: ứng dụng Jailbreak
                         VStack(alignment: .leading, spacing: 9) {
-                            columnTitle("Ứng Dụng Jailbreak", count: 2)
+                            columnTitle("Ứng Dụng Jailbreak", count: 3)
 
                             NavigationLink {
                                 Unc0verVersionsView()
@@ -63,6 +63,18 @@ struct JailbreakAppsView: View {
                                     title: "Dopamine",
                                     subtitle: "opa334",
                                     detail: "Xem các phiên bản"
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
+                                ChimeraVersionsView()
+                            } label: {
+                                compactAppCard(
+                                    icon: AnyView(ChimeraAppIcon(size: 36, cornerRadius: 11)),
+                                    title: "Chimera",
+                                    subtitle: "Electra Team",
+                                    detail: "Phiên bản mới nhất 1.6.5"
                                 )
                             }
                             .buttonStyle(.plain)
