@@ -2,87 +2,195 @@ import SwiftUI
 import UIKit
 import NimbleViews
 
-/// Màn hình danh mục ứng dụng Jailbreak.
+/// Màn hình App JB gồm hai cột: ứng dụng Jailbreak và gói tinh chỉnh.
 struct JailbreakAppsView: View {
+    @StateObject private var injectStore = InjectFileStore()
+    @State private var isShowingInjectFiles = false
+
+    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+
     var body: some View {
         NBNavigationView("App JB") {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Ứng Dụng Jailbreak")
-                            .font(.system(size: 22, weight: .bold))
-                        Text("Chọn ứng dụng Jailbreak để xem phiên bản và tải xuống.")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("App JB")
+                                .font(.system(size: 23, weight: .bold))
+                            Text("Ứng Dụng Jailbreak và gói tinh chỉnh")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 4)
+                        Button {
+                            isShowingInjectFiles = true
+                        } label: {
+                            VStack(spacing: 3) {
+                                Image(systemName: "folder.fill")
+                                    .font(.system(size: 17, weight: .semibold))
+                                Text("File Tiêm")
+                                    .font(.system(size: 9, weight: .semibold))
+                            }
+                            .foregroundStyle(accent)
+                            .frame(minWidth: 52, minHeight: 48)
+                            .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 13))
+                        }
+                        .buttonStyle(.plain)
                     }
 
-                    NavigationLink {
-                        Unc0verVersionsView()
-                    } label: {
-                        HStack(spacing: 11) {
-                            Unc0verAppIcon(size: 44, cornerRadius: 13)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("unc0ver")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundStyle(.primary)
-                                Text("Pwn20wnd • Phiên bản mới nhất v8.1.0")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                            }
-                            Spacer(minLength: 2)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 11)
-                        .frame(minHeight: 78)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-                        .contentShape(RoundedRectangle(cornerRadius: 16))
-                    }
-                    .buttonStyle(.plain)
+                    HStack(alignment: .top, spacing: 10) {
+                        // Cột trái: ứng dụng Jailbreak
+                        VStack(alignment: .leading, spacing: 9) {
+                            columnTitle("Ứng Dụng Jailbreak", count: 2)
 
-                    NavigationLink {
-                        DopamineVersionsView()
-                    } label: {
-                        HStack(spacing: 11) {
-                            DopamineAppIcon(size: 44, cornerRadius: 13)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("Dopamine")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundStyle(.primary)
-                                Text("opa334 • Đang kiểm tra phiên bản mới nhất")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
+                            NavigationLink {
+                                Unc0verVersionsView()
+                            } label: {
+                                compactAppCard(
+                                    icon: AnyView(Unc0verAppIcon(size: 36, cornerRadius: 11)),
+                                    title: "unc0ver",
+                                    subtitle: "Pwn20wnd",
+                                    detail: "Phiên bản v8.1.0"
+                                )
                             }
-                            Spacer(minLength: 2)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.tertiary)
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
+                                DopamineVersionsView()
+                            } label: {
+                                compactAppCard(
+                                    icon: AnyView(DopamineAppIcon(size: 36, cornerRadius: 11)),
+                                    title: "Dopamine",
+                                    subtitle: "opa334",
+                                    detail: "Xem các phiên bản"
+                                )
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 11)
-                        .frame(minHeight: 78)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-                        .contentShape(RoundedRectangle(cornerRadius: 16))
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+
+                        // Cột phải: gói tweak và công cụ tiêm
+                        VStack(alignment: .leading, spacing: 9) {
+                            columnTitle("Tweak/Deb/Dylib", count: injectStore.files.count)
+
+                            Button {
+                                isShowingInjectFiles = true
+                            } label: {
+                                VStack(alignment: .leading, spacing: 9) {
+                                    Image(systemName: "shippingbox.fill")
+                                        .font(.system(size: 25))
+                                        .foregroundStyle(accent)
+                                    Text("Tải gói tinh chỉnh")
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundStyle(.primary)
+                                    Text("DEB • DYLIB • TWEAK • ZIP")
+                                        .font(.system(size: 9, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 0)
+                                    Label("Mở File Tiêm", systemImage: "arrow.right")
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .foregroundStyle(accent)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 128, alignment: .leading)
+                                .padding(11)
+                                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .strokeBorder(accent.opacity(0.08), lineWidth: 1)
+                                }
+                            }
+                            .buttonStyle(.plain)
+
+                            VStack(spacing: 5) {
+                                Image(systemName: "folder")
+                                    .font(.system(size: 20))
+                                    .foregroundStyle(.secondary)
+                                Text("\(injectStore.files.count) tệp đã lưu")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                                Text("Lưu riêng, không trộn với IPA")
+                                    .font(.system(size: 9))
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 75)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
-                    .buttonStyle(.plain)
                 }
-                .padding(16)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 14)
             }
             .background(Color(uiColor: .systemGroupedBackground))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isShowingInjectFiles = true
+                    } label: {
+                        Image(systemName: "folder.badge.plus")
+                    }
+                    .accessibilityLabel("File Tiêm")
+                }
+            }
+            .sheet(isPresented: $isShowingInjectFiles) {
+                InjectFilesView(store: injectStore)
+            }
+            .onAppear {
+                injectStore.reload()
+            }
         }
+    }
+
+    private func columnTitle(_ title: String, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title)
+                .font(.system(size: 12, weight: .bold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+            Text("\(count)")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Color.secondary.opacity(0.12), in: Capsule())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 2)
+    }
+
+    private func compactAppCard(icon: AnyView, title: String, subtitle: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            icon
+            Text(title)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(subtitle)
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Text(detail)
+                .font(.system(size: 9))
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            Spacer(minLength: 0)
+            HStack {
+                Text("Xem phiên bản")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(accent)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 128, alignment: .leading)
+        .padding(10)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .contentShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -419,5 +527,212 @@ struct Unc0verVersionsView: View {
             id: "SignZ_JB_\(UUID().uuidString)"
         )
         noticeMessage = "Đã gửi yêu cầu tải đến trình tải tích hợp. Kiểm tra Thư viện > Nhập File sau khi tải xong."
+    }
+}
+
+
+// MARK: - Kho lưu trữ riêng cho Tweak / DEB / DYLIB
+
+@MainActor
+final class InjectFileStore: ObservableObject {
+    @Published private(set) var files: [URL] = []
+    @Published var isDownloading = false
+    @Published var statusMessage: String?
+
+    private let allowedExtensions: Set<String> = ["deb", "dylib", "tweak", "zip", "plist"]
+
+    private var folderURL: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("SignZ/InjectFiles", isDirectory: true)
+    }
+
+    func reload() {
+        do {
+            try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+            files = try FileManager.default.contentsOfDirectory(
+                at: folderURL,
+                includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
+                options: [.skipsHiddenFiles]
+            ).filter { allowedExtensions.contains($0.pathExtension.lowercased()) }
+             .sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        } catch {
+            statusMessage = "Không thể đọc thư mục File Tiêm: \\(error.localizedDescription)"
+        }
+    }
+
+    func download(from url: URL) async {
+        let ext = url.pathExtension.lowercased()
+        guard allowedExtensions.contains(ext) else {
+            statusMessage = "Chỉ hỗ trợ tệp .deb, .dylib, .tweak, .zip hoặc .plist."
+            return
+        }
+
+        isDownloading = true
+        defer { isDownloading = false }
+
+        do {
+            let (temporaryURL, response) = try await URLSession.shared.download(from: url)
+            let suggestedName = response.suggestedFilename ?? url.lastPathComponent
+            let safeName = suggestedName.replacingOccurrences(of: "/", with: "_")
+            let destination = folderURL.appendingPathComponent(safeName.isEmpty ? "InjectFile.\\(ext)" : safeName)
+
+            try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try FileManager.default.removeItem(at: destination)
+            }
+            try FileManager.default.moveItem(at: temporaryURL, to: destination)
+            reload()
+            statusMessage = "Đã lưu \\(destination.lastPathComponent) vào File Tiêm."
+        } catch {
+            statusMessage = "Tải tệp thất bại: \\(error.localizedDescription)"
+        }
+    }
+
+    func delete(_ url: URL) {
+        do {
+            try FileManager.default.removeItem(at: url)
+            reload()
+        } catch {
+            statusMessage = "Không thể xóa tệp: \\(error.localizedDescription)"
+        }
+    }
+}
+
+/// Danh sách các gói đã tải, độc lập với Thư viện IPA.
+struct InjectFilesView: View {
+    @ObservedObject var store: InjectFileStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var isURLPromptPresented = false
+    @State private var urlString = ""
+    @State private var fileToDelete: URL?
+
+    private let accent = Color(red: 0.12, green: 0.39, blue: 0.92)
+
+    var body: some View {
+        NavigationView {
+            List {
+                Section {
+                    if store.files.isEmpty {
+                        VStack(spacing: 10) {
+                            Image(systemName: "shippingbox")
+                                .font(.system(size: 30))
+                                .foregroundStyle(.secondary)
+                            Text("Chưa Có File Tiêm")
+                                .font(.system(size: 15, weight: .semibold))
+                            Text("Tải tệp DEB, DYLIB, TWEAK hoặc ZIP bằng nút + ở góc trên.")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 28)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(store.files, id: \.path) { file in
+                            HStack(spacing: 11) {
+                                Image(systemName: iconName(for: file))
+                                    .font(.system(size: 21))
+                                    .foregroundStyle(accent)
+                                    .frame(width: 34, height: 38)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(file.lastPathComponent)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .lineLimit(2)
+                                    Text(file.pathExtension.uppercased() + " • " + fileSize(file))
+                                        .font(.system(size: 10))
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 4)
+                                Button(role: .destructive) {
+                                    fileToDelete = file
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .font(.system(size: 14))
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                            .padding(.vertical, 3)
+                        }
+                    }
+                } header: {
+                    Text("Tệp đã tải (\\(store.files.count))")
+                } footer: {
+                    Text("Các tệp được lưu trong vùng dữ liệu riêng của SignZ, không xuất hiện trong Thư viện IPA.")
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle("File Tiêm")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Đóng") { dismiss() }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        isURLPromptPresented = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Tải tệp từ URL")
+                }
+            }
+            .onAppear { store.reload() }
+            .alert("Tải Tweak / Deb / Dylib", isPresented: $isURLPromptPresented) {
+                TextField("https://example.com/package.deb", text: $urlString)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Hủy", role: .cancel) { urlString = "" }
+                Button("Tải xuống") {
+                    let raw = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+                    urlString = ""
+                    guard let url = URL(string: raw),
+                          ["https", "http"].contains(url.scheme?.lowercased() ?? "") else {
+                        store.statusMessage = "URL không hợp lệ."
+                        return
+                    }
+                    Task { await store.download(from: url) }
+                }
+            } message: {
+                Text("Dán liên kết tải trực tiếp kết thúc bằng .deb, .dylib, .tweak, .zip hoặc .plist.")
+            }
+            .alert("Thông báo", isPresented: Binding(
+                get: { store.statusMessage != nil },
+                set: { if !$0 { store.statusMessage = nil } }
+            )) {
+                Button("Đóng", role: .cancel) { store.statusMessage = nil }
+            } message: {
+                Text(store.statusMessage ?? "")
+            }
+            .confirmationDialog(
+                "Xóa tệp này khỏi File Tiêm?",
+                isPresented: Binding(
+                    get: { fileToDelete != nil },
+                    set: { if !$0 { fileToDelete = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Xóa", role: .destructive) {
+                    if let file = fileToDelete { store.delete(file) }
+                    fileToDelete = nil
+                }
+                Button("Hủy", role: .cancel) { fileToDelete = nil }
+            }
+        }
+    }
+
+    private func iconName(for file: URL) -> String {
+        switch file.pathExtension.lowercased() {
+        case "deb": return "shippingbox.fill"
+        case "dylib", "tweak": return "puzzlepiece.extension.fill"
+        case "zip": return "doc.zipper"
+        default: return "doc.text"
+        }
+    }
+
+    private func fileSize(_ url: URL) -> String {
+        let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        if bytes >= 1_000_000 { return String(format: "%.1f MB", Double(bytes) / 1_000_000) }
+        return String(format: "%.0f KB", Double(bytes) / 1_000)
     }
 }
