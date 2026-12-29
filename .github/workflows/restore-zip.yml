@@ -1,0 +1,37 @@
+name: Restore SignZ from Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download source ZIP
+        run: |
+          curl -L --fail \
+            "https://github.com/tunzzgg/SignZ/releases/download/source/SignZ-main.zip" \
+            -o SignZ-main.zip
+
+      - name: Extract source
+        run: |
+          unzip -q SignZ-main.zip -d /tmp/signz
+          cp -a /tmp/signz/SignZ-main/. .
+          rm SignZ-main.zip
+
+      - name: Commit restored source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Restore original SignZ source"
+          git push origin main
