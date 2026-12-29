@@ -1,3 +1,4 @@
+
 name: Restore SignZ from Release
 
 on:
@@ -25,7 +26,8 @@ jobs:
       - name: Extract source
         run: |
           unzip -q SignZ-main.zip -d /tmp/signz
-          cp -a /tmp/signz/SignZ-main/. .
+          rsync -a --exclude='.github/workflows/' \
+            /tmp/signz/SignZ-main/ ./
           rm SignZ-main.zip
 
       - name: Commit restored source
@@ -33,5 +35,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Restore original SignZ source"
+          git commit -m "Restore SignZ source"
           git push origin main
