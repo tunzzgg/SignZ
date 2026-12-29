@@ -9,76 +9,70 @@ struct JailbreakAppsView: View {
     var body: some View {
         NBNavigationView("App JB") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Ứng Dụng Jailbreak")
-                            .font(.system(size: 23, weight: .bold))
+                            .font(.system(size: 21, weight: .bold))
                         Text("Chọn ứng dụng Jailbreak để xem phiên bản và tải xuống.")
-                            .font(.system(size: 13))
+                            .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
 
                     NavigationLink {
                         Unc0verVersionsView()
                     } label: {
-                        HStack(spacing: 13) {
-                            Unc0verAppIcon(size: 56, cornerRadius: 16)
-                            VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 10) {
+                            Unc0verAppIcon(size: 40, cornerRadius: 12)
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text("unc0ver")
-                                    .font(.system(size: 18, weight: .bold))
+                                    .font(.system(size: 15, weight: .bold))
                                     .foregroundStyle(.primary)
                                 Text("Pwn20wnd • Phiên bản mới nhất v8.1.0")
-                                    .font(.system(size: 12))
+                                    .font(.system(size: 10))
                                     .foregroundStyle(.secondary)
-                                Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
-                                    .font(.system(size: 11))
+                                Text("Xem phiên bản mới nhất và các bản cũ")
+                                    .font(.system(size: 9))
                                     .foregroundStyle(.secondary)
                             }
-                            Spacer(minLength: 4)
+                            Spacer(minLength: 2)
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(.tertiary)
                         }
-                        .padding(15)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 19))
-                        .contentShape(RoundedRectangle(cornerRadius: 19))
+                        .padding(10)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .contentShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
-					NavigationLink {
-    DopamineVersionsView()
-} label: {
-    HStack(spacing: 13) {
-        DopamineAppIcon(size: 56, cornerRadius: 16)
 
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Dopamine")
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.primary)
-
-            Text("opa334 • Đang kiểm tra phiên bản mới nhất")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-
-            Text("Xem phiên bản mới nhất và danh sách phiên bản cũ")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-        }
-
-        Spacer(minLength: 4)
-
-        Image(systemName: "chevron.right")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.tertiary)
-    }
-    .padding(15)
-    .background(
-        Color(uiColor: .secondarySystemGroupedBackground),
-        in: RoundedRectangle(cornerRadius: 19)
-    )
-}
-.buttonStyle(.plain)
+                    NavigationLink {
+                        DopamineVersionsView()
+                    } label: {
+                        HStack(spacing: 10) {
+                            DopamineAppIcon(size: 40, cornerRadius: 12)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Dopamine")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(.primary)
+                                Text("opa334 • Đang kiểm tra phiên bản mới nhất")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                                Text("Xem phiên bản mới nhất và các bản cũ")
+                                    .font(.system(size: 9))
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 2)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(10)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .contentShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .padding(16)
+                .padding(14)
             }
             .background(Color(uiColor: .systemGroupedBackground))
         }
@@ -394,7 +388,7 @@ struct Unc0verVersionsView: View {
     private func startOfficialDownload(_ url: URL, version: String) {
         _ = DownloadManager.shared.startDownload(
             from: url,
-            id: "SignZ_unc0ver_\(version)_\(UUID().uuidString)"
+            id: "FeatherManualDownload_unc0ver_\(version)_\(UUID().uuidString)"
         )
         noticeMessage = "Đã gửi yêu cầu tải unc0ver v\(version) đến trình tải tích hợp. Kiểm tra Thư viện > Nhập File sau khi tải và xử lý hoàn tất."
     }
@@ -415,7 +409,7 @@ struct Unc0verVersionsView: View {
 
         _ = DownloadManager.shared.startDownload(
             from: url,
-            id: "SignZ_JB_\(UUID().uuidString)"
+            id: "FeatherManualDownload_JB_\(UUID().uuidString)"
         )
         noticeMessage = "Đã gửi yêu cầu tải đến trình tải tích hợp. Kiểm tra Thư viện > Nhập File sau khi tải xong."
     }
