@@ -26,7 +26,7 @@ struct JailbreakAppsView: View {
                                 Text("Dopamine")
                                     .font(.system(size: 15, weight: .bold))
                                     .foregroundStyle(.primary)
-                                Text("opa334 • Đang kiểm tra phiên bản mới nhất")
+                                Text("opa334 • Phiên bản mới nhất v3.0.13")
                                     .font(.system(size: 10))
                                     .foregroundStyle(.secondary)
                                 Text("Xem phiên bản mới nhất và các bản cũ")
