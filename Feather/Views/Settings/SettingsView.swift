@@ -168,45 +168,59 @@ struct SettingsView: View {
 
 // MARK: - Transparent water-droplet glass
 
-/// Applied directly to each row, not to a Form/List row background.
+/// Uses Apple's native Liquid Glass on iOS 26+, with a visual fallback on older iOS.
 private struct SignZClearDropletSurface: View {
+    private let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 15, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            stops: [
-                                .init(color: .white.opacity(0.30), location: 0),
-                                .init(color: .white.opacity(0.07), location: 0.24),
-                                .init(color: .clear, location: 0.65),
-                                .init(color: .white.opacity(0.10), location: 1)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+        Group {
+            if #available(iOS 26.0, *) {
+                shape
+                    .fill(.clear)
+                    .glassEffect(.regular.interactive(), in: shape)
+                    .overlay {
+                        shape
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [
+                                        .white.opacity(0.78),
+                                        .white.opacity(0.20),
+                                        .white.opacity(0.08),
+                                        .white.opacity(0.42)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 0.8
+                            )
+                    }
+                    .overlay(alignment: .topLeading) {
+                        Ellipse()
+                            .fill(
+                                LinearGradient(
+                                    colors: [.white.opacity(0.32), .white.opacity(0.02)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 110, height: 24)
+                            .blur(radius: 9)
+                            .padding(.leading, 12)
+                            .padding(.top, 2)
+                            .clipShape(shape)
+                    }
+                    .shadow(color: .black.opacity(0.055), radius: 7, x: 0, y: 4)
+            } else {
+                shape
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        shape.strokeBorder(.white.opacity(0.48), lineWidth: 0.8)
+                    }
             }
-            .overlay(alignment: .top) {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .stroke(
-                        LinearGradient(
-                            colors: [.white.opacity(0.9), .white.opacity(0.22), .white.opacity(0.08)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.9
-                    )
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .stroke(.white.opacity(0.16), lineWidth: 0.6)
-            }
-            .shadow(color: .white.opacity(0.30), radius: 4, x: -1, y: -1)
-            .shadow(color: .black.opacity(0.045), radius: 5, x: 1, y: 3)
+        }
     }
 }
+
 
 private struct SignZDropletSettingsBackdrop: View {
     var body: some View {
