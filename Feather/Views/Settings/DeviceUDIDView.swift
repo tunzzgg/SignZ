@@ -145,27 +145,27 @@ struct DeviceUDIDView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Láº¥y UDID iPhone", systemImage: "iphone.gen3")
+                    Label("Lấy UDID iPhone", systemImage: "iphone.gen3")
                         .font(.headline)
                         .foregroundStyle(.primary)
 
-                    Text("Má» trang láº¥y UDID báº±ng Safari. Sau khi trang hiá»n thá» mÃ£ UDID, sao chÃ©p mÃ£ rá»i quay láº¡i ÄÃ¢y Äá» lÆ°u vÃ o SignZ.")
+                    Text("Mở trang lấy UDID bằng Safari. Sau khi trang hiển thị mã UDID, sao chép mã rồi quay lại đây để lưu vào SignZ.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
 
                 Link(destination: serviceURL) {
-                    Label("Má» trang láº¥y UDID báº±ng Safari", systemImage: "safari")
+                    Label("Mở trang lấy UDID bằng Safari", systemImage: "safari")
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
             } header: {
-                Text("BÆ°á»c 1 Â· Láº¥y UDID")
+                Text("Bước 1 · Lấy UDID")
             }
 
             Section {
                 HStack(spacing: 8) {
-                    TextField("DÃ¡n UDID (24 hoáº·c 40 kÃ½ tá»± hex)", text: $enteredUDID)
+                    TextField("Dán UDID (24 hoặc 40 ký tự hex)", text: $enteredUDID)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .font(.system(.body, design: .monospaced))
@@ -178,21 +178,21 @@ struct DeviceUDIDView: View {
                     } label: {
                         Image(systemName: "doc.on.clipboard")
                     }
-                    .accessibilityLabel("DÃ¡n tá»« bá» nhá» táº¡m")
+                    .accessibilityLabel("Dán từ bộ nhớ tạm")
                 }
 
                 Button(action: saveUDID) {
-                    Label("LÆ°u UDID vÃ o SignZ", systemImage: "lock.shield")
+                    Label("Lưu UDID vào SignZ", systemImage: "lock.shield")
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
                 .disabled(!isValidUDID(enteredUDID))
             } header: {
-                Text("BÆ°á»c 2 Â· LÆ°u trong á»©ng dá»¥ng")
+                Text("Bước 2 · Lưu trong ứng dụng")
             } footer: {
-                Text("SignZ há» trá»£ UDID 24 kÃ½ tá»± (dáº¡ng 8-16) vÃ  UDID 40 kÃ½ tá»± hex.")
+                Text("SignZ hỗ trợ UDID 24 ký tự (dạng 8-16) và UDID 40 ký tự hex.")
             }
 
-            Section("UDID ÄÃ£ lÆ°u") {
+            Section("UDID đã lưu") {
                 if let savedUDID {
                     Text(savedUDID)
                         .font(.system(.footnote, design: .monospaced))
@@ -201,25 +201,25 @@ struct DeviceUDIDView: View {
 
                     Button {
                         UIPasteboard.general.string = savedUDID
-                        statusMessage = "ÄÃ£ sao chÃ©p UDID."
+                        statusMessage = "Đã sao chép UDID."
                     } label: {
-                        Label("Sao chÃ©p UDID", systemImage: "doc.on.doc")
+                        Label("Sao chép UDID", systemImage: "doc.on.doc")
                     }
 
                     Button(role: .destructive) {
                         showingDeleteConfirmation = true
                     } label: {
-                        Label("XÃ³a UDID ÄÃ£ lÆ°u", systemImage: "trash")
+                        Label("Xóa UDID đã lưu", systemImage: "trash")
                     }
                 } else {
-                    Label("ChÆ°a lÆ°u UDID", systemImage: "info.circle")
+                    Label("Chưa lưu UDID", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
             }
 
             Section {
                 HStack {
-                    Label("Chá»©ng chá» ÄÃ£ mua", systemImage: "checkmark.seal")
+                    Label("Chứng chỉ đã mua", systemImage: "checkmark.seal")
                         .font(.headline)
                     Spacer()
                     Text("\(certificates.count)")
@@ -228,11 +228,11 @@ struct DeviceUDIDView: View {
                 }
 
                 HStack(spacing: 12) {
-                    certificateSummary(value: activeCertificateCount, title: "CÃ²n háº¡n", color: .green)
-                    certificateSummary(value: expiringCertificateCount, title: "Sáº¯p háº¿t háº¡n", color: .orange)
+                    certificateSummary(value: activeCertificateCount, title: "Còn hạn", color: .green)
+                    certificateSummary(value: expiringCertificateCount, title: "Sắp hết hạn", color: .orange)
                     certificateSummary(
                         value: certificates.filter { $0.isExpired }.count,
-                        title: "Háº¿t háº¡n",
+                        title: "Hết hạn",
                         color: .red
                     )
                 }
@@ -243,9 +243,9 @@ struct DeviceUDIDView: View {
                         Image(systemName: "calendar.badge.clock")
                             .font(.system(size: 27))
                             .foregroundStyle(.secondary)
-                        Text("ChÆ°a cÃ³ chá»©ng chá»")
+                        Text("Chưa có chứng chỉ")
                             .font(.subheadline.weight(.medium))
-                        Text("ThÃªm thÃ´ng tin chá»©ng chá» ÄÃ£ mua Äá» SignZ theo dÃµi ngÃ y háº¿t háº¡n offline.")
+                        Text("Thêm thông tin chứng chỉ đã mua để SignZ theo dõi ngày hết hạn offline.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -262,24 +262,24 @@ struct DeviceUDIDView: View {
                     certificateToEdit = nil
                     showingCertificateEditor = true
                 } label: {
-                    Label("ThÃªm chá»©ng chá» ÄÃ£ mua", systemImage: "plus.circle.fill")
+                    Label("Thêm chứng chỉ đã mua", systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
             } header: {
-                Text("Quáº£n lÃ½ háº¡n chá»©ng chá»")
+                Text("Quản lý hạn chứng chỉ")
             } footer: {
-                Text("ThÃ´ng tin chá»©ng chá» ÄÆ°á»£c nháº­p vÃ  lÆ°u cá»¥c bá» trÃªn thiáº¿t bá». SignZ tá»± tÃ­nh sá» ngÃ y cÃ²n láº¡i dá»±a trÃªn ngÃ y háº¿t háº¡n báº¡n cung cáº¥p.")
+                Text("Thông tin chứng chỉ được nhập và lưu cục bộ trên thiết bị. SignZ tự tính số ngày còn lại dựa trên ngày hết hạn bạn cung cấp.")
             }
 
             Section {
-                Label("Báº£o máº­t vÃ  quyá»n riÃªng tÆ°", systemImage: "hand.raised")
+                Label("Bảo mật và quyền riêng tư", systemImage: "hand.raised")
                     .font(.headline)
 
-                Text("UDID ÄÆ°á»£c lÆ°u cá»¥c bá» trong iOS Keychain cá»§a á»©ng dá»¥ng SignZ. Danh sÃ¡ch chá»©ng chá» vÃ  ngÃ y háº¿t háº¡n ÄÆ°á»£c lÆ°u cá»¥c bá» báº±ng bá» nhá» á»©ng dá»¥ng. SignZ khÃ´ng tá»± Äá»ng gá»­i cÃ¡c dá»¯ liá»u nÃ y Äáº¿n mÃ¡y chá»§.")
+                Text("UDID được lưu cục bộ trong iOS Keychain của ứng dụng SignZ. Danh sách chứng chỉ và ngày hết hạn được lưu cục bộ bằng bộ nhớ ứng dụng. SignZ không tự động gửi các dữ liệu này đến máy chủ.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
-                Text("LÆ°u Ã½: thÃ´ng tin ngÃ y háº¿t háº¡n do báº¡n nháº­p chá» lÃ  lá»ch theo dÃµi cÃ¡ nhÃ¢n. á»¨ng dá»¥ng khÃ´ng thá» xÃ¡c minh chá»©ng chá» cÃ²n ÄÆ°á»£c nhÃ  cung cáº¥p kÃ½, cÃ²n hiá»u lá»±c trÃªn mÃ¡y chá»§ Apple, hoáº·c UDID ÄÃ£ thá»±c sá»± ÄÆ°á»£c ÄÄng kÃ½ chá» báº±ng cÃ¡ch lÆ°u mÃ£ vÃ  ngÃ y thÃ¡ng.")
+                Text("Lưu ý: thông tin ngày hết hạn do bạn nhập chỉ là lịch theo dõi cá nhân. Ứng dụng không thể xác minh chứng chỉ còn được nhà cung cấp ký, còn hiệu lực trên máy chủ Apple, hoặc UDID đã thực sự được đăng ký chỉ bằng cách lưu mã và ngày tháng.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -292,7 +292,7 @@ struct DeviceUDIDView: View {
                 }
             }
         }
-        .navigationTitle("UDID thiáº¿t bá»")
+        .navigationTitle("UDID thiết bị")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             reloadSavedUDID()
@@ -306,14 +306,14 @@ struct DeviceUDIDView: View {
             )
         }
         .confirmationDialog(
-            "XÃ³a UDID ÄÃ£ lÆ°u khá»i SignZ?",
+            "Xóa UDID đã lưu khỏi SignZ?",
             isPresented: $showingDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button("XÃ³a UDID", role: .destructive, action: deleteUDID)
-            Button("Há»§y", role: .cancel) {}
+            Button("Xóa UDID", role: .destructive, action: deleteUDID)
+            Button("Hủy", role: .cancel) {}
         } message: {
-            Text("Thao tÃ¡c nÃ y chá» xÃ³a báº£n UDID ÄÆ°á»£c lÆ°u trong Keychain cá»§a SignZ. CÃ¡c báº£n ghi chá»©ng chá» sáº½ khÃ´ng bá» xÃ³a.")
+            Text("Thao tác này chỉ xóa bản UDID được lưu trong Keychain của SignZ. Các bản ghi chứng chỉ sẽ không bị xóa.")
         }
     }
 
@@ -327,15 +327,15 @@ struct DeviceUDIDView: View {
                         .foregroundStyle(.primary)
 
                     Text(certificate.isExpired
-                         ? "ÄÃ£ háº¿t háº¡n"
-                         : "CÃ²n \(certificate.daysRemaining) ngÃ y")
+                         ? "Đã hết hạn"
+                         : "Còn \(certificate.daysRemaining) ngày")
                         .font(.caption)
                         .foregroundStyle(certificateStatusColor(certificate))
                 }
 
                 Spacer()
 
-                Text(certificate.isExpired ? "Háº¿t háº¡n" : (certificate.daysRemaining <= 30 ? "Sáº¯p háº¿t háº¡n" : "CÃ²n háº¡n"))
+                Text(certificate.isExpired ? "Hết hạn" : (certificate.daysRemaining <= 30 ? "Sắp hết hạn" : "Còn hạn"))
                     .font(.caption2.weight(.semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
@@ -344,13 +344,13 @@ struct DeviceUDIDView: View {
                     .clipShape(Capsule())
             }
 
-            Text("Háº¿t háº¡n: \(formattedDate(certificate.expirationDate))")
+            Text("Hết hạn: \(formattedDate(certificate.expirationDate))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             HStack(spacing: 5) {
                 Image(systemName: udidMatchesSaved(certificate.udid) ? "checkmark.circle.fill" : "exclamationmark.circle")
-                Text(udidMatchesSaved(certificate.udid) ? "UDID trÃ¹ng vá»i UDID Äang lÆ°u" : "UDID khÃ¡c hoáº·c chÆ°a lÆ°u")
+                Text(udidMatchesSaved(certificate.udid) ? "UDID trùng với UDID đang lưu" : "UDID khác hoặc chưa lưu")
             }
             .font(.caption2)
             .foregroundStyle(udidMatchesSaved(certificate.udid) ? .green : .orange)
@@ -360,7 +360,7 @@ struct DeviceUDIDView: View {
                     certificateToEdit = certificate
                     showingCertificateEditor = true
                 } label: {
-                    Label("Sá»­a", systemImage: "pencil")
+                    Label("Sửa", systemImage: "pencil")
                         .font(.caption)
                 }
 
@@ -369,7 +369,7 @@ struct DeviceUDIDView: View {
                 Button(role: .destructive) {
                     deleteCertificate(certificate)
                 } label: {
-                    Label("XÃ³a", systemImage: "trash")
+                    Label("Xóa", systemImage: "trash")
                         .font(.caption)
                 }
             }
@@ -425,13 +425,13 @@ struct DeviceUDIDView: View {
         }
         certificates.sort { $0.expirationDate < $1.expirationDate }
         SignZCertificateStore.save(certificates)
-        statusMessage = "ÄÃ£ lÆ°u thÃ´ng tin chá»©ng chá» trÃªn thiáº¿t bá»."
+        statusMessage = "Đã lưu thông tin chứng chỉ trên thiết bị."
     }
 
     private func deleteCertificate(_ certificate: SignZCertificateRecord) {
         certificates.removeAll { $0.id == certificate.id }
         SignZCertificateStore.save(certificates)
-        statusMessage = "ÄÃ£ xÃ³a báº£n ghi chá»©ng chá»."
+        statusMessage = "Đã xóa bản ghi chứng chỉ."
     }
 
     /// Accepts modern 24-hex UDIDs (often displayed as 8-16)
@@ -476,7 +476,7 @@ struct DeviceUDIDView: View {
     private func saveUDID() {
         let value = normalizedUDID(enteredUDID)
         guard isValidUDID(value) else {
-            statusMessage = "UDID khÃ´ng ÄÃºng Äá»nh dáº¡ng. HÃ£y kiá»m tra láº¡i mÃ£."
+            statusMessage = "UDID không đúng định dạng. Hãy kiểm tra lại mã."
             return
         }
 
@@ -484,9 +484,9 @@ struct DeviceUDIDView: View {
         if status == errSecSuccess {
             savedUDID = value
             enteredUDID = ""
-            statusMessage = "ÄÃ£ lÆ°u UDID an toÃ n trong Keychain."
+            statusMessage = "Đã lưu UDID an toàn trong Keychain."
         } else {
-            statusMessage = "KhÃ´ng thá» lÆ°u UDID. Lá»i Keychain: \(status)."
+            statusMessage = "Không thể lưu UDID. Lỗi Keychain: \(status)."
         }
     }
 
@@ -495,9 +495,9 @@ struct DeviceUDIDView: View {
         if status == errSecSuccess {
             savedUDID = nil
             enteredUDID = ""
-            statusMessage = "ÄÃ£ xÃ³a UDID khá»i SignZ."
+            statusMessage = "Đã xóa UDID khỏi SignZ."
         } else {
-            statusMessage = "KhÃ´ng thá» xÃ³a UDID. Lá»i Keychain: \(status)."
+            statusMessage = "Không thể xóa UDID. Lỗi Keychain: \(status)."
         }
     }
 }
@@ -529,33 +529,33 @@ private struct SignZCertificateEditorView: View {
     var body: some View {
         NavigationView {
             Form {
-                Section("ThÃ´ng tin chá»©ng chá»") {
-                    TextField("TÃªn chá»©ng chá»", text: $name)
-                    TextField("UDID ÄÆ°á»£c ÄÄng kÃ½", text: $udid)
+                Section("Thông tin chứng chỉ") {
+                    TextField("Tên chứng chỉ", text: $name)
+                    TextField("UDID được đăng ký", text: $udid)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .font(.system(.footnote, design: .monospaced))
                 }
 
-                Section("Thá»i háº¡n") {
-                    DatePicker("NgÃ y mua", selection: $purchaseDate, displayedComponents: .date)
-                    DatePicker("NgÃ y háº¿t háº¡n", selection: $expirationDate, in: purchaseDate..., displayedComponents: .date)
+                Section("Thời hạn") {
+                    DatePicker("Ngày mua", selection: $purchaseDate, displayedComponents: .date)
+                    DatePicker("Ngày hết hạn", selection: $expirationDate, in: purchaseDate..., displayedComponents: .date)
                 }
 
                 Section {
-                    Text("ÄÃ¢y lÃ  dá»¯ liá»u theo dÃµi do báº¡n tá»± nháº­p. SignZ khÃ´ng xÃ¡c minh tráº¡ng thÃ¡i chá»©ng chá» vá»i Apple hoáº·c nhÃ  cung cáº¥p.")
+                    Text("Đây là dữ liệu theo dõi do bạn tự nhập. SignZ không xác minh trạng thái chứng chỉ với Apple hoặc nhà cung cấp.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(existingID == nil ? "ThÃªm chá»©ng chá»" : "Sá»­a chá»©ng chá»")
+            .navigationTitle(existingID == nil ? "Thêm chứng chỉ" : "Sửa chứng chỉ")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Há»§y") { dismiss() }
+                    Button("Hủy") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("LÆ°u") {
+                    Button("Lưu") {
                         let record = SignZCertificateRecord(
                             id: existingID ?? UUID(),
                             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
