@@ -18,9 +18,6 @@ struct SettingsView: View {
     @State private var _currentIcon: String? =
         UIApplication.shared.alternateIconName
 
-    @Environment(\.colorScheme)
-    private var colorScheme
-
     @FetchRequest(
         entity: CertificatePair.entity(),
         sortDescriptors: [
@@ -44,23 +41,32 @@ struct SettingsView: View {
 
     var body: some View {
         NBNavigationView(.localized("Cài Đặt")) {
+
             Form {
 
-                // MARK: - About
-
-                _feedback()
-
-                // MARK: - Appearance
+                // MARK: Giới thiệu
 
                 Section {
-                    NavigationLink(
-                        destination: AppearanceView()
-                    ) {
+                    NavigationLink(destination: AboutView()) {
+                        _settingsLabel(
+                            "Giới Thiệu SignZ",
+                            icon: nil,
+                            appIcon: true
+                        )
+                    }
+                    .modifier(SignZCompactGlassRow())
+                }
+
+                // MARK: Giao diện
+
+                Section {
+                    NavigationLink(destination: AppearanceView()) {
                         _settingsLabel(
                             "Giao Diện",
                             icon: "paintbrush"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
 
                     NavigationLink(
                         destination: AppIconView(
@@ -72,22 +78,22 @@ struct SettingsView: View {
                             icon: "app.badge"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
                 }
 
-                // MARK: - Device
+                // MARK: Thiết bị
 
                 Section {
-                    NavigationLink(
-                        destination: DeviceUDIDView()
-                    ) {
+                    NavigationLink(destination: DeviceUDIDView()) {
                         _settingsLabel(
                             "UDID Thiết Bị",
                             icon: "iphone.gen3"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
                 }
 
-                // MARK: - Certificates
+                // MARK: Chứng chỉ
 
                 NBSection(.localized("Chứng Chỉ")) {
 
@@ -95,21 +101,27 @@ struct SettingsView: View {
                         CertificatesCellView(cert: cert)
                             .font(.system(size: 11))
                             .padding(.vertical, 0)
+                            .modifier(SignZCompactGlassRow())
                     } else {
                         Text(.localized("Chưa Có Chứng Chỉ"))
-                            .font(.system(size: 11))
+                            .font(.system(size: 10))
                             .foregroundStyle(.secondary)
-                            .padding(.vertical, 0)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .leading
+                            )
+                            .padding(.horizontal, 12)
+                            .frame(height: 36)
+                            .modifier(SignZCompactGlassRow())
                     }
 
-                    NavigationLink(
-                        destination: CertificatesView()
-                    ) {
+                    NavigationLink(destination: CertificatesView()) {
                         _settingsLabel(
                             "Chứng Chỉ",
                             icon: "checkmark.seal"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
 
                 } footer: {
                     _footer(
@@ -117,54 +129,50 @@ struct SettingsView: View {
                     )
                 }
 
-                // MARK: - Features
+                // MARK: Tính năng
 
                 NBSection(.localized("Tính Năng")) {
 
-                    NavigationLink(
-                        destination: ConfigurationView()
-                    ) {
+                    NavigationLink(destination: ConfigurationView()) {
                         _settingsLabel(
                             "Tùy Chọn Ký",
                             icon: "signature"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
 
-                    NavigationLink(
-                        destination: ArchiveView()
-                    ) {
+                    NavigationLink(destination: ArchiveView()) {
                         _settingsLabel(
                             "Lưu Trữ & Nén",
                             icon: "archivebox"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
 
-                    NavigationLink(
-                        destination: InstallationView()
-                    ) {
+                    NavigationLink(destination: InstallationView()) {
                         _settingsLabel(
                             "Cài Đặt Ứng Dụng",
                             icon: "arrow.down.circle"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
 
                 } footer: {
                     _footer(
-                        "Cấu hình cách cài đặt ứng dụng, mức nén file ZIP và các chỉnh sửa tùy chỉnh cho ứng dụng."
+                        "Cấu hình cách cài đặt ứng dụng, mức nén ZIP và các chỉnh sửa tùy chỉnh cho ứng dụng."
                     )
                 }
 
-                // MARK: - Reset
+                // MARK: Đặt lại
 
                 Section {
-                    NavigationLink(
-                        destination: ResetView()
-                    ) {
+                    NavigationLink(destination: ResetView()) {
                         _settingsLabel(
                             "Đặt Lại",
                             icon: "trash"
                         )
                     }
+                    .modifier(SignZCompactGlassRow())
 
                 } footer: {
                     _footer(
@@ -173,45 +181,39 @@ struct SettingsView: View {
                 }
             }
 
-            // MARK: - Form Style
+            .font(.system(size: 11))
 
-            .font(.system(size: 12))
             .listStyle(.insetGrouped)
-            .modifier(
-                SignZDropletTransparentScrollBackground()
-            )
+
+            .modifier(SignZCompactTransparentList())
+
             .environment(
                 \.defaultMinListRowHeight,
-                29
+                30
             )
-            .modifier(
-                SignZDropletCompactSectionSpacing()
-            )
+
+            .modifier(SignZCompactSectionSpacing())
+
             .listRowInsets(
                 EdgeInsets(
                     top: 2,
-                    leading: 8,
+                    leading: 7,
                     bottom: 2,
-                    trailing: 8
+                    trailing: 7
                 )
             )
-            .listRowBackground(
-                SignZDropletGlassRow()
-            )
+
+            .listRowBackground(Color.clear)
+
             .listRowSeparator(.hidden)
+
             .scrollIndicators(.hidden)
-            .background(
-                SignZDropletGlassBackdrop()
-            )
+
+            .background(SignZNeutralBackdrop())
+
             .tint(.accentColor)
-            .frame(
-                maxWidth: .infinity,
-                maxHeight: .infinity
-            )
         }
-        .background(
-            SignZDropletGlassBackdrop()
-        )
+        .background(SignZNeutralBackdrop())
     }
 
     // MARK: - Settings Label
@@ -219,35 +221,35 @@ struct SettingsView: View {
     @ViewBuilder
     private func _settingsLabel(
         _ title: String,
-        icon: String
+        icon: String?,
+        appIcon: Bool = false
     ) -> some View {
 
-        Label {
+        HStack(spacing: 10) {
+
+            if appIcon {
+                FRAppIconView(size: 17)
+                    .frame(width: 20, height: 20)
+
+            } else if let icon {
+
+                Image(systemName: icon)
+                    .font(.system(size: 13, weight: .medium))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 20)
+            }
+
             Text(.localized(title))
-                .font(
-                    .system(
-                        size: 11.5,
-                        weight: .medium
-                    )
-                )
+                .font(.system(size: 11, weight: .medium))
                 .lineLimit(1)
-                .minimumScaleFactor(0.78)
+                .minimumScaleFactor(0.75)
 
-        } icon: {
-
-            Image(systemName: icon)
-                .font(
-                    .system(
-                        size: 13,
-                        weight: .medium
-                    )
-                )
-                .symbolRenderingMode(.hierarchical)
-                .frame(width: 19)
-                .foregroundStyle(Color.accentColor)
+            Spacer(minLength: 2)
         }
         .frame(
-            minHeight: 29,
+            maxWidth: .infinity,
+            minHeight: 30,
             alignment: .leading
         )
         .contentShape(Rectangle())
@@ -256,65 +258,21 @@ struct SettingsView: View {
     // MARK: - Footer
 
     @ViewBuilder
-    private func _footer(
-        _ title: String
-    ) -> some View {
+    private func _footer(_ title: String) -> some View {
 
         Text(.localized(title))
-            .font(.system(size: 9.5))
-            .fixedSize(
-                horizontal: false,
-                vertical: true
-            )
+            .font(.system(size: 9))
             .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 1)
-    }
-
-    // MARK: - About SignZ
-
-    @ViewBuilder
-    private func _feedback() -> some View {
-
-        Section {
-            NavigationLink(
-                destination: AboutView()
-            ) {
-
-                Label {
-
-                    Text("Giới Thiệu SignZ")
-                        .font(
-                            .system(
-                                size: 11.5,
-                                weight: .medium
-                            )
-                        )
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.78)
-
-                } icon: {
-
-                    FRAppIconView(size: 15)
-                        .frame(
-                            width: 19,
-                            height: 19
-                        )
-                }
-                .frame(
-                    minHeight: 29,
-                    alignment: .leading
-                )
-                .contentShape(Rectangle())
-            }
-        }
     }
 }
 
 // MARK: - Compact Section Spacing
 
-private struct SignZDropletCompactSectionSpacing:
-    ViewModifier {
+private struct SignZCompactSectionSpacing: ViewModifier {
 
+    @ViewBuilder
     func body(content: Content) -> some View {
 
         if #available(iOS 17.0, *) {
@@ -325,11 +283,11 @@ private struct SignZDropletCompactSectionSpacing:
     }
 }
 
-// MARK: - Transparent Form Background
+// MARK: - Transparent List
 
-private struct SignZDropletTransparentScrollBackground:
-    ViewModifier {
+private struct SignZCompactTransparentList: ViewModifier {
 
+    @ViewBuilder
     func body(content: Content) -> some View {
 
         if #available(iOS 16.0, *) {
@@ -340,206 +298,109 @@ private struct SignZDropletTransparentScrollBackground:
     }
 }
 
-// MARK: - Water Drop Liquid Glass
+// MARK: - Individual Liquid Glass Rows
 
-private struct SignZDropletGlassRow: View {
+private struct SignZCompactGlassRow: ViewModifier {
 
     @Environment(\.colorScheme)
     private var colorScheme
 
-    private let shape = RoundedRectangle(
-        cornerRadius: 17,
-        style: .continuous
-    )
+    func body(content: Content) -> some View {
 
-    var body: some View {
-
-        Group {
-
-            if #available(iOS 26.0, *) {
-
-                shape
-                    .fill(.clear)
-                    .glassEffect(
-                        .regular,
-                        in: shape
-                    )
-
-            } else {
-
-                shape
-                    .fill(.ultraThinMaterial)
-            }
-        }
-
-        // Glass reflection
-        .overlay {
-
-            shape
+        content
+            .padding(.horizontal, 10)
+            .padding(.vertical, 2)
+            .background {
+                RoundedRectangle(
+                    cornerRadius: 15,
+                    style: .continuous
+                )
                 .fill(
-
+                    colorScheme == .dark
+                    ? Color.white.opacity(0.035)
+                    : Color.white.opacity(0.08)
+                )
+            }
+            .modifier(SignZNativeGlassEffect())
+            .overlay {
+                RoundedRectangle(
+                    cornerRadius: 15,
+                    style: .continuous
+                )
+                .strokeBorder(
                     LinearGradient(
-                        stops: [
-
-                            .init(
-                                color: .white.opacity(
-                                    colorScheme == .dark
-                                        ? 0.13
-                                        : 0.24
-                                ),
-                                location: 0
+                        colors: [
+                            Color.white.opacity(
+                                colorScheme == .dark ? 0.38 : 0.75
                             ),
-
-                            .init(
-                                color: .white.opacity(0.035),
-                                location: 0.25
+                            Color.white.opacity(
+                                colorScheme == .dark ? 0.10 : 0.30
                             ),
-
-                            .init(
-                                color: .clear,
-                                location: 0.65
-                            ),
-
-                            .init(
-                                color: .white.opacity(
-                                    colorScheme == .dark
-                                        ? 0.07
-                                        : 0.12
-                                ),
-                                location: 1
+                            Color.white.opacity(
+                                colorScheme == .dark ? 0.24 : 0.48
                             )
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
-                    )
-                )
-                .allowsHitTesting(false)
-        }
-
-        // Water drop glass border
-        .overlay {
-
-            shape
-                .strokeBorder(
-
-                    LinearGradient(
-                        colors: colorScheme == .dark
-                            ? [
-                                .white.opacity(0.58),
-                                .white.opacity(0.12),
-                                .white.opacity(0.32),
-                                .white.opacity(0.48)
-                            ]
-                            : [
-                                .white.opacity(0.90),
-                                .white.opacity(0.28),
-                                .white.opacity(0.58)
-                            ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
                     ),
-
-                    lineWidth: colorScheme == .dark
-                        ? 0.9
-                        : 0.65
+                    lineWidth: 0.8
                 )
-                .allowsHitTesting(false)
-        }
-
-        // Inner water highlight
-        .overlay(alignment: .topLeading) {
-
-            Capsule()
-                .fill(
-                    Color.white.opacity(
-                        colorScheme == .dark
-                            ? 0.20
-                            : 0.28
-                    )
-                )
-                .frame(
-                    width: 65,
-                    height: 1
-                )
-                .padding(.leading, 20)
-                .padding(.top, 1)
-                .blur(radius: 1)
-                .allowsHitTesting(false)
-        }
-
-        // Depth and shadow
-        .shadow(
-            color: .black.opacity(
-                colorScheme == .dark
-                    ? 0.23
-                    : 0.045
-            ),
-            radius: colorScheme == .dark ? 11 : 6,
-            x: 0,
-            y: colorScheme == .dark ? 5 : 3
-        )
-
-        .padding(.vertical, 1)
+            }
+            .shadow(
+                color: colorScheme == .dark
+                ? .black.opacity(0.20)
+                : .black.opacity(0.045),
+                radius: 5,
+                x: 0,
+                y: 2
+            )
+            .padding(.vertical, 1)
     }
 }
 
-// MARK: - Liquid Glass Background
+// MARK: - Native iOS Liquid Glass
 
-private struct SignZDropletGlassBackdrop: View {
+private struct SignZNativeGlassEffect: ViewModifier {
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+
+        if #available(iOS 26.0, *) {
+
+            content
+                .glassEffect(
+                    .regular,
+                    in: .rect(cornerRadius: 15)
+                )
+
+        } else {
+
+            content
+                .background {
+                    RoundedRectangle(
+                        cornerRadius: 15,
+                        style: .continuous
+                    )
+                    .fill(.ultraThinMaterial)
+                }
+        }
+    }
+}
+
+// MARK: - Neutral Background
+
+private struct SignZNeutralBackdrop: View {
 
     @Environment(\.colorScheme)
     private var colorScheme
 
     var body: some View {
 
-        ZStack {
-
-            Color(uiColor: .systemGroupedBackground)
-
+        Group {
             if colorScheme == .dark {
-
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.065),
-                        Color.clear,
-                        Color.blue.opacity(0.035),
-                        Color.clear
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-
-                RadialGradient(
-                    colors: [
-                        Color.white.opacity(0.105),
-                        Color.clear
-                    ],
-                    center: .topLeading,
-                    startRadius: 5,
-                    endRadius: 420
-                )
-
+                Color(uiColor: .systemBackground)
             } else {
-
-                LinearGradient(
-                    colors: [
-                        Color.accentColor.opacity(0.055),
-                        Color.clear,
-                        Color.white.opacity(0.20)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-
-                RadialGradient(
-                    colors: [
-                        Color.white.opacity(0.42),
-                        Color.clear
-                    ],
-                    center: .topLeading,
-                    startRadius: 4,
-                    endRadius: 360
-                )
+                Color(uiColor: .systemGroupedBackground)
             }
         }
         .ignoresSafeArea()
