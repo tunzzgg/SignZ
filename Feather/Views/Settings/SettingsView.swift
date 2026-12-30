@@ -27,16 +27,17 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NBNavigationView(.localized("Settings")) {
+        NBNavigationView(.localized("Cài Đặt")) {
             Form {
                 _feedback()
 
                 Section {
                     NavigationLink(destination: AppearanceView()) {
-                        _settingsLabel("Appearance", icon: "paintbrush")
+                        _settingsLabel("Giao Diện", icon: "paintbrush")
                     }
+
                     NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
-                        _settingsLabel("App Icon", icon: "app.badge")
+                        _settingsLabel("Biểu Tượng Ứng Dụng", icon: "app.badge")
                     }
                 }
 
@@ -46,150 +47,126 @@ struct SettingsView: View {
                     }
                 }
 
-                NBSection(.localized("Certificates")) {
+                NBSection(.localized("Chứng Chỉ")) {
                     if let cert = selectedCertificate {
                         CertificatesCellView(cert: cert)
-                            .font(.system(size: 12))
-                            .padding(.vertical, 1)
+                            .font(.system(size: 11))
+                            .padding(.vertical, 0)
                     } else {
-                        Text(.localized("No Certificate"))
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
-                            .padding(.vertical, 1)
+                        Text(.localized("Chưa Có Chứng Chỉ"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .padding(.vertical, 0)
                     }
 
                     NavigationLink(destination: CertificatesView()) {
-                        _settingsLabel("Certificates", icon: "checkmark.seal")
+                        _settingsLabel("Chứng Chỉ", icon: "checkmark.seal")
                     }
                 } footer: {
-                    Text(.localized("Add and manage certificates used for signing applications."))
-                        .font(.system(size: 11))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundStyle(.secondary)
+                    _footer("Thêm và quản lý chứng chỉ dùng để ký ứng dụng.")
                 }
 
-                NBSection(.localized("Features")) {
+                NBSection(.localized("Tính Năng")) {
                     NavigationLink(destination: ConfigurationView()) {
-                        _settingsLabel("Signing Options", icon: "signature")
+                        _settingsLabel("Tùy Chọn Ký", icon: "signature")
                     }
+
                     NavigationLink(destination: ArchiveView()) {
-                        _settingsLabel("Archive & Compression", icon: "archivebox")
+                        _settingsLabel("Lưu Trữ & Nén", icon: "archivebox")
                     }
+
                     NavigationLink(destination: InstallationView()) {
-                        _settingsLabel("Installation", icon: "arrow.down.circle")
+                        _settingsLabel("Cài Đặt Ứng Dụng", icon: "arrow.down.circle")
                     }
                 } footer: {
-                    Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
-                        .font(.system(size: 11))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundStyle(.secondary)
+                    _footer("Cấu hình cách cài đặt ứng dụng, mức nén file ZIP và các chỉnh sửa tùy chỉnh cho ứng dụng.")
                 }
 
                 Section {
                     NavigationLink(destination: ResetView()) {
-                        _settingsLabel("Reset", icon: "trash")
+                        _settingsLabel("Đặt Lại", icon: "trash")
                     }
                 } footer: {
-                    Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
-                        .font(.system(size: 11))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundStyle(.secondary)
+                    _footer("Đặt lại nguồn, chứng chỉ, ứng dụng và dữ liệu chung của ứng dụng.")
                 }
             }
-            .font(.system(size: 13))
+            .font(.system(size: 12))
             .listStyle(.insetGrouped)
-            .modifier(SignZTransparentScrollBackground())
-            .environment(\.defaultMinListRowHeight, 35)
-            .modifier(SignZCompactSectionSpacing())
-            .listRowInsets(EdgeInsets(top: 3, leading: 10, bottom: 3, trailing: 10))
-            .listRowBackground(SignZSettingsGlassRowBackground())
+            .modifier(SignZDropletTransparentScrollBackground())
+            .environment(\.defaultMinListRowHeight, 31)
+            .modifier(SignZDropletCompactSectionSpacing())
+            .listRowInsets(EdgeInsets(top: 3, leading: 8, bottom: 3, trailing: 8))
+            .listRowBackground(SignZDropletGlassRow())
             .listRowSeparator(.hidden)
             .scrollIndicators(.hidden)
-            .background(SignZSettingsGlassBackdrop())
+            .background(SignZDropletGlassBackdrop())
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(SignZSettingsGlassBackdrop())
+        .background(SignZDropletGlassBackdrop())
     }
 
     @ViewBuilder
     private func _settingsLabel(_ title: String, icon: String) -> some View {
         Label {
             Text(.localized(title))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
-                .minimumScaleFactor(0.82)
+                .minimumScaleFactor(0.78)
         } icon: {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 14, weight: .medium))
                 .symbolRenderingMode(.hierarchical)
-                .frame(width: 22)
+                .frame(width: 20)
                 .foregroundStyle(Color.accentColor)
         }
-        .frame(minHeight: 35, alignment: .leading)
-        .padding(.vertical, 0)
+        .frame(minHeight: 31, alignment: .leading)
         .contentShape(Rectangle())
     }
-}
 
-extension SettingsView {
+    @ViewBuilder
+    private func _footer(_ title: String) -> some View {
+        Text(.localized(title))
+            .font(.system(size: 10))
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(.secondary)
+            .padding(.top, 1)
+    }
+
     @ViewBuilder
     private func _feedback() -> some View {
         Section {
             NavigationLink(destination: AboutView()) {
                 Label {
                     Text("Giới Thiệu SignZ")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.82)
+                        .minimumScaleFactor(0.78)
                 } icon: {
-                    FRAppIconView(size: 16)
-                        .frame(width: 22, height: 22)
+                    FRAppIconView(size: 15)
+                        .frame(width: 20, height: 20)
                 }
-                .frame(minHeight: 35, alignment: .leading)
+                .frame(minHeight: 31, alignment: .leading)
                 .contentShape(Rectangle())
             }
         }
     }
-
-    @ViewBuilder
-    private func _directories() -> some View {
-        NBSection(.localized("Misc")) {
-            Button(.localized("Open Documents"), systemImage: "folder") {
-                UIApplication.open(URL.documentsDirectory.toSharedDocumentsURL()!)
-            }
-            .buttonStyle(SignZSettingsGlassButtonStyle())
-
-            Button(.localized("Open Archives"), systemImage: "folder") {
-                UIApplication.open(FileManager.default.archives.toSharedDocumentsURL()!)
-            }
-            .buttonStyle(SignZSettingsGlassButtonStyle())
-
-            Button(.localized("Open Certificates"), systemImage: "folder") {
-                UIApplication.open(FileManager.default.certificates.toSharedDocumentsURL()!)
-            }
-            .buttonStyle(SignZSettingsGlassButtonStyle())
-        } footer: {
-            Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
-                .font(.system(size: 11))
-        }
-    }
 }
 
-/// Reduces the oversized gaps between grouped Settings sections on newer iOS.
-private struct SignZCompactSectionSpacing: ViewModifier {
+// MARK: - Compact layout
+
+private struct SignZDropletCompactSectionSpacing: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.listSectionSpacing(8)
+            content.listSectionSpacing(5)
         } else {
             content
         }
     }
 }
 
-/// Hides the default opaque Form/List canvas on iOS 16+.
-private struct SignZTransparentScrollBackground: ViewModifier {
+private struct SignZDropletTransparentScrollBackground: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 16.0, *) {
@@ -197,5 +174,79 @@ private struct SignZTransparentScrollBackground: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+// MARK: - Water-drop Liquid Glass
+
+/// Lớp kính trong suốt hiệu ứng giọt nước đặt phía sau từng hàng trong Form.
+private struct SignZDropletGlassRow: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 13, style: .continuous)
+            .fill(.ultraThinMaterial)
+            .overlay {
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .white.opacity(0.48), location: 0),
+                                .init(color: .white.opacity(0.12), location: 0.28),
+                                .init(color: .white.opacity(0.025), location: 0.72),
+                                .init(color: .white.opacity(0.20), location: 1)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            }
+            .overlay(alignment: .top) {
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                .white.opacity(0.95),
+                                .white.opacity(0.38),
+                                .white.opacity(0.12)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .stroke(Color.white.opacity(0.22), lineWidth: 0.5)
+            }
+            .shadow(color: .white.opacity(0.55), radius: 5, x: -2, y: -2)
+            .shadow(color: .black.opacity(0.055), radius: 7, x: 2, y: 4)
+            .padding(.vertical, 1)
+    }
+}
+
+private struct SignZDropletGlassBackdrop: View {
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemGroupedBackground)
+
+            LinearGradient(
+                colors: [
+                    Color.accentColor.opacity(0.055),
+                    Color.clear,
+                    Color.white.opacity(0.20)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            // Ánh sáng phản xạ nhẹ giúp vật liệu trong suốt trông giống mặt nước.
+            RadialGradient(
+                colors: [.white.opacity(0.42), .clear],
+                center: .topLeading,
+                startRadius: 4,
+                endRadius: 360
+            )
+        }
+        .ignoresSafeArea()
     }
 }
