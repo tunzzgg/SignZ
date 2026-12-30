@@ -10,7 +10,7 @@ import Combine
 import UIKit.UIImpactFeedbackGenerator
 import BackgroundTasks
 
-class Download: Identifiable, @unchecked Sendable {
+class Download: ObservableObject, Identifiable, @unchecked Sendable {
 	@Published var progress: Double = 0.0
 	@Published var bytesDownloaded: Int64 = 0
 	@Published var totalBytes: Int64 = 0
@@ -45,10 +45,19 @@ class Download: Identifiable, @unchecked Sendable {
 	}
 }
 
+struct JailbreakDownloadedIPA: Identifiable, Codable, Equatable {
+    let id: String
+    let fileName: String
+    let appName: String
+    let version: String
+    let date: Date
+}
+
 class DownloadManager: NSObject, ObservableObject {
 	static let shared = DownloadManager()
 	
 	@Published var downloads: [Download] = []
+	@Published private(set) var completedJailbreakDownloads: [JailbreakDownloadedIPA] = []
 	
 	var manualDownloads: [Download] {
 		downloads.filter { isManualDownload($0.id) }
@@ -72,6 +81,7 @@ class DownloadManager: NSObject, ObservableObject {
 		super.init()
 		let configuration = URLSessionConfiguration.default
 		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+		loadCompletedJailbreakDownloads()
 	}
 	
 	func startDownload(
@@ -171,6 +181,111 @@ class DownloadManager: NSObject, ObservableObject {
 	func getDownloadTask(by task: URLSessionDownloadTask) -> Download? {
 		return downloads.first(where: { $0.task == task })
 	}
+
+    // MARK: - SignZ Jailbreak download staging
+
+    private var jailbreakDownloadsDirectory: URL {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return documents.appendingPathComponent("JailbreakDownloads", isDirectory: true)
+    }
+
+    private var jailbreakDownloadsIndexURL: URL {
+        jailbreakDownloadsDirectory.appendingPathComponent("downloads.json")
+    }
+
+    private func loadCompletedJailbreakDownloads() {
+        do {
+            try FileManager.default.createDirectory(at: jailbreakDownloadsDirectory, withIntermediateDirectories: true)
+            let data = try Data(contentsOf: jailbreakDownloadsIndexURL)
+            let saved = try JSONDecoder().decode([JailbreakDownloadedIPA].self, from: data)
+            completedJailbreakDownloads = saved.filter {
+                FileManager.default.fileExists(atPath: jailbreakDownloadsDirectory.appendingPathComponent($0.fileName).path)
+            }.sorted { $0.date > $1.date }
+        } catch {
+            completedJailbreakDownloads = []
+        }
+    }
+
+    private func saveCompletedJailbreakDownloads() {
+        do {
+            try FileManager.default.createDirectory(at: jailbreakDownloadsDirectory, withIntermediateDirectories: true)
+            let data = try JSONEncoder().encode(completedJailbreakDownloads)
+            try data.write(to: jailbreakDownloadsIndexURL, options: .atomic)
+        } catch {
+            print("SignZ jailbreak download index error: \(error.localizedDescription)")
+        }
+    }
+
+    func isJailbreakDownload(_ download: Download) -> Bool {
+        download.id.contains("FeatherManualDownload_Jailbreak_")
+    }
+
+    func url(for item: JailbreakDownloadedIPA) -> URL {
+        jailbreakDownloadsDirectory.appendingPathComponent(item.fileName)
+    }
+
+    private func storeCompletedJailbreakDownload(at sourceURL: URL, download: Download, suggestedName: String) throws {
+        let directory = jailbreakDownloadsDirectory
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let safeName = URL(fileURLWithPath: suggestedName).lastPathComponent
+        let ext = URL(fileURLWithPath: safeName).pathExtension.lowercased()
+        guard ext == "ipa" || ext == "tipa" else {
+            throw NSError(domain: "SignZDownload", code: 1, userInfo: [NSLocalizedDescriptionKey: "Tệp tải xuống không phải IPA/TIPA."])
+        }
+
+        let destination = directory.appendingPathComponent("\(UUID().uuidString)_\(safeName)")
+        try FileManager.default.moveItem(at: sourceURL, to: destination)
+
+        let parts = download.id.replacingOccurrences(of: "FeatherManualDownload_Jailbreak_", with: "").components(separatedBy: "_")
+        let appName = parts.first ?? "Jailbreak App"
+        let version = parts.count > 1 ? parts[1] : ""
+        let record = JailbreakDownloadedIPA(
+            id: UUID().uuidString,
+            fileName: destination.lastPathComponent,
+            appName: appName,
+            version: version,
+            date: Date()
+        )
+
+        DispatchQueue.main.async {
+            self.completedJailbreakDownloads.insert(record, at: 0)
+            self.saveCompletedJailbreakDownloads()
+            if let index = self.getDownloadIndex(by: download.id) {
+                self.downloads.remove(at: index)
+            }
+            #if !targetEnvironment(macCatalyst)
+            if #available(iOS 26.0, *) {
+                BackgroundTaskManager.shared.stopTask(for: download.id, success: true)
+            } else {
+                self._updateBackgroundAudioState()
+            }
+            #endif
+        }
+    }
+
+    func importJailbreakDownload(_ item: JailbreakDownloadedIPA, completion: @escaping (Error?) -> Void) {
+        let fileURL = url(for: item)
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            completion(NSError(domain: "SignZDownload", code: 2, userInfo: [NSLocalizedDescriptionKey: "Không tìm thấy tệp IPA đã tải."]))
+            return
+        }
+
+        FR.handlePackageFile(fileURL) { error in
+            if let error {
+                completion(error)
+                return
+            }
+            self.removeJailbreakDownload(item)
+            completion(nil)
+        }
+    }
+
+    func removeJailbreakDownload(_ item: JailbreakDownloadedIPA) {
+        try? FileManager.default.removeItem(at: url(for: item))
+        completedJailbreakDownloads.removeAll { $0.id == item.id }
+        saveCompletedJailbreakDownloads()
+    }
 }
 
 extension DownloadManager: URLSessionDownloadDelegate {
@@ -213,7 +328,12 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			
 			try FileManager.default.removeFileIfNeeded(at: destinationURL)
 			try FileManager.default.moveItem(at: location, to: destinationURL)
-			
+
+            if isJailbreakDownload(download) {
+                try storeCompletedJailbreakDownload(at: destinationURL, download: download, suggestedName: suggestedFileName)
+                return
+            }
+
 			try handlePachageFile(url: destinationURL, dl: download)
 		} catch {
 			print("Error handling downloaded file: \(error.localizedDescription)")
