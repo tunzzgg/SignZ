@@ -2,60 +2,78 @@ import SwiftUI
 import UIKit
 import NimbleViews
 
-/// Khu vực App JB gồm hai cột: danh mục công cụ và IPA đã tải.
+/// App JB gồm hai cột có chiều rộng bằng nhau.
 struct JailbreakAppsView: View {
+    private let jailbreakAppCount = 2
+
     var body: some View {
         NBNavigationView("App JB") {
-            HStack(alignment: .top, spacing: 12) {
-                // Cột 1: Ứng dụng Jailbreak
-                VStack(alignment: .leading, spacing: 10) {
-                    columnTitle("Ứng Dụng JB", subtitle: "Chọn công cụ")
+            GeometryReader { geometry in
+                let spacing: CGFloat = 12
+                let columnWidth = max(0, (geometry.size.width - 24 - spacing) / 2)
 
-                    ScrollView {
-                        LazyVStack(spacing: 10) {
-                            NavigationLink {
-                                DopamineVersionsView()
-                            } label: {
-                                appCard(
-                                    icon: AnyView(DopamineAppIcon(size: 42, cornerRadius: 12)),
-                                    name: "Dopamine",
-                                    detail: "opa334 • v3.0.13"
-                                )
-                            }
-                            .buttonStyle(.plain)
+                HStack(alignment: .top, spacing: spacing) {
+                    // Cột trái: ứng dụng JB.
+                    VStack(alignment: .leading, spacing: 10) {
+                        columnTitle("Ứng Dụng JB", subtitle: "Chọn công cụ", count: jailbreakAppCount)
 
-                            NavigationLink {
-                                TrollInstallerXView()
-                            } label: {
-                                appCard(
-                                    icon: AnyView(TrollInstallerXAppIcon(size: 42, cornerRadius: 12)),
-                                    name: "TrollInstallerX",
-                                    detail: "alfiecg24 • v1.0.3"
-                                )
+                        ScrollView {
+                            LazyVStack(spacing: 10) {
+                                NavigationLink {
+                                    DopamineVersionsView()
+                                } label: {
+                                    appCard(
+                                        icon: AnyView(DopamineAppIcon(size: 42, cornerRadius: 12)),
+                                        name: "Dopamine",
+                                        detail: "opa334 • v3.0.13"
+                                    )
+                                }
+                                .buttonStyle(.plain)
+
+                                NavigationLink {
+                                    TrollInstallerXView()
+                                } label: {
+                                    appCard(
+                                        icon: AnyView(TrollInstallerXAppIcon(size: 42, cornerRadius: 12)),
+                                        name: "TrollInstallerX",
+                                        detail: "alfiecg24 • v1.0.3"
+                                    )
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .scrollIndicators(.hidden)
                     }
-                    .scrollIndicators(.hidden)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(width: columnWidth, height: geometry.size.height, alignment: .topLeading)
 
-                // Cột 2: Các IPA tải từ mục App JB, chờ người dùng nhập vào Thư viện.
-                JailbreakDownloadsView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    // Cột phải: IPA tải xuống, chờ nhập vào Thư viện.
+                    JailbreakDownloadsView()
+                        .frame(width: columnWidth, height: geometry.size.height, alignment: .topLeading)
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 14)
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                .background(Color(uiColor: .systemGroupedBackground))
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 14)
             .background(Color(uiColor: .systemGroupedBackground))
         }
     }
 
-    private func columnTitle(_ title: String, subtitle: String) -> some View {
+    private func columnTitle(_ title: String, subtitle: String, count: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.system(size: 16, weight: .bold))
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+            HStack(alignment: .center, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 16, weight: .bold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.78)
+                Spacer(minLength: 2)
+                Text("\\(count)")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color.secondary.opacity(0.12), in: Capsule())
+            }
             Text(subtitle)
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)

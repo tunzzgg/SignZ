@@ -20,7 +20,7 @@ struct TrollInstallerXView: View {
         guard !searchText.isEmpty else { return releases }
         return releases.filter {
             $0.tagName.localizedCaseInsensitiveContains(searchText) ||
-            ($0.name ?? "").localizedCaseInsensitiveContains(searchText)
+            $0.name.localizedCaseInsensitiveContains(searchText)
         }
     }
 
@@ -277,16 +277,29 @@ struct TrollInstallerXAppIcon: View {
     var size: CGFloat
     var cornerRadius: CGFloat
 
+    private let iconURL = URL(string: "https://i.imgur.com/lQt6WqH.png")
+
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(red: 0.10, green: 0.42, blue: 0.78), Color(red: 0.16, green: 0.72, blue: 0.88)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Image(systemName: "shippingbox.fill")
-                .font(.system(size: size * 0.48, weight: .semibold))
-                .foregroundStyle(.white)
+        AsyncImage(url: iconURL) { phase in
+            switch phase {
+            case .success(let image):
+                image
+                    .resizable()
+                    .scaledToFill()
+            case .empty, .failure:
+                ZStack {
+                    LinearGradient(
+                        colors: [Color(red: 0.10, green: 0.42, blue: 0.78), Color(red: 0.16, green: 0.72, blue: 0.88)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    Image(systemName: "shippingbox.fill")
+                        .font(.system(size: size * 0.48, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+            @unknown default:
+                Color.gray.opacity(0.2)
+            }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
