@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import NimbleViews
 
-/// App JB gồm hai cột có chiều rộng bằng nhau.
+/// App JB với hai cột 50/50 và phần tiêu đề có chiều cao đồng nhất.
 struct JailbreakAppsView: View {
     private let jailbreakAppCount = 2
 
@@ -10,34 +10,25 @@ struct JailbreakAppsView: View {
         NBNavigationView("App JB") {
             GeometryReader { geometry in
                 let spacing: CGFloat = 12
-                let columnWidth = max(0, (geometry.size.width - 24 - spacing) / 2)
+                let horizontalPadding: CGFloat = 12
+                let columnWidth = max(0, (geometry.size.width - horizontalPadding * 2 - spacing) / 2)
 
                 HStack(alignment: .top, spacing: spacing) {
-                    // Cột trái: ứng dụng JB.
                     VStack(alignment: .leading, spacing: 10) {
-                        columnTitle("Ứng Dụng JB", subtitle: "Chọn công cụ", count: jailbreakAppCount)
-
+                        columnHeader(title: "Ứng Dụng JB", subtitle: "Chọn công cụ", count: jailbreakAppCount)
                         ScrollView {
                             LazyVStack(spacing: 10) {
                                 NavigationLink {
                                     DopamineVersionsView()
                                 } label: {
-                                    appCard(
-                                        icon: AnyView(DopamineAppIcon(size: 42, cornerRadius: 12)),
-                                        name: "Dopamine",
-                                        detail: "opa334 • v3.0.13"
-                                    )
+                                    appCard(icon: AnyView(DopamineAppIcon(size: 42, cornerRadius: 12)), name: "Dopamine", detail: "opa334 • v3.0.13")
                                 }
                                 .buttonStyle(.plain)
 
                                 NavigationLink {
                                     TrollInstallerXView()
                                 } label: {
-                                    appCard(
-                                        icon: AnyView(TrollInstallerXAppIcon(size: 42, cornerRadius: 12)),
-                                        name: "TrollInstallerX",
-                                        detail: "alfiecg24 • v1.0.3"
-                                    )
+                                    appCard(icon: AnyView(TrollInstallerXAppIcon(size: 42, cornerRadius: 12)), name: "TrollInstallerX", detail: "alfiecg24 • v1.0.3")
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -46,11 +37,10 @@ struct JailbreakAppsView: View {
                     }
                     .frame(width: columnWidth, height: geometry.size.height, alignment: .topLeading)
 
-                    // Cột phải: IPA tải xuống, chờ nhập vào Thư viện.
                     JailbreakDownloadsView()
                         .frame(width: columnWidth, height: geometry.size.height, alignment: .topLeading)
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, horizontalPadding)
                 .padding(.top, 14)
                 .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
                 .background(Color(uiColor: .systemGroupedBackground))
@@ -59,26 +49,29 @@ struct JailbreakAppsView: View {
         }
     }
 
-    private func columnTitle(_ title: String, subtitle: String, count: Int) -> some View {
+    private func columnHeader(title: String, subtitle: String, count: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .center, spacing: 4) {
                 Text(title)
                     .font(.system(size: 16, weight: .bold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.78)
-                Spacer(minLength: 2)
-                Text("\\(count)")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                Spacer(minLength: 1)
+                Text(String(count))
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(Color.secondary.opacity(0.12), in: Capsule())
             }
             Text(subtitle)
-                .font(.system(size: 11))
+                .font(.system(size: 10))
                 .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
     }
 
     private func appCard(icon: AnyView, name: String, detail: String) -> some View {

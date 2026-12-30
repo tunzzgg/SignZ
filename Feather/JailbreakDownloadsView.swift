@@ -12,21 +12,27 @@ struct JailbreakDownloadsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("Đã Tải")
-                    .font(.system(size: 16, weight: .bold))
-                Spacer(minLength: 2)
-                Text("\(downloadManager.completedJailbreakDownloads.count + activeDownloads.count)")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: 4) {
+                    Text("Đã Tải")
+                        .font(.system(size: 16, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 2)
+                    Text(String(downloadManager.completedJailbreakDownloads.count + activeDownloads.count))
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
+                }
+                Text("IPA đã tải, chờ nhập vào Thư viện")
+                    .font(.system(size: 10))
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Color.secondary.opacity(0.12), in: Capsule())
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text("IPA đã tải, chờ nhập vào Thư viện")
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
 
             ScrollView {
                 LazyVStack(spacing: 9) {
