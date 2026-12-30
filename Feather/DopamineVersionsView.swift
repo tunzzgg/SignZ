@@ -275,7 +275,7 @@ struct DopamineVersionsView: View {
             // giải nén Payload và thêm ứng dụng vào Core Data/Thư viện.
             _ = DownloadManager.shared.startDownload(
                 from: url,
-                id: "FeatherManualDownload_Dopamine_\(release.tagName)_\(UUID().uuidString)"
+                id: "FeatherManualDownload_Jailbreak_Dopamine_\(release.tagName)_\(UUID().uuidString)"
             )
             return
         }
