@@ -20,7 +20,7 @@ struct TrollInstallerXView: View {
         guard !searchText.isEmpty else { return releases }
         return releases.filter {
             $0.tagName.localizedCaseInsensitiveContains(searchText) ||
-            $0.name.localizedCaseInsensitiveContains(searchText)
+            ($0.name ?? "").localizedCaseInsensitiveContains(searchText)
         }
     }
 
