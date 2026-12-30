@@ -30,6 +30,9 @@ struct SettingsView: View {
     )
     private var _certificates: FetchedResults<CertificatePair>
 
+    @Environment(\.colorScheme)
+    private var colorScheme
+
     private var selectedCertificate: CertificatePair? {
         guard _storedSelectedCert >= 0,
               _storedSelectedCert < _certificates.count else {
@@ -40,369 +43,282 @@ struct SettingsView: View {
     }
 
     var body: some View {
+
         NBNavigationView(.localized("Cài Đặt")) {
 
-            Form {
+            ScrollView(showsIndicators: false) {
 
-                // MARK: Giới thiệu
+                VStack(alignment: .trailing, spacing: 17) {
 
-                Section {
-                    NavigationLink(destination: AboutView()) {
-                        _settingsLabel(
-                            "Giới Thiệu SignZ",
-                            icon: nil,
-                            appIcon: true
-                        )
+                    // MARK: Title
+
+                    Text(.localized("Cài Đặt"))
+                        .font(.system(size: 25, weight: .bold))
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.top, 8)
+
+                    // MARK: General
+
+                    glassGroup {
+
+                        HStack(spacing: 9) {
+
+                            aboutButton
+
+                            appearanceButton
+
+                            iconButton
+                        }
+
+                        HStack {
+                            Spacer(minLength: 0)
+                            udidButton
+                        }
                     }
-                    .modifier(SignZCompactGlassRow())
+
+                    // MARK: Certificates
+
+                    sectionTitle("Chứng Chỉ")
+
+                    glassGroup {
+
+                        if let cert = selectedCertificate {
+
+                            CertificatesCellView(cert: cert)
+                                .font(.system(size: 10))
+                                .frame(maxWidth: .infinity)
+                        } else {
+
+                            Image(systemName: "shield.slash")
+                                .font(.system(size: 18))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 38)
+                        }
+
+                        NavigationLink(
+                            destination: CertificatesView()
+                        ) {
+                            Image(systemName: "checkmark.seal")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 42, height: 42)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Chứng Chỉ")
+                    }
+
+                    // MARK: Features
+
+                    sectionTitle("Tính Năng")
+
+                    glassGroup {
+
+                        HStack(spacing: 9) {
+
+                            configurationButton
+
+                            archiveButton
+
+                            installationButton
+
+                            resetButton
+                        }
+                    }
+
+                    Spacer(minLength: 8)
                 }
-
-                // MARK: Giao diện
-
-                Section {
-                    NavigationLink(destination: AppearanceView()) {
-                        _settingsLabel(
-                            "Giao Diện",
-                            icon: "paintbrush"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-
-                    NavigationLink(
-                        destination: AppIconView(
-                            currentIcon: $_currentIcon
-                        )
-                    ) {
-                        _settingsLabel(
-                            "Biểu Tượng Ứng Dụng",
-                            icon: "app.badge"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-                }
-
-                // MARK: Thiết bị
-
-                Section {
-                    NavigationLink(destination: DeviceUDIDView()) {
-                        _settingsLabel(
-                            "UDID Thiết Bị",
-                            icon: "iphone.gen3"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-                }
-
-                // MARK: Chứng chỉ
-
-                NBSection(.localized("Chứng Chỉ")) {
-
-                    if let cert = selectedCertificate {
-                        CertificatesCellView(cert: cert)
-                            .font(.system(size: 11))
-                            .padding(.vertical, 0)
-                            .modifier(SignZCompactGlassRow())
-                    } else {
-                        Text(.localized("Chưa Có Chứng Chỉ"))
-                            .font(.system(size: 10))
-                            .foregroundStyle(.secondary)
-                            .frame(
-                                maxWidth: .infinity,
-                                alignment: .leading
-                            )
-                            .padding(.horizontal, 12)
-                            .frame(height: 36)
-                            .modifier(SignZCompactGlassRow())
-                    }
-
-                    NavigationLink(destination: CertificatesView()) {
-                        _settingsLabel(
-                            "Chứng Chỉ",
-                            icon: "checkmark.seal"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-
-                } footer: {
-                    _footer(
-                        "Thêm và quản lý chứng chỉ dùng để ký ứng dụng."
-                    )
-                }
-
-                // MARK: Tính năng
-
-                NBSection(.localized("Tính Năng")) {
-
-                    NavigationLink(destination: ConfigurationView()) {
-                        _settingsLabel(
-                            "Tùy Chọn Ký",
-                            icon: "signature"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-
-                    NavigationLink(destination: ArchiveView()) {
-                        _settingsLabel(
-                            "Lưu Trữ & Nén",
-                            icon: "archivebox"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-
-                    NavigationLink(destination: InstallationView()) {
-                        _settingsLabel(
-                            "Cài Đặt Ứng Dụng",
-                            icon: "arrow.down.circle"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-
-                } footer: {
-                    _footer(
-                        "Cấu hình cách cài đặt ứng dụng, mức nén ZIP và các chỉnh sửa tùy chỉnh cho ứng dụng."
-                    )
-                }
-
-                // MARK: Đặt lại
-
-                Section {
-                    NavigationLink(destination: ResetView()) {
-                        _settingsLabel(
-                            "Đặt Lại",
-                            icon: "trash"
-                        )
-                    }
-                    .modifier(SignZCompactGlassRow())
-
-                } footer: {
-                    _footer(
-                        "Đặt lại nguồn, chứng chỉ, ứng dụng và dữ liệu chung của ứng dụng."
-                    )
-                }
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+                .padding(.bottom, 25)
             }
-
-            .font(.system(size: 11))
-
-            .listStyle(.insetGrouped)
-
-            .modifier(SignZCompactTransparentList())
-
-            .environment(
-                \.defaultMinListRowHeight,
-                30
-            )
-
-            .modifier(SignZCompactSectionSpacing())
-
-            .listRowInsets(
-                EdgeInsets(
-                    top: 2,
-                    leading: 7,
-                    bottom: 2,
-                    trailing: 7
-                )
-            )
-
-            .listRowBackground(Color.clear)
-
-            .listRowSeparator(.hidden)
-
-            .scrollIndicators(.hidden)
-
-            .background(SignZNeutralBackdrop())
-
-            .tint(.accentColor)
+            .background(Color.clear)
+            .modifier(SignZTransparentSettingsBackground())
         }
-        .background(SignZNeutralBackdrop())
+        .background(Color.clear)
     }
 
-    // MARK: - Settings Label
+    // MARK: - Navigation Buttons
+
+    private var aboutButton: some View {
+        NavigationLink(destination: AboutView()) {
+            FRAppIconView(size: 19)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Giới Thiệu SignZ")
+    }
+
+    private var appearanceButton: some View {
+        NavigationLink(destination: AppearanceView()) {
+            Image(systemName: "paintbrush")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Giao Diện")
+    }
+
+    private var iconButton: some View {
+        NavigationLink(
+            destination: AppIconView(currentIcon: $_currentIcon)
+        ) {
+            Image(systemName: "app.badge")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Biểu Tượng Ứng Dụng")
+    }
+
+    private var udidButton: some View {
+        NavigationLink(destination: DeviceUDIDView()) {
+            Image(systemName: "iphone.gen3")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("UDID Thiết Bị")
+    }
+
+    private var configurationButton: some View {
+        NavigationLink(destination: ConfigurationView()) {
+            Image(systemName: "signature")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Tùy Chọn Ký")
+    }
+
+    private var archiveButton: some View {
+        NavigationLink(destination: ArchiveView()) {
+            Image(systemName: "archivebox")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Lưu Trữ Và Nén")
+    }
+
+    private var installationButton: some View {
+        NavigationLink(destination: InstallationView()) {
+            Image(systemName: "arrow.down.circle")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Cài Đặt Ứng Dụng")
+    }
+
+    private var resetButton: some View {
+        NavigationLink(destination: ResetView()) {
+            Image(systemName: "trash")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(.red)
+                .frame(width: 42, height: 42)
+                .modifier(SignZIconGlass())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Đặt Lại")
+    }
+
+    // MARK: - Glass Group
 
     @ViewBuilder
-    private func _settingsLabel(
-        _ title: String,
-        icon: String?,
-        appIcon: Bool = false
+    private func glassGroup<Content: View>(
+        @ViewBuilder content: () -> Content
     ) -> some View {
 
-        HStack(spacing: 10) {
-
-            if appIcon {
-                FRAppIconView(size: 17)
-                    .frame(width: 20, height: 20)
-
-            } else if let icon {
-
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .medium))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 20)
-            }
-
-            Text(.localized(title))
-                .font(.system(size: 11, weight: .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-
-            Spacer(minLength: 2)
-        }
-        .frame(
-            maxWidth: .infinity,
-            minHeight: 30,
-            alignment: .leading
-        )
-        .contentShape(Rectangle())
+        content()
+            .padding(5)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .background(Color.clear)
     }
 
-    // MARK: - Footer
+    // MARK: - Section Title
 
-    @ViewBuilder
-    private func _footer(_ title: String) -> some View {
+    private func sectionTitle(_ title: String) -> some View {
 
         Text(.localized(title))
-            .font(.system(size: 9))
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 1)
+            .font(.system(size: 15, weight: .semibold))
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 
-// MARK: - Compact Section Spacing
+// MARK: - Native Liquid Glass
 
-private struct SignZCompactSectionSpacing: ViewModifier {
+private struct SignZIconGlass: ViewModifier {
 
-    @ViewBuilder
+    @Environment(\.colorScheme)
+    private var colorScheme
+
     func body(content: Content) -> some View {
 
-        if #available(iOS 17.0, *) {
-            content.listSectionSpacing(4)
-        } else {
-            content
+        Group {
+
+            if #available(iOS 26.0, *) {
+
+                content
+                    .glassEffect(
+                        .regular.interactive(),
+                        in: .rect(cornerRadius: 15)
+                    )
+
+            } else {
+
+                content
+                    .background {
+                        RoundedRectangle(
+                            cornerRadius: 15,
+                            style: .continuous
+                        )
+                        .fill(.ultraThinMaterial)
+                    }
+            }
+        }
+        .overlay {
+
+            RoundedRectangle(
+                cornerRadius: 15,
+                style: .continuous
+            )
+            .strokeBorder(
+                Color.primary.opacity(
+                    colorScheme == .dark ? 0.16 : 0.10
+                ),
+                lineWidth: 0.6
+            )
+            .allowsHitTesting(false)
         }
     }
 }
 
-// MARK: - Transparent List
+// MARK: - Transparent Background
 
-private struct SignZCompactTransparentList: ViewModifier {
+private struct SignZTransparentSettingsBackground: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
 
         if #available(iOS 16.0, *) {
-            content.scrollContentBackground(.hidden)
+            content
+                .scrollContentBackground(.hidden)
         } else {
             content
         }
-    }
-}
-
-// MARK: - Individual Liquid Glass Rows
-
-private struct SignZCompactGlassRow: ViewModifier {
-
-    @Environment(\.colorScheme)
-    private var colorScheme
-
-    func body(content: Content) -> some View {
-
-        content
-            .padding(.horizontal, 10)
-            .padding(.vertical, 2)
-            .background {
-                RoundedRectangle(
-                    cornerRadius: 15,
-                    style: .continuous
-                )
-                .fill(
-                    colorScheme == .dark
-                    ? Color.white.opacity(0.035)
-                    : Color.white.opacity(0.08)
-                )
-            }
-            .modifier(SignZNativeGlassEffect())
-            .overlay {
-                RoundedRectangle(
-                    cornerRadius: 15,
-                    style: .continuous
-                )
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(
-                                colorScheme == .dark ? 0.38 : 0.75
-                            ),
-                            Color.white.opacity(
-                                colorScheme == .dark ? 0.10 : 0.30
-                            ),
-                            Color.white.opacity(
-                                colorScheme == .dark ? 0.24 : 0.48
-                            )
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 0.8
-                )
-            }
-            .shadow(
-                color: colorScheme == .dark
-                ? .black.opacity(0.20)
-                : .black.opacity(0.045),
-                radius: 5,
-                x: 0,
-                y: 2
-            )
-            .padding(.vertical, 1)
-    }
-}
-
-// MARK: - Native iOS Liquid Glass
-
-private struct SignZNativeGlassEffect: ViewModifier {
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-
-        if #available(iOS 26.0, *) {
-
-            content
-                .glassEffect(
-                    .regular,
-                    in: .rect(cornerRadius: 15)
-                )
-
-        } else {
-
-            content
-                .background {
-                    RoundedRectangle(
-                        cornerRadius: 15,
-                        style: .continuous
-                    )
-                    .fill(.ultraThinMaterial)
-                }
-        }
-    }
-}
-
-// MARK: - Neutral Background
-
-private struct SignZNeutralBackdrop: View {
-
-    @Environment(\.colorScheme)
-    private var colorScheme
-
-    var body: some View {
-
-        Group {
-            if colorScheme == .dark {
-                Color(uiColor: .systemBackground)
-            } else {
-                Color(uiColor: .systemGroupedBackground)
-            }
-        }
-        .ignoresSafeArea()
     }
 }
