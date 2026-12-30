@@ -42,7 +42,7 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink(destination: DeviceUDIDView()) {
-                        _settingsLabel("UDID Thiáº¿t Bá»", icon: "iphone.gen3")
+                        _settingsLabel("UDID Thiết Bị", icon: "iphone.gen3")
                     }
                 }
 
@@ -130,7 +130,7 @@ extension SettingsView {
         Section {
             NavigationLink(destination: AboutView()) {
                 Label {
-                    Text("Giá»i Thiá»u SignZ")
+                    Text("Giới Thiệu SignZ")
                         .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
