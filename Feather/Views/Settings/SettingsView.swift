@@ -102,14 +102,14 @@ struct SettingsView: View {
             .environment(\.defaultMinListRowHeight, 35)
             .modifier(SignZCompactSectionSpacing())
             .listRowInsets(EdgeInsets(top: 3, leading: 10, bottom: 3, trailing: 10))
-            .listRowBackground(SignZGlassRowBackground())
+            .listRowBackground(SignZSettingsGlassRowBackground())
             .listRowSeparator(.hidden)
             .scrollIndicators(.hidden)
-            .background(SignZGlassBackdrop())
+            .background(SignZSettingsGlassBackdrop())
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(SignZGlassBackdrop())
+        .background(SignZSettingsGlassBackdrop())
     }
 
     @ViewBuilder
@@ -158,17 +158,17 @@ extension SettingsView {
             Button(.localized("Open Documents"), systemImage: "folder") {
                 UIApplication.open(URL.documentsDirectory.toSharedDocumentsURL()!)
             }
-            .buttonStyle(SignZGlassButtonStyle())
+            .buttonStyle(SignZSettingsGlassButtonStyle())
 
             Button(.localized("Open Archives"), systemImage: "folder") {
                 UIApplication.open(FileManager.default.archives.toSharedDocumentsURL()!)
             }
-            .buttonStyle(SignZGlassButtonStyle())
+            .buttonStyle(SignZSettingsGlassButtonStyle())
 
             Button(.localized("Open Certificates"), systemImage: "folder") {
                 UIApplication.open(FileManager.default.certificates.toSharedDocumentsURL()!)
             }
-            .buttonStyle(SignZGlassButtonStyle())
+            .buttonStyle(SignZSettingsGlassButtonStyle())
         } footer: {
             Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
                 .font(.system(size: 11))
