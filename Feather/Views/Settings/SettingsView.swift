@@ -1,6 +1,6 @@
 //
 //  SettingsView.swift
-//  SignZ / Feather
+//  SignZ
 //
 
 import SwiftUI
@@ -49,8 +49,8 @@ struct SettingsView: View {
                 NBSection(.localized("Certificates")) {
                     if let cert = selectedCertificate {
                         CertificatesCellView(cert: cert)
-                            .font(.system(size: 11))
-                            .padding(.vertical, 0)
+                            .font(.system(size: 12))
+                            .padding(.vertical, 1)
                     } else {
                         Text(.localized("No Certificate"))
                             .font(.system(size: 12))
@@ -63,8 +63,9 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text(.localized("Add and manage certificates used for signing applications."))
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(.secondary)
                 }
 
                 NBSection(.localized("Features")) {
@@ -79,8 +80,9 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(.secondary)
                 }
 
                 Section {
@@ -89,38 +91,44 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
-                        .font(.system(size: 10))
+                        .font(.system(size: 11))
                         .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .font(.system(size: 12))
+            .font(.system(size: 13))
             .listStyle(.insetGrouped)
             .modifier(SignZTransparentScrollBackground())
-            .environment(\.defaultMinListRowHeight, 28)
+            .environment(\.defaultMinListRowHeight, 35)
             .modifier(SignZCompactSectionSpacing())
-            .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12))
-            .listRowBackground(Color(uiColor: .secondarySystemGroupedBackground))
-            .background(Color(uiColor: .systemGroupedBackground))
+            .listRowInsets(EdgeInsets(top: 3, leading: 10, bottom: 3, trailing: 10))
+            .listRowBackground(SignZGlassRowBackground())
+            .listRowSeparator(.hidden)
+            .scrollIndicators(.hidden)
+            .background(SignZGlassBackdrop())
             .tint(.accentColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Color.clear)
+        .background(SignZGlassBackdrop())
     }
 
     @ViewBuilder
     private func _settingsLabel(_ title: String, icon: String) -> some View {
         Label {
             Text(.localized(title))
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 13, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
         } icon: {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .medium))
-                .frame(width: 19)
+                .font(.system(size: 15, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .frame(width: 22)
+                .foregroundStyle(Color.accentColor)
         }
-        .frame(minHeight: 27, alignment: .leading)
+        .frame(minHeight: 35, alignment: .leading)
         .padding(.vertical, 0)
+        .contentShape(Rectangle())
     }
 }
 
@@ -131,14 +139,15 @@ extension SettingsView {
             NavigationLink(destination: AboutView()) {
                 Label {
                     Text("Giới Thiệu SignZ")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
                 } icon: {
-                    FRAppIconView(size: 14)
-                        .frame(width: 19, height: 19)
+                    FRAppIconView(size: 16)
+                        .frame(width: 22, height: 22)
                 }
-                .frame(minHeight: 27, alignment: .leading)
+                .frame(minHeight: 35, alignment: .leading)
+                .contentShape(Rectangle())
             }
         }
     }
@@ -149,15 +158,20 @@ extension SettingsView {
             Button(.localized("Open Documents"), systemImage: "folder") {
                 UIApplication.open(URL.documentsDirectory.toSharedDocumentsURL()!)
             }
+            .buttonStyle(SignZGlassButtonStyle())
+
             Button(.localized("Open Archives"), systemImage: "folder") {
                 UIApplication.open(FileManager.default.archives.toSharedDocumentsURL()!)
             }
+            .buttonStyle(SignZGlassButtonStyle())
+
             Button(.localized("Open Certificates"), systemImage: "folder") {
                 UIApplication.open(FileManager.default.certificates.toSharedDocumentsURL()!)
             }
+            .buttonStyle(SignZGlassButtonStyle())
         } footer: {
             Text(.localized("All of the apps files are contained in the documents directory, here are some quick links to these."))
-                .font(.system(size: 10))
+                .font(.system(size: 11))
         }
     }
 }
@@ -167,15 +181,14 @@ private struct SignZCompactSectionSpacing: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.listSectionSpacing(6)
+            content.listSectionSpacing(8)
         } else {
             content
         }
     }
 }
 
-/// Hides the default opaque Form/List canvas on iOS 16+ while remaining
-/// compatible with older deployment targets.
+/// Hides the default opaque Form/List canvas on iOS 16+.
 private struct SignZTransparentScrollBackground: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
