@@ -34,20 +34,19 @@ struct AppearanceTintColorView: View {
 
     var body: some View {
 
-        ScrollView(.vertical, showsIndicators: false) {
+        ScrollView(.vertical, showsIndicators: true) {
 
-            LazyVStack(spacing: 5) {
+            LazyVStack(spacing: 4) {
 
                 ForEach(themes, id: \.hex) { theme in
+
                     themeRow(theme)
                 }
             }
-            .padding(.horizontal, 2)
-            .padding(.vertical, 3)
+            .padding(5)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 214)
-        .modifier(SignZScrollBounceCompatibility())
         .background(Color.clear)
         .onChange(of: _selectedColorHex) { value in
 
@@ -66,28 +65,29 @@ struct AppearanceTintColorView: View {
         let color = Color(hex: theme.hex)
 
         let isSelected =
-            _selectedColorHex.uppercased() ==
-            theme.hex.uppercased()
+            _selectedColorHex.uppercased() == theme.hex.uppercased()
 
         return Button {
 
             withAnimation(
                 .spring(
-                    response: 0.32,
+                    response: 0.30,
                     dampingFraction: 0.76
                 )
             ) {
+
                 _selectedColorHex = theme.hex
             }
 
         } label: {
 
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
 
                 Circle()
                     .fill(color)
-                    .frame(width: 18, height: 18)
+                    .frame(width: 19, height: 19)
                     .overlay {
+
                         Circle()
                             .strokeBorder(
                                 Color.primary.opacity(0.16),
@@ -95,44 +95,40 @@ struct AppearanceTintColorView: View {
                             )
                     }
 
-                Text(theme.name)
-                    .font(
-                        .system(
-                            size: 12,
-                            weight: isSelected ? .semibold : .medium
-                        )
-                    )
-                    .foregroundStyle(.primary)
-
                 Spacer(minLength: 0)
 
                 if isSelected {
+
                     Image(systemName: "checkmark")
-                        .font(
-                            .system(
-                                size: 11,
-                                weight: .bold
-                            )
-                        )
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(blue)
                         .transition(
                             .scale.combined(with: .opacity)
                         )
                 }
+
+                SignZInfoButton(
+                    title: theme.name,
+                    message: "Chủ đề màu \(theme.name). Chọn để áp dụng màu này cho giao diện SignZ."
+                )
             }
             .padding(.horizontal, 9)
-            .frame(height: 34)
+            .frame(height: 35)
             .frame(maxWidth: .infinity)
             .background {
-                if isSelected {
-                    RoundedRectangle(
-                        cornerRadius: 11,
-                        style: .continuous
-                    )
-                    .fill(blue.opacity(0.09))
-                }
+
+                RoundedRectangle(
+                    cornerRadius: 11,
+                    style: .continuous
+                )
+                .fill(
+                    isSelected
+                        ? blue.opacity(0.09)
+                        : Color.clear
+                )
             }
             .overlay {
+
                 RoundedRectangle(
                     cornerRadius: 11,
                     style: .continuous
@@ -149,27 +145,11 @@ struct AppearanceTintColorView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(theme.name)
+        .accessibilityLabel(
+            "Chủ đề \(theme.name)"
+        )
         .accessibilityAddTraits(
             isSelected ? .isSelected : []
         )
-    }
-}
-
-// MARK: - iOS Compatibility
-
-private struct SignZScrollBounceCompatibility: ViewModifier {
-
-    func body(content: Content) -> some View {
-
-        if #available(iOS 16.4, *) {
-
-            content
-                .scrollBounceBehavior(.basedOnSize)
-
-        } else {
-
-            content
-        }
     }
 }
