@@ -36,17 +36,18 @@ struct AppearanceTintColorView: View {
 
         ScrollView(.vertical, showsIndicators: true) {
 
-            LazyVStack(spacing: 5) {
+            LazyVStack(spacing: 4) {
 
                 ForEach(themes, id: \.hex) { theme in
 
                     themeRow(theme)
                 }
             }
-            .padding(5)
+            .padding(3)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 220)
+        .frame(height: 214)
+        .scrollBounceBehavior(.basedOnSize)
         .background(Color.clear)
         .onChange(of: _selectedColorHex) { value in
 
@@ -63,6 +64,7 @@ struct AppearanceTintColorView: View {
     ) -> some View {
 
         let color = Color(hex: theme.hex)
+
         let isSelected =
             _selectedColorHex.uppercased() == theme.hex.uppercased()
 
@@ -70,7 +72,7 @@ struct AppearanceTintColorView: View {
 
             withAnimation(
                 .spring(
-                    response: 0.32,
+                    response: 0.30,
                     dampingFraction: 0.76
                 )
             ) {
@@ -80,11 +82,11 @@ struct AppearanceTintColorView: View {
 
         } label: {
 
-            HStack(spacing: 11) {
+            HStack(spacing: 9) {
 
                 Circle()
                     .fill(color)
-                    .frame(width: 19, height: 19)
+                    .frame(width: 18, height: 18)
                     .overlay {
 
                         Circle()
@@ -103,14 +105,14 @@ struct AppearanceTintColorView: View {
                     )
                     .foregroundStyle(.primary)
 
-                Spacer()
+                Spacer(minLength: 0)
 
                 if isSelected {
 
                     Image(systemName: "checkmark")
                         .font(
                             .system(
-                                size: 12,
+                                size: 11,
                                 weight: .bold
                             )
                         )
@@ -120,14 +122,15 @@ struct AppearanceTintColorView: View {
                         )
                 }
             }
-            .padding(.horizontal, 11)
-            .frame(height: 37)
+            .padding(.horizontal, 9)
+            .frame(height: 34)
+            .frame(maxWidth: .infinity)
             .background {
 
                 if isSelected {
 
                     RoundedRectangle(
-                        cornerRadius: 12,
+                        cornerRadius: 11,
                         style: .continuous
                     )
                     .fill(blue.opacity(0.09))
@@ -136,7 +139,7 @@ struct AppearanceTintColorView: View {
             .overlay {
 
                 RoundedRectangle(
-                    cornerRadius: 12,
+                    cornerRadius: 11,
                     style: .continuous
                 )
                 .strokeBorder(
@@ -147,7 +150,7 @@ struct AppearanceTintColorView: View {
                 )
             }
             .contentShape(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 11)
             )
         }
         .buttonStyle(.plain)
