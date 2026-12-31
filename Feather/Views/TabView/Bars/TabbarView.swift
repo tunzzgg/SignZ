@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Thanh điều hướng thu gọn thành một nút kính; chạm để mở các mục còn lại.
+/// Thanh điều hướng SignZ dạng Liquid Glass.
 struct TabbarView: View {
     @State private var selectedTab: TabEnum = .sources
     @State private var isMenuExpanded = false
@@ -9,7 +9,9 @@ struct TabbarView: View {
 
     @FetchRequest(
         entity: CertificatePair.entity(),
-        sortDescriptors: [NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)],
+        sortDescriptors: [
+            NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)
+        ],
         animation: .snappy
     )
     private var certificates: FetchedResults<CertificatePair>
@@ -38,46 +40,51 @@ struct TabbarView: View {
     }
 
     private var tabDock: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             SignZStatusIndicator()
                 .padding(.top, 8)
+
             Spacer(minLength: 0)
 
-            VStack(spacing: 9) {
+            VStack(spacing: 8) {
                 if isMenuExpanded {
-                    VStack(spacing: 8) {
+                    // Một bề mặt kính chung cho toàn bộ các mục Tabbar.
+                    VStack(spacing: 5) {
                         ForEach(TabEnum.defaultTabs, id: \.self) { tab in
                             menuTabButton(for: tab)
                         }
                     }
-                    .padding(7)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 25, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.65), lineWidth: 0.8)
-                    }
-                    .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 5)
-                    .transition(.move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.92, anchor: .bottom)))
+                    .padding(6)
+                    .signZGlass(
+                        shape: RoundedRectangle(
+                            cornerRadius: 27,
+                            style: .continuous
+                        )
+                    )
+                    .transition(
+                        .move(edge: .bottom)
+                        .combined(with: .opacity)
+                        .combined(with: .scale(scale: 0.94, anchor: .bottom))
+                    )
                 }
 
                 Button {
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+                    withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) {
                         isMenuExpanded.toggle()
                     }
                 } label: {
-                    ZStack {
-                        Circle()
-                            .fill(.ultraThinMaterial)
-                            .overlay(Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 0.8))
-                            .shadow(color: accentColor.opacity(0.12), radius: 8, x: 0, y: 3)
-                        Image(systemName: isMenuExpanded ? "xmark" : selectedTab.selectedIcon)
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(accentColor)
-                    }
-                    .frame(width: 48, height: 48)
+                    Image(systemName: isMenuExpanded ? "xmark" : selectedTab.selectedIcon)
+                        .font(.system(size: 19, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(accentColor)
+                        .frame(width: 50, height: 50)
+                        .signZGlass(shape: Circle(), interactive: true)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isMenuExpanded ? "Đóng menu điều hướng" : "Mở menu điều hướng")
+                .accessibilityLabel(
+                    isMenuExpanded ? "Đóng menu điều hướng" : "Mở menu điều hướng"
+                )
             }
             .padding(.bottom, 28)
         }
@@ -87,24 +94,29 @@ struct TabbarView: View {
 
     private func menuTabButton(for tab: TabEnum) -> some View {
         let isSelected = selectedTab == tab
+
         return Button {
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
                 selectedTab = tab
                 isMenuExpanded = false
             }
         } label: {
             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 18, weight: .medium))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(isSelected ? accentColor : Color.secondary)
-                .frame(width: 43, height: 43)
+                .frame(width: 44, height: 44)
                 .background {
-                    Circle()
-                        .fill(isSelected ? accentColor.opacity(0.11) : Color.clear)
+                    if isSelected {
+                        Circle()
+                            .fill(accentColor.opacity(0.12))
+                            .padding(2)
+                    }
                 }
                 .overlay(alignment: .topTrailing) {
                     if tab == .certificates {
-                        certificateDaysBadge.offset(x: 4, y: -4)
+                        certificateDaysBadge
+                            .offset(x: 3, y: -3)
                     }
                 }
                 .contentShape(Circle())
@@ -119,24 +131,43 @@ struct TabbarView: View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             if certificates.indices.contains(selectedCertIndex) {
                 let certificate = certificates[selectedCertIndex]
+
                 if certificate.revoked {
-                    badgeView(text: "!", color: .red, accessibilityLabel: "Chứng chỉ đã bị thu hồi")
+                    badgeView(
+                        text: "!",
+                        color: .red,
+                        accessibilityLabel: "Chứng chỉ đã bị thu hồi"
+                    )
                 } else if let expiration = certificate.expiration {
                     let today = Calendar.current.startOfDay(for: context.date)
                     let expirationDay = Calendar.current.startOfDay(for: expiration)
-                    let daysLeft = max(0, Calendar.current.dateComponents([.day], from: today, to: expirationDay).day ?? 0)
+                    let daysLeft = max(
+                        0,
+                        Calendar.current.dateComponents(
+                            [.day],
+                            from: today,
+                            to: expirationDay
+                        ).day ?? 0
+                    )
                     let isExpired = expiration <= context.date
+
                     badgeView(
                         text: isExpired ? "!" : String(daysLeft),
                         color: isExpired ? .red : Color.expiration(days: daysLeft),
-                        accessibilityLabel: isExpired ? "Chứng chỉ đã hết hạn" : "Chứng chỉ còn \(daysLeft) ngày"
+                        accessibilityLabel: isExpired
+                            ? "Chứng chỉ đã hết hạn"
+                            : "Chứng chỉ còn \(daysLeft) ngày"
                     )
                 }
             }
         }
     }
 
-    private func badgeView(text: String, color: Color, accessibilityLabel: String) -> some View {
+    private func badgeView(
+        text: String,
+        color: Color,
+        accessibilityLabel: String
+    ) -> some View {
         Text(text)
             .font(.system(size: 9, weight: .bold, design: .rounded))
             .monospacedDigit()
@@ -144,7 +175,9 @@ struct TabbarView: View {
             .frame(minWidth: 17, minHeight: 17)
             .padding(.horizontal, 3)
             .background(color, in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1))
+            .overlay {
+                Capsule().strokeBorder(.white.opacity(0.9), lineWidth: 1)
+            }
             .fixedSize()
             .accessibilityLabel(accessibilityLabel)
     }
@@ -159,5 +192,50 @@ private extension TabEnum {
         case .certificates: return "Chứng chỉ"
         case .settings: return "Cài đặt"
         }
+    }
+}
+
+/// Dùng cùng một modifier cho Tabbar và Settings để vật liệu kính đồng nhất.
+private struct SignZGlassModifier<S: Shape>: ViewModifier {
+    let shape: S
+    var interactive = false
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            if interactive {
+                content.glassEffect(.regular.interactive(), in: shape)
+            } else {
+                content.glassEffect(.regular, in: shape)
+            }
+        } else {
+            content
+                .background(.ultraThinMaterial, in: shape)
+                .overlay {
+                    shape.strokeBorder(
+                        Color.primary.opacity(0.12),
+                        lineWidth: 0.7
+                    )
+                }
+                .shadow(
+                    color: .black.opacity(0.055),
+                    radius: 8,
+                    x: 0,
+                    y: 3
+                )
+        }
+    }
+}
+
+private extension View {
+    func signZGlass<S: Shape>(
+        shape: S,
+        interactive: Bool = false
+    ) -> some View {
+        modifier(
+            SignZGlassModifier(
+                shape: shape,
+                interactive: interactive
+            )
+        )
     }
 }
