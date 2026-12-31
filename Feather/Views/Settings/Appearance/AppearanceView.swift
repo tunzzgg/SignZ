@@ -60,10 +60,8 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.light.rawValue:
             return "sun.max.fill"
-
         case UIUserInterfaceStyle.dark.rawValue:
             return "moon.stars.fill"
-
         default:
             return "circle.lefthalf.filled"
         }
@@ -73,10 +71,8 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.light.rawValue:
             return "Sáng"
-
         case UIUserInterfaceStyle.dark.rawValue:
             return "Tối"
-
         default:
             return "Mặc định"
         }
@@ -89,10 +85,8 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.unspecified.rawValue:
             nextMode = UIUserInterfaceStyle.light.rawValue
-
         case UIUserInterfaceStyle.light.rawValue:
             nextMode = UIUserInterfaceStyle.dark.rawValue
-
         default:
             nextMode = UIUserInterfaceStyle.unspecified.rawValue
         }
@@ -125,23 +119,19 @@ struct AppearanceView: View {
 
                 ScrollView(showsIndicators: false) {
 
-                    VStack(alignment: .trailing, spacing: 17) {
+                    VStack(alignment: .trailing, spacing: 15) {
 
                         // Title
 
                         Text("Giao Diện")
                             .font(.system(size: 25, weight: .bold))
                             .foregroundStyle(.primary)
-                            .frame(
-                                maxWidth: .infinity,
-                                alignment: .trailing
-                            )
 
                         // Appearance Mode
 
-                        HStack(spacing: 9) {
+                        HStack(spacing: 8) {
 
-                            Spacer()
+                            Spacer(minLength: 0)
 
                             Text(currentModeName)
                                 .font(.system(size: 11, weight: .medium))
@@ -152,41 +142,38 @@ struct AppearanceView: View {
                             } label: {
 
                                 Image(systemName: currentModeIcon)
-                                    .font(.system(size: 20, weight: .semibold))
+                                    .font(.system(size: 19, weight: .semibold))
                                     .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(blue)
-                                    .frame(width: 44, height: 44)
-                                    .dropletGlass(radius: 15)
+                                    .frame(width: 42, height: 42)
+                                    .dropletGlass(radius: 14)
                                     .modifier(
                                         SignZSymbolReplaceTransition()
                                     )
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(
-                                "Chuyển chế độ giao diện: \(currentModeName)"
-                            )
                         }
 
                         // Theme
 
-                        VStack(alignment: .trailing, spacing: 8) {
+                        VStack(alignment: .trailing, spacing: 7) {
 
                             sectionTitle("Chủ Đề")
 
                             AppearanceTintColorView()
-                                .frame(height: 230)
-                                .padding(5)
-                                .dropletGlass(radius: 19)
+                                .frame(height: 220)
+                                .padding(3)
+                                .dropletGlass(radius: 17)
                         }
 
                         // Custom Color
 
-                        HStack(spacing: 9) {
+                        HStack(spacing: 7) {
 
                             Spacer(minLength: 0)
 
                             Text("Màu Chủ Đề")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(.primary)
 
                             ColorPicker(
@@ -195,17 +182,16 @@ struct AppearanceView: View {
                                 supportsOpacity: false
                             )
                             .labelsHidden()
-                            .scaleEffect(0.78)
-                            .frame(width: 37, height: 37)
-                            .dropletGlass(radius: 13)
+                            .scaleEffect(0.72)
+                            .frame(width: 34, height: 34)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .dropletGlass(radius: 17)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .dropletGlass(radius: 14)
 
                         // Library
 
-                        VStack(alignment: .trailing, spacing: 8) {
+                        VStack(alignment: .trailing, spacing: 7) {
 
                             sectionTitle("Thư Viện")
 
@@ -228,14 +214,14 @@ struct AppearanceView: View {
                                     )
                                 }
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .dropletGlass(radius: 18)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .dropletGlass(radius: 15)
                         }
 
                         // Sources
 
-                        VStack(alignment: .trailing, spacing: 8) {
+                        VStack(alignment: .trailing, spacing: 7) {
 
                             sectionTitle("Nguồn")
 
@@ -265,7 +251,7 @@ struct AppearanceView: View {
 
                                 } label: {
 
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: 7) {
 
                                         Spacer(minLength: 0)
 
@@ -284,7 +270,7 @@ struct AppearanceView: View {
                                             )
                                             .font(
                                                 .system(
-                                                    size: 12,
+                                                    size: 11,
                                                     weight: .semibold
                                                 )
                                             )
@@ -308,8 +294,8 @@ struct AppearanceView: View {
                                             .font(.system(size: 10, weight: .semibold))
                                             .foregroundStyle(blue)
                                     }
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 8)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 7)
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -341,17 +327,17 @@ struct AppearanceView: View {
                                         .foregroundStyle(.secondary)
                                     }
                                 }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 8)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 7)
                             }
-                            .dropletGlass(radius: 18)
+                            .dropletGlass(radius: 15)
                         }
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 5)
                     .padding(.top, 12)
                     .padding(.bottom, 25)
                     .frame(
-                        maxWidth: min(geometry.size.width, 370),
+                        maxWidth: min(geometry.size.width, 300),
                         alignment: .trailing
                     )
                     .frame(
@@ -385,7 +371,7 @@ struct AppearanceView: View {
         value: Binding<Bool>
     ) -> some View {
 
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
 
             Spacer(minLength: 0)
 
@@ -396,24 +382,24 @@ struct AppearanceView: View {
                 .minimumScaleFactor(0.7)
 
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(blue)
-                .frame(width: 19)
+                .frame(width: 17)
 
             Toggle("", isOn: value)
                 .labelsHidden()
-                .scaleEffect(0.72, anchor: .trailing)
-                .frame(width: 43)
+                .scaleEffect(0.68, anchor: .trailing)
+                .frame(width: 40)
         }
-        .frame(minHeight: 37)
+        .frame(minHeight: 35)
     }
 
     private func glassDivider() -> some View {
 
         Rectangle()
-            .fill(Color.primary.opacity(0.10))
+            .fill(Color.primary.opacity(0.09))
             .frame(height: 0.5)
-            .padding(.horizontal, 7)
+            .padding(.horizontal, 5)
     }
 }
 
