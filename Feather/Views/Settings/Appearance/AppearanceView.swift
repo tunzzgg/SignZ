@@ -54,7 +54,7 @@ struct AppearanceView: View {
         )
     }
 
-    // MARK: - Appearance mode
+    // MARK: - Appearance Mode
 
     private var currentModeIcon: String {
         switch _userIntefacerStyle {
@@ -135,7 +135,7 @@ struct AppearanceView: View {
                                 alignment: .trailing
                             )
 
-                        // MARK: Appearance mode
+                        // MARK: Appearance Mode
 
                         HStack(spacing: 10) {
 
@@ -150,12 +150,16 @@ struct AppearanceView: View {
                             } label: {
 
                                 Image(systemName: currentModeIcon)
-                                    .font(.system(size: 21, weight: .semibold))
+                                    .font(
+                                        .system(size: 21, weight: .semibold)
+                                    )
                                     .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(blue)
                                     .frame(width: 48, height: 48)
                                     .dropletGlass(radius: 17)
-                                    .contentTransition(.symbolEffect(.replace))
+                                    .modifier(
+                                        SignZSymbolReplaceTransition()
+                                    )
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(
@@ -175,7 +179,7 @@ struct AppearanceView: View {
                                 .dropletGlass(radius: 20)
                         }
 
-                        // MARK: Custom color
+                        // MARK: Custom Color
 
                         HStack(spacing: 10) {
 
@@ -277,7 +281,10 @@ struct AppearanceView: View {
                                                 ].name
                                             )
                                             .font(
-                                                .system(size: 13, weight: .semibold)
+                                                .system(
+                                                    size: 13,
+                                                    weight: .semibold
+                                                )
                                             )
                                             .foregroundStyle(.primary)
 
@@ -298,7 +305,12 @@ struct AppearanceView: View {
                                         Spacer(minLength: 4)
 
                                         Image(systemName: "chevron.down")
-                                            .font(.system(size: 11, weight: .semibold))
+                                            .font(
+                                                .system(
+                                                    size: 11,
+                                                    weight: .semibold
+                                                )
+                                            )
                                             .foregroundStyle(blue)
                                     }
                                     .padding(12)
@@ -319,7 +331,10 @@ struct AppearanceView: View {
 
                                         Text("Mô Tả Chi Tiết")
                                             .font(
-                                                .system(size: 12, weight: .medium)
+                                                .system(
+                                                    size: 12,
+                                                    weight: .medium
+                                                )
                                             )
                                             .foregroundStyle(.primary)
 
@@ -402,6 +417,26 @@ struct AppearanceView: View {
             .fill(Color.primary.opacity(0.09))
             .frame(height: 0.5)
             .padding(.horizontal, 7)
+    }
+}
+
+// MARK: - iOS Symbol Transition Compatibility
+
+private struct SignZSymbolReplaceTransition: ViewModifier {
+
+    func body(content: Content) -> some View {
+
+        if #available(iOS 17.0, *) {
+
+            content
+                .contentTransition(
+                    .symbolEffect(.replace)
+                )
+
+        } else {
+
+            content
+        }
     }
 }
 
