@@ -36,17 +36,17 @@ struct AppearanceTintColorView: View {
 
         ScrollView(.vertical, showsIndicators: true) {
 
-            LazyVStack(spacing: 4) {
+            LazyVStack(spacing: 2) {
 
                 ForEach(themes, id: \.hex) { theme in
 
                     themeRow(theme)
                 }
             }
-            .padding(5)
+            .padding(3)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 214)
+        .frame(width: 235)
+        .frame(height: 188)
         .background(Color.clear)
         .onChange(of: _selectedColorHex) { value in
 
@@ -56,7 +56,7 @@ struct AppearanceTintColorView: View {
         }
     }
 
-    // MARK: - Theme Row
+    // MARK: Theme Row
 
     private func themeRow(
         _ theme: (name: String, hex: String)
@@ -67,89 +67,85 @@ struct AppearanceTintColorView: View {
         let isSelected =
             _selectedColorHex.uppercased() == theme.hex.uppercased()
 
-        return Button {
+        return HStack(spacing: 5) {
 
-            withAnimation(
-                .spring(
-                    response: 0.30,
-                    dampingFraction: 0.76
-                )
-            ) {
+            // Select color
 
-                _selectedColorHex = theme.hex
-            }
+            Button {
 
-        } label: {
-
-            HStack(spacing: 8) {
-
-                Circle()
-                    .fill(color)
-                    .frame(width: 19, height: 19)
-                    .overlay {
-
-                        Circle()
-                            .strokeBorder(
-                                Color.primary.opacity(0.16),
-                                lineWidth: 1
-                            )
-                    }
-
-                Spacer(minLength: 0)
-
-                if isSelected {
-
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(blue)
-                        .transition(
-                            .scale.combined(with: .opacity)
-                        )
+                withAnimation(
+                    .spring(
+                        response: 0.30,
+                        dampingFraction: 0.76
+                    )
+                ) {
+                    _selectedColorHex = theme.hex
                 }
 
-                SignZInfoButton(
-                    title: theme.name,
-                    message: "Chủ đề màu \(theme.name). Chọn để áp dụng màu này cho giao diện SignZ."
-                )
-            }
-            .padding(.horizontal, 9)
-            .frame(height: 35)
-            .frame(maxWidth: .infinity)
-            .background {
+            } label: {
 
-                RoundedRectangle(
-                    cornerRadius: 11,
-                    style: .continuous
-                )
-                .fill(
-                    isSelected
-                        ? blue.opacity(0.09)
-                        : Color.clear
-                )
-            }
-            .overlay {
+                HStack(spacing: 7) {
 
-                RoundedRectangle(
-                    cornerRadius: 11,
-                    style: .continuous
-                )
-                .strokeBorder(
-                    isSelected
-                        ? blue.opacity(0.45)
-                        : Color.primary.opacity(0.07),
-                    lineWidth: isSelected ? 1 : 0.5
-                )
+                    Circle()
+                        .fill(color)
+                        .frame(width: 18, height: 18)
+                        .overlay {
+
+                            Circle()
+                                .strokeBorder(
+                                    Color.primary.opacity(0.16),
+                                    lineWidth: 1
+                                )
+                        }
+
+                    if isSelected {
+
+                        Image(systemName: "checkmark")
+                            .font(
+                                .system(size: 10, weight: .bold)
+                            )
+                            .foregroundStyle(blue)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 29)
+                .contentShape(Rectangle())
             }
-            .contentShape(
-                RoundedRectangle(cornerRadius: 11)
+            .buttonStyle(.plain)
+
+            // Information
+
+            SignZInfoButton(
+                title: theme.name,
+                message: "Chủ đề màu \(theme.name). Chạm vào chấm màu để áp dụng chủ đề này cho giao diện SignZ."
             )
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(
-            "Chủ đề \(theme.name)"
-        )
-        .accessibilityAddTraits(
-            isSelected ? .isSelected : []
-        )
+        .padding(.horizontal, 7)
+        .frame(height: 31)
+        .frame(maxWidth: .infinity)
+        .background {
+
+            if isSelected {
+
+                RoundedRectangle(
+                    cornerRadius: 10,
+                    style: .continuous
+                )
+                .fill(blue.opacity(0.07))
+            }
+        }
+        .overlay {
+
+            RoundedRectangle(
+                cornerRadius: 10,
+                style: .continuous
+            )
+            .strokeBorder(
+                isSelected
+                    ? blue.opacity(0.35)
+                    : Color.primary.opacity(0.06),
+                lineWidth: 0.6
+            )
+        }
     }
 }
