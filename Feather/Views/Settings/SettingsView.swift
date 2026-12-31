@@ -46,31 +46,46 @@ struct SettingsView: View {
     )
 
     var body: some View {
+
         NBNavigationView("") {
+
             GeometryReader { geometry in
 
                 ScrollView(showsIndicators: false) {
 
-                    VStack(alignment: .trailing, spacing: 25) {
+                    VStack(
+                        alignment: .trailing,
+                        spacing: 17
+                    ) {
 
                         // MARK: - Title
 
                         Text("Cài Đặt")
-                            .font(.system(size: 27, weight: .bold))
+                            .font(
+                                .system(
+                                    size: 27,
+                                    weight: .bold
+                                )
+                            )
                             .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .trailing
+                            )
 
-                        // MARK: - Main settings icons
+                        // MARK: - Main Icons
 
-                        HStack(spacing: 9) {
-                            Spacer(minLength: 0)
+                        HStack(spacing: 8) {
 
                             NavigationLink(
                                 destination: AboutView()
                             ) {
-                                FRAppIconView(size: 25)
-                                    .frame(width: 52, height: 52)
-                                    .dropletGlass(radius: 18)
+                                FRAppIconView(size: 23)
+                                    .frame(
+                                        width: 48,
+                                        height: 48
+                                    )
+                                    .dropletGlass(radius: 16)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Giới Thiệu SignZ")
@@ -79,8 +94,7 @@ struct SettingsView: View {
                                 destination: AppearanceView()
                             ) {
                                 settingsIcon(
-                                    "paintbrush.pointed",
-                                    size: 21
+                                    "paintbrush.pointed"
                                 )
                             }
                             .buttonStyle(.plain)
@@ -91,10 +105,7 @@ struct SettingsView: View {
                                     currentIcon: $_currentIcon
                                 )
                             ) {
-                                settingsIcon(
-                                    "app.badge",
-                                    size: 21
-                                )
+                                settingsIcon("app.badge")
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Icon Ứng Dụng")
@@ -102,25 +113,33 @@ struct SettingsView: View {
                             NavigationLink(
                                 destination: DeviceUDIDView()
                             ) {
-                                settingsIcon(
-                                    "iphone.gen3",
-                                    size: 21
-                                )
+                                settingsIcon("iphone.gen3")
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("UDID Thiết Bị")
                         }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .frame(
+                            maxWidth: .infinity,
+                            alignment: .trailing
+                        )
 
                         // MARK: - Certificates
 
-                        VStack(alignment: .trailing, spacing: 10) {
+                        VStack(
+                            alignment: .trailing,
+                            spacing: 7
+                        ) {
 
                             Text("Chứng Chỉ")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(
+                                    .system(
+                                        size: 16,
+                                        weight: .bold
+                                    )
+                                )
                                 .foregroundStyle(.primary)
 
-                            HStack(spacing: 5) {
+                            HStack(spacing: 7) {
 
                                 if let cert = selectedCertificate {
 
@@ -130,44 +149,68 @@ struct SettingsView: View {
                                 } else {
 
                                     Text("Chưa Có Chứng Chỉ")
-                                        .font(.system(size: 11))
+                                        .font(
+                                            .system(
+                                                size: 12,
+                                                weight: .medium
+                                            )
+                                        )
                                         .foregroundStyle(.secondary)
-                                        .frame(maxWidth: .infinity)
+                                        .frame(
+                                            maxWidth: .infinity,
+                                            alignment: .leading
+                                        )
                                 }
 
                                 NavigationLink(
                                     destination: CertificatesView()
                                 ) {
-                                    Image(systemName: "checkmark.seal")
-                                        .font(.system(size: 19, weight: .medium))
-                                        .foregroundStyle(blue)
-                                        .frame(width: 43, height: 43)
-                                        .dropletGlass(radius: 15)
+
+                                    Image(
+                                        systemName: "checkmark.seal"
+                                    )
+                                    .font(
+                                        .system(
+                                            size: 21,
+                                            weight: .medium
+                                        )
+                                    )
+                                    .foregroundStyle(blue)
+                                    .frame(
+                                        width: 48,
+                                        height: 48
+                                    )
+                                    .dropletGlass(radius: 16)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Quản Lý Chứng Chỉ")
                             }
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 5)
-                            .dropletGlass(radius: 19)
+                            .padding(5)
+                            .dropletGlass(radius: 20)
                         }
 
                         // MARK: - Features
 
-                        VStack(alignment: .trailing, spacing: 11) {
+                        VStack(
+                            alignment: .trailing,
+                            spacing: 7
+                        ) {
 
                             Text("Tính Năng")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(
+                                    .system(
+                                        size: 16,
+                                        weight: .bold
+                                    )
+                                )
                                 .foregroundStyle(.primary)
 
-                            HStack(spacing: 9) {
-
-                                Spacer(minLength: 0)
+                            HStack(spacing: 8) {
 
                                 NavigationLink(
                                     destination: ConfigurationView()
                                 ) {
-                                    settingsIcon("signature", size: 21)
+                                    settingsIcon("signature")
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Tùy Chọn Ký")
@@ -175,7 +218,7 @@ struct SettingsView: View {
                                 NavigationLink(
                                     destination: ArchiveView()
                                 ) {
-                                    settingsIcon("archivebox", size: 21)
+                                    settingsIcon("archivebox")
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Lưu Trữ Và Nén")
@@ -183,10 +226,7 @@ struct SettingsView: View {
                                 NavigationLink(
                                     destination: InstallationView()
                                 ) {
-                                    settingsIcon(
-                                        "arrow.down.circle",
-                                        size: 21
-                                    )
+                                    settingsIcon("arrow.down.circle")
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Cài Đặt Ứng Dụng")
@@ -196,7 +236,6 @@ struct SettingsView: View {
                                 ) {
                                     settingsIcon(
                                         "trash",
-                                        size: 21,
                                         color: .red
                                     )
                                 }
@@ -204,14 +243,15 @@ struct SettingsView: View {
                                 .accessibilityLabel("Đặt Lại")
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
 
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 18)
-                    .padding(.bottom, 35)
+                    .padding(.top, 12)
+                    .padding(.bottom, 25)
                     .frame(
-                        maxWidth: min(geometry.size.width, 370),
+                        width: min(
+                            max(geometry.size.width - 28, 0),
+                            370
+                        ),
                         alignment: .trailing
                     )
                     .frame(
@@ -226,25 +266,38 @@ struct SettingsView: View {
         .background(Color.clear)
     }
 
-    // MARK: - Glass Icon
+    // MARK: - Compact Glass Icon
 
     @ViewBuilder
     private func settingsIcon(
         _ name: String,
-        size: CGFloat,
         color: Color? = nil
     ) -> some View {
 
         Image(systemName: name)
-            .font(.system(size: size, weight: .medium))
+            .font(
+                .system(
+                    size: 20,
+                    weight: .medium
+                )
+            )
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(color ?? blue)
-            .frame(width: 52, height: 52)
-            .dropletGlass(radius: 18)
+            .frame(
+                width: 48,
+                height: 48
+            )
+            .dropletGlass(radius: 16)
+            .contentShape(
+                RoundedRectangle(
+                    cornerRadius: 16,
+                    style: .continuous
+                )
+            )
     }
 }
 
-// MARK: - Droplet Liquid Glass
+// MARK: - Liquid Glass
 
 private struct SignZDropletGlassModifier: ViewModifier {
 
@@ -267,6 +320,7 @@ private struct SignZDropletGlassModifier: ViewModifier {
 
             content
                 .background {
+
                     RoundedRectangle(
                         cornerRadius: radius,
                         style: .continuous
@@ -274,6 +328,7 @@ private struct SignZDropletGlassModifier: ViewModifier {
                     .fill(.ultraThinMaterial)
                 }
                 .overlay {
+
                     RoundedRectangle(
                         cornerRadius: radius,
                         style: .continuous
@@ -284,7 +339,7 @@ private struct SignZDropletGlassModifier: ViewModifier {
                     )
                 }
                 .shadow(
-                    color: .black.opacity(0.07),
+                    color: .black.opacity(0.06),
                     radius: 5,
                     x: 0,
                     y: 3
@@ -295,9 +350,14 @@ private struct SignZDropletGlassModifier: ViewModifier {
 
 private extension View {
 
-    func dropletGlass(radius: CGFloat = 18) -> some View {
+    func dropletGlass(
+        radius: CGFloat = 16
+    ) -> some View {
+
         modifier(
-            SignZDropletGlassModifier(radius: radius)
+            SignZDropletGlassModifier(
+                radius: radius
+            )
         )
     }
 }
