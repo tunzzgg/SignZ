@@ -1,91 +1,159 @@
+
 //
 //  AppearanceTintColorView.swift
-//  Feather
-//
-//  Compact theme selector for SignZ.
+//  SignZ
 //
 
 import SwiftUI
 import UIKit
 
 struct AppearanceTintColorView: View {
-    @AppStorage("Feather.userTintColor")
-    private var _selectedColorHex: String = "#848ef9"
 
-    private let _tintOptions: [(name: String, hex: String)] = [
-        ("Default", "#848ef9"),
+    @AppStorage("Feather.userTintColor")
+    private var _selectedColorHex: String = "#1F63EB"
+
+    private let themes: [(name: String, hex: String)] = [
+        ("Default", "#848EF9"),
         ("V2", "#B496DC"),
-        ("Berry", "#ff7a83"),
+        ("Berry", "#EF858A"),
         ("Cool Blue", "#4161F1"),
-        ("Fuchsia", "#FF00FF"),
+        ("Fuchsia", "#D946EF"),
         ("Protokolle", "#4CD964"),
         ("Aidoku", "#FF2D55"),
         ("Clock", "#FF9500"),
-        ("Peculiar", "#4860e8"),
+        ("Peculiar", "#4860E8"),
         ("Very Peculiar", "#5394F7"),
-        ("Emily", "#e18aab")
+        ("Emily", "#E18AAB")
     ]
 
+    private let blue = Color(
+        red: 0.12,
+        green: 0.39,
+        blue: 0.92
+    )
+
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHGrid(
-                rows: [GridItem(.fixed(76))],
-                spacing: 8
-            ) {
-                ForEach(_tintOptions, id: \.hex) { option in
-                    let color = Color(hex: option.hex)
-                    let isSelected = _selectedColorHex == option.hex
 
-                    VStack(spacing: 6) {
-                        Circle()
-                            .fill(color)
-                            .frame(width: 25, height: 25)
-                            .overlay {
-                                Circle()
-                                    .strokeBorder(
-                                        Color.black.opacity(0.25),
-                                        lineWidth: 1.5
-                                    )
-                            }
+        ScrollView(.vertical, showsIndicators: true) {
 
-                        Text(option.name)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                    .frame(width: 88, height: 76)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground))
-                    .clipShape(
-                        RoundedRectangle(
-                            cornerRadius: 20,
-                            style: .continuous
-                        )
-                    )
-                    .overlay {
-                        RoundedRectangle(
-                            cornerRadius: 20,
-                            style: .continuous
-                        )
-                        .strokeBorder(
-                            isSelected ? color : .clear,
-                            lineWidth: 2
-                        )
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        _selectedColorHex = option.hex
-                    }
-                    .accessibilityLabel(Text(option.name))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+            LazyVStack(spacing: 5) {
+
+                ForEach(themes, id: \.hex) { theme in
+
+                    themeRow(theme)
                 }
             }
-            .padding(.vertical, 2)
+            .padding(5)
         }
-        .frame(height: 80)
+        .frame(maxWidth: .infinity)
+        .frame(height: 220)
+        .background(Color.clear)
         .onChange(of: _selectedColorHex) { value in
-            UIApplication.topViewController()?.view.window?.tintColor =
-                UIColor(Color(hex: value))
+
+            UIApplication.topViewController()?
+                .view.window?
+                .tintColor = UIColor(Color(hex: value))
         }
+    }
+
+    // MARK: Theme Row
+
+    private func themeRow(
+        _ theme: (name: String, hex: String)
+    ) -> some View {
+
+        let color = Color(hex: theme.hex)
+        let isSelected =
+            _selectedColorHex.uppercased() == theme.hex.uppercased()
+
+        return Button {
+
+            withAnimation(
+                .spring(
+                    response: 0.32,
+                    dampingFraction: 0.76
+                )
+            ) {
+
+                _selectedColorHex = theme.hex
+            }
+
+        } label: {
+
+            HStack(spacing: 11) {
+
+                Circle()
+                    .fill(color)
+                    .frame(width: 19, height: 19)
+                    .overlay {
+
+                        Circle()
+                            .strokeBorder(
+                                Color.primary.opacity(0.16),
+                                lineWidth: 1
+                            )
+                    }
+
+                Text(theme.name)
+                    .font(
+                        .system(
+                            size: 12,
+                            weight: isSelected ? .semibold : .medium
+                        )
+                    )
+                    .foregroundStyle(.primary)
+
+                Spacer()
+
+                if isSelected {
+
+                    Image(systemName: "checkmark")
+                        .font(
+                            .system(
+                                size: 12,
+                                weight: .bold
+                            )
+                        )
+                        .foregroundStyle(blue)
+                        .transition(
+                            .scale.combined(with: .opacity)
+                        )
+                }
+            }
+            .padding(.horizontal, 11)
+            .frame(height: 37)
+            .background {
+
+                if isSelected {
+
+                    RoundedRectangle(
+                        cornerRadius: 12,
+                        style: .continuous
+                    )
+                    .fill(blue.opacity(0.09))
+                }
+            }
+            .overlay {
+
+                RoundedRectangle(
+                    cornerRadius: 12,
+                    style: .continuous
+                )
+                .strokeBorder(
+                    isSelected
+                        ? blue.opacity(0.45)
+                        : Color.primary.opacity(0.07),
+                    lineWidth: isSelected ? 1 : 0.5
+                )
+            }
+            .contentShape(
+                RoundedRectangle(cornerRadius: 12)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.name)
+        .accessibilityAddTraits(
+            isSelected ? .isSelected : []
+        )
     }
 }
