@@ -211,7 +211,7 @@ private struct SignZGlassModifier<S: Shape>: ViewModifier {
             content
                 .background(.ultraThinMaterial, in: shape)
                 .overlay {
-                    shape.strokeBorder(
+                    shape.stroke(
                         Color.primary.opacity(0.12),
                         lineWidth: 0.7
                     )
