@@ -30,9 +30,6 @@ struct SettingsView: View {
     )
     private var _certificates: FetchedResults<CertificatePair>
 
-    @Environment(\.colorScheme)
-    private var colorScheme
-
     private var selectedCertificate: CertificatePair? {
         guard _storedSelectedCert >= 0,
               _storedSelectedCert < _certificates.count else {
@@ -42,283 +39,265 @@ struct SettingsView: View {
         return _certificates[_storedSelectedCert]
     }
 
+    private let blue = Color(
+        red: 0.12,
+        green: 0.39,
+        blue: 0.92
+    )
+
     var body: some View {
+        NBNavigationView("") {
+            GeometryReader { geometry in
 
-        NBNavigationView(.localized("Cài Đặt")) {
+                ScrollView(showsIndicators: false) {
 
-            ScrollView(showsIndicators: false) {
+                    VStack(alignment: .trailing, spacing: 25) {
 
-                VStack(alignment: .trailing, spacing: 17) {
+                        // MARK: - Title
 
-                    // MARK: Title
+                        Text("Cài Đặt")
+                            .font(.system(size: 27, weight: .bold))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
 
-                    Text(.localized("Cài Đặt"))
-                        .font(.system(size: 25, weight: .bold))
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.top, 8)
-
-                    // MARK: General
-
-                    glassGroup {
+                        // MARK: - Main settings icons
 
                         HStack(spacing: 9) {
-
-                            aboutButton
-
-                            appearanceButton
-
-                            iconButton
-                        }
-
-                        HStack {
                             Spacer(minLength: 0)
-                            udidButton
+
+                            NavigationLink(
+                                destination: AboutView()
+                            ) {
+                                FRAppIconView(size: 25)
+                                    .frame(width: 52, height: 52)
+                                    .dropletGlass(radius: 18)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Giới Thiệu SignZ")
+
+                            NavigationLink(
+                                destination: AppearanceView()
+                            ) {
+                                settingsIcon(
+                                    "paintbrush.pointed",
+                                    size: 21
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Giao Diện")
+
+                            NavigationLink(
+                                destination: AppIconView(
+                                    currentIcon: $_currentIcon
+                                )
+                            ) {
+                                settingsIcon(
+                                    "app.badge",
+                                    size: 21
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Icon Ứng Dụng")
+
+                            NavigationLink(
+                                destination: DeviceUDIDView()
+                            ) {
+                                settingsIcon(
+                                    "iphone.gen3",
+                                    size: 21
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("UDID Thiết Bị")
                         }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+
+                        // MARK: - Certificates
+
+                        VStack(alignment: .trailing, spacing: 10) {
+
+                            Text("Chứng Chỉ")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(.primary)
+
+                            HStack(spacing: 5) {
+
+                                if let cert = selectedCertificate {
+
+                                    CertificatesCellView(cert: cert)
+                                        .frame(maxWidth: .infinity)
+
+                                } else {
+
+                                    Text("Chưa Có Chứng Chỉ")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity)
+                                }
+
+                                NavigationLink(
+                                    destination: CertificatesView()
+                                ) {
+                                    Image(systemName: "checkmark.seal")
+                                        .font(.system(size: 19, weight: .medium))
+                                        .foregroundStyle(blue)
+                                        .frame(width: 43, height: 43)
+                                        .dropletGlass(radius: 15)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Quản Lý Chứng Chỉ")
+                            }
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 5)
+                            .dropletGlass(radius: 19)
+                        }
+
+                        // MARK: - Features
+
+                        VStack(alignment: .trailing, spacing: 11) {
+
+                            Text("Tính Năng")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(.primary)
+
+                            HStack(spacing: 9) {
+
+                                Spacer(minLength: 0)
+
+                                NavigationLink(
+                                    destination: ConfigurationView()
+                                ) {
+                                    settingsIcon("signature", size: 21)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Tùy Chọn Ký")
+
+                                NavigationLink(
+                                    destination: ArchiveView()
+                                ) {
+                                    settingsIcon("archivebox", size: 21)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Lưu Trữ Và Nén")
+
+                                NavigationLink(
+                                    destination: InstallationView()
+                                ) {
+                                    settingsIcon(
+                                        "arrow.down.circle",
+                                        size: 21
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Cài Đặt Ứng Dụng")
+
+                                NavigationLink(
+                                    destination: ResetView()
+                                ) {
+                                    settingsIcon(
+                                        "trash",
+                                        size: 21,
+                                        color: .red
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Đặt Lại")
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+
                     }
-
-                    // MARK: Certificates
-
-                    sectionTitle("Chứng Chỉ")
-
-                    glassGroup {
-
-                        if let cert = selectedCertificate {
-
-                            CertificatesCellView(cert: cert)
-                                .font(.system(size: 10))
-                                .frame(maxWidth: .infinity)
-                        } else {
-
-                            Image(systemName: "shield.slash")
-                                .font(.system(size: 18))
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 38)
-                        }
-
-                        NavigationLink(
-                            destination: CertificatesView()
-                        ) {
-                            Image(systemName: "checkmark.seal")
-                                .font(.system(size: 18, weight: .medium))
-                                .foregroundStyle(Color.accentColor)
-                                .frame(width: 42, height: 42)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Chứng Chỉ")
-                    }
-
-                    // MARK: Features
-
-                    sectionTitle("Tính Năng")
-
-                    glassGroup {
-
-                        HStack(spacing: 9) {
-
-                            configurationButton
-
-                            archiveButton
-
-                            installationButton
-
-                            resetButton
-                        }
-                    }
-
-                    Spacer(minLength: 8)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 18)
+                    .padding(.bottom, 35)
+                    .frame(
+                        maxWidth: min(geometry.size.width, 370),
+                        alignment: .trailing
+                    )
+                    .frame(
+                        maxWidth: .infinity,
+                        alignment: .trailing
+                    )
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-                .padding(.bottom, 25)
+                .background(Color.clear)
             }
             .background(Color.clear)
-            .modifier(SignZTransparentSettingsBackground())
         }
         .background(Color.clear)
     }
 
-    // MARK: - Navigation Buttons
-
-    private var aboutButton: some View {
-        NavigationLink(destination: AboutView()) {
-            FRAppIconView(size: 19)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Giới Thiệu SignZ")
-    }
-
-    private var appearanceButton: some View {
-        NavigationLink(destination: AppearanceView()) {
-            Image(systemName: "paintbrush")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Giao Diện")
-    }
-
-    private var iconButton: some View {
-        NavigationLink(
-            destination: AppIconView(currentIcon: $_currentIcon)
-        ) {
-            Image(systemName: "app.badge")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Biểu Tượng Ứng Dụng")
-    }
-
-    private var udidButton: some View {
-        NavigationLink(destination: DeviceUDIDView()) {
-            Image(systemName: "iphone.gen3")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("UDID Thiết Bị")
-    }
-
-    private var configurationButton: some View {
-        NavigationLink(destination: ConfigurationView()) {
-            Image(systemName: "signature")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Tùy Chọn Ký")
-    }
-
-    private var archiveButton: some View {
-        NavigationLink(destination: ArchiveView()) {
-            Image(systemName: "archivebox")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Lưu Trữ Và Nén")
-    }
-
-    private var installationButton: some View {
-        NavigationLink(destination: InstallationView()) {
-            Image(systemName: "arrow.down.circle")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Cài Đặt Ứng Dụng")
-    }
-
-    private var resetButton: some View {
-        NavigationLink(destination: ResetView()) {
-            Image(systemName: "trash")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(.red)
-                .frame(width: 42, height: 42)
-                .modifier(SignZIconGlass())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Đặt Lại")
-    }
-
-    // MARK: - Glass Group
+    // MARK: - Glass Icon
 
     @ViewBuilder
-    private func glassGroup<Content: View>(
-        @ViewBuilder content: () -> Content
+    private func settingsIcon(
+        _ name: String,
+        size: CGFloat,
+        color: Color? = nil
     ) -> some View {
 
-        content()
-            .padding(5)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .background(Color.clear)
-    }
-
-    // MARK: - Section Title
-
-    private func sectionTitle(_ title: String) -> some View {
-
-        Text(.localized(title))
-            .font(.system(size: 15, weight: .semibold))
-            .frame(maxWidth: .infinity, alignment: .trailing)
+        Image(systemName: name)
+            .font(.system(size: size, weight: .medium))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(color ?? blue)
+            .frame(width: 52, height: 52)
+            .dropletGlass(radius: 18)
     }
 }
 
-// MARK: - Native Liquid Glass
+// MARK: - Droplet Liquid Glass
 
-private struct SignZIconGlass: ViewModifier {
+private struct SignZDropletGlassModifier: ViewModifier {
 
-    @Environment(\.colorScheme)
-    private var colorScheme
+    var radius: CGFloat
 
     func body(content: Content) -> some View {
 
-        Group {
+        if #available(iOS 26.0, *) {
 
-            if #available(iOS 26.0, *) {
-
-                content
-                    .glassEffect(
-                        .regular.interactive(),
-                        in: .rect(cornerRadius: 15)
+            content
+                .glassEffect(
+                    .regular,
+                    in: RoundedRectangle(
+                        cornerRadius: radius,
+                        style: .continuous
                     )
+                )
 
-            } else {
+        } else {
 
-                content
-                    .background {
-                        RoundedRectangle(
-                            cornerRadius: 15,
-                            style: .continuous
-                        )
-                        .fill(.ultraThinMaterial)
-                    }
-            }
-        }
-        .overlay {
-
-            RoundedRectangle(
-                cornerRadius: 15,
-                style: .continuous
-            )
-            .strokeBorder(
-                Color.primary.opacity(
-                    colorScheme == .dark ? 0.16 : 0.10
-                ),
-                lineWidth: 0.6
-            )
-            .allowsHitTesting(false)
+            content
+                .background {
+                    RoundedRectangle(
+                        cornerRadius: radius,
+                        style: .continuous
+                    )
+                    .fill(.ultraThinMaterial)
+                }
+                .overlay {
+                    RoundedRectangle(
+                        cornerRadius: radius,
+                        style: .continuous
+                    )
+                    .strokeBorder(
+                        Color.primary.opacity(0.13),
+                        lineWidth: 0.7
+                    )
+                }
+                .shadow(
+                    color: .black.opacity(0.07),
+                    radius: 5,
+                    x: 0,
+                    y: 3
+                )
         }
     }
 }
 
-// MARK: - Transparent Background
+private extension View {
 
-private struct SignZTransparentSettingsBackground: ViewModifier {
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-
-        if #available(iOS 16.0, *) {
-            content
-                .scrollContentBackground(.hidden)
-        } else {
-            content
-        }
+    func dropletGlass(radius: CGFloat = 18) -> some View {
+        modifier(
+            SignZDropletGlassModifier(radius: radius)
+        )
     }
 }
