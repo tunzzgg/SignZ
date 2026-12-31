@@ -10,7 +10,10 @@ import UIKit
 struct AppearanceTintColorView: View {
 
     @AppStorage("Feather.userTintColor")
-    private var _selectedColorHex: String = "#1F63EB"
+    private var _selectedColorHex = "#1F63EB"
+
+    @State private var showInfo = false
+    @State private var selectedInfo = ""
 
     private let themes: [(name: String, hex: String)] = [
         ("Default", "#848EF9"),
@@ -36,17 +39,17 @@ struct AppearanceTintColorView: View {
 
         ScrollView(.vertical, showsIndicators: true) {
 
-            LazyVStack(spacing: 2) {
+            LazyVStack(spacing: 3) {
 
                 ForEach(themes, id: \.hex) { theme in
 
                     themeRow(theme)
                 }
             }
-            .padding(3)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 4)
         }
-        .frame(width: 235)
-        .frame(height: 188)
+        .frame(maxWidth: .infinity)
         .background(Color.clear)
         .onChange(of: _selectedColorHex) { value in
 
@@ -54,9 +57,17 @@ struct AppearanceTintColorView: View {
                 .view.window?
                 .tintColor = UIColor(Color(hex: value))
         }
+        .alert("Chủ đề", isPresented: $showInfo) {
+
+            Button("Đóng", role: .cancel) { }
+
+        } message: {
+
+            Text(selectedInfo)
+        }
     }
 
-    // MARK: Theme Row
+    // MARK: - Theme Row
 
     private func themeRow(
         _ theme: (name: String, hex: String)
@@ -67,85 +78,86 @@ struct AppearanceTintColorView: View {
         let isSelected =
             _selectedColorHex.uppercased() == theme.hex.uppercased()
 
-        return HStack(spacing: 5) {
+        return Button {
 
-            // Select color
+            withAnimation(
+                .spring(
+                    response: 0.28,
+                    dampingFraction: 0.76
+                )
+            ) {
 
-            Button {
-
-                withAnimation(
-                    .spring(
-                        response: 0.30,
-                        dampingFraction: 0.76
-                    )
-                ) {
-                    _selectedColorHex = theme.hex
-                }
-
-            } label: {
-
-                HStack(spacing: 7) {
-
-                    Circle()
-                        .fill(color)
-                        .frame(width: 18, height: 18)
-                        .overlay {
-
-                            Circle()
-                                .strokeBorder(
-                                    Color.primary.opacity(0.16),
-                                    lineWidth: 1
-                                )
-                        }
-
-                    if isSelected {
-
-                        Image(systemName: "checkmark")
-                            .font(
-                                .system(size: 10, weight: .bold)
-                            )
-                            .foregroundStyle(blue)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 29)
-                .contentShape(Rectangle())
+                _selectedColorHex = theme.hex
             }
-            .buttonStyle(.plain)
 
-            // Information
+        } label: {
 
-            SignZInfoButton(
-                title: theme.name,
-                message: "Chủ đề màu \(theme.name). Chạm vào chấm màu để áp dụng chủ đề này cho giao diện SignZ."
-            )
-        }
-        .padding(.horizontal, 7)
-        .frame(height: 31)
-        .frame(maxWidth: .infinity)
-        .background {
+            HStack(spacing: 5) {
 
-            if isSelected {
+                Circle()
+                    .fill(color)
+                    .frame(width: 19, height: 19)
+                    .overlay {
+
+                        Circle()
+                            .strokeBorder(
+                                Color.primary.opacity(0.16),
+                                lineWidth: 1
+                            )
+                    }
+
+                Spacer(minLength: 0)
+
+                Button {
+
+                    selectedInfo = theme.name
+                    showInfo = true
+
+                } label: {
+
+                    Image(systemName: "exclamationmark.circle")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(blue)
+                        .frame(width: 27, height: 30)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 9)
+            .frame(height: 34)
+            .frame(maxWidth: .infinity)
+            .background {
 
                 RoundedRectangle(
-                    cornerRadius: 10,
+                    cornerRadius: 11,
                     style: .continuous
                 )
-                .fill(blue.opacity(0.07))
+                .fill(
+                    isSelected
+                        ? blue.opacity(0.08)
+                        : Color.clear
+                )
             }
-        }
-        .overlay {
+            .overlay {
 
-            RoundedRectangle(
-                cornerRadius: 10,
-                style: .continuous
-            )
-            .strokeBorder(
-                isSelected
-                    ? blue.opacity(0.35)
-                    : Color.primary.opacity(0.06),
-                lineWidth: 0.6
+                RoundedRectangle(
+                    cornerRadius: 11,
+                    style: .continuous
+                )
+                .strokeBorder(
+                    isSelected
+                        ? blue.opacity(0.4)
+                        : Color.primary.opacity(0.07),
+                    lineWidth: isSelected ? 0.9 : 0.5
+                )
+            }
+            .contentShape(
+                RoundedRectangle(cornerRadius: 11)
             )
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.name)
+        .accessibilityAddTraits(
+            isSelected ? .isSelected : []
+        )
     }
 }
