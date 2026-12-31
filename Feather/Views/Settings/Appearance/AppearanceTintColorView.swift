@@ -10,9 +10,9 @@ import UIKit
 struct AppearanceTintColorView: View {
 
     @AppStorage("Feather.userTintColor")
-    private var selectedColorHex: String = "#1F63EB"
+    private var selectedColorHex = "#1F63EB"
 
-    @State private var showingInfo = false
+    @State private var showInfo = false
     @State private var infoName = ""
     @State private var infoHex = ""
 
@@ -47,37 +47,38 @@ struct AppearanceTintColorView: View {
 
         ScrollView(.vertical, showsIndicators: false) {
 
-            VStack(spacing: 5) {
+            LazyVStack(spacing: 5) {
 
                 ForEach(themes) { theme in
                     themeRow(theme)
                 }
             }
-            .padding(5)
+            .padding(6)
         }
-        .frame(width: 124, height: 214)
+        // Khung chỉ ôm sát nội dung
+        .frame(width: 112, height: 174)
         .background {
 
             RoundedRectangle(
-                cornerRadius: 24,
+                cornerRadius: 21,
                 style: .continuous
             )
             .fill(.ultraThinMaterial)
             .overlay {
 
                 RoundedRectangle(
-                    cornerRadius: 24,
+                    cornerRadius: 21,
                     style: .continuous
                 )
                 .strokeBorder(
                     Color.primary.opacity(0.13),
-                    lineWidth: 0.8
+                    lineWidth: 0.7
                 )
             }
             .shadow(
-                color: .black.opacity(0.06),
-                radius: 14,
-                y: 7
+                color: .black.opacity(0.045),
+                radius: 10,
+                y: 5
             )
         }
         .onChange(of: selectedColorHex) { value in
@@ -86,7 +87,7 @@ struct AppearanceTintColorView: View {
                 .view.window?
                 .tintColor = UIColor(Color(hex: value))
         }
-        .alert(infoName, isPresented: $showingInfo) {
+        .alert(infoName, isPresented: $showInfo) {
 
             Button("Đóng", role: .cancel) { }
 
@@ -106,7 +107,7 @@ struct AppearanceTintColorView: View {
             selectedColorHex.uppercased() ==
             theme.hex.uppercased()
 
-        return HStack(spacing: 9) {
+        return HStack(spacing: 8) {
 
             Button {
 
@@ -139,35 +140,36 @@ struct AppearanceTintColorView: View {
 
                 infoName = theme.name
                 infoHex = theme.hex
-                showingInfo = true
+                showInfo = true
 
             } label: {
 
                 Image(systemName: "exclamationmark.circle")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(
+                        .system(size: 17, weight: .semibold)
+                    )
                     .foregroundStyle(blue)
                     .frame(width: 22, height: 30)
             }
             .buttonStyle(.plain)
         }
-        .frame(width: 96, height: 37)
-        .padding(.horizontal, 5)
+        .frame(width: 94, height: 37)
         .background {
 
             RoundedRectangle(
-                cornerRadius: 13,
+                cornerRadius: 12,
                 style: .continuous
             )
             .fill(
                 isSelected
-                    ? blue.opacity(0.09)
+                    ? blue.opacity(0.08)
                     : Color.primary.opacity(0.015)
             )
         }
         .overlay {
 
             RoundedRectangle(
-                cornerRadius: 13,
+                cornerRadius: 12,
                 style: .continuous
             )
             .strokeBorder(
