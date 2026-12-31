@@ -15,16 +15,16 @@ struct AppearanceView: View {
         UIUserInterfaceStyle.unspecified.rawValue
 
     @AppStorage("Feather.shouldTintIcons")
-    private var _shouldTintIcons: Bool = false
+    private var _shouldTintIcons = false
 
     @AppStorage("Feather.shouldChangeIconsBasedOffStyle")
-    private var _shouldChangeIconsBasedOffStyle: Bool = false
+    private var _shouldChangeIconsBasedOffStyle = false
 
     @AppStorage("Feather.storeCellAppearance")
-    private var _storeCellAppearance: Int = 0
+    private var _storeCellAppearance = 0
 
     @AppStorage("Feather.userTintColor")
-    private var _selectedColorHex: String = "#1F63EB"
+    private var _selectedColorHex = "#1F63EB"
 
     private let blue = Color(
         red: 0.12,
@@ -83,6 +83,7 @@ struct AppearanceView: View {
     }
 
     private func changeAppearanceMode() {
+
         let nextMode: Int
 
         switch _userIntefacerStyle {
@@ -96,7 +97,7 @@ struct AppearanceView: View {
             nextMode = UIUserInterfaceStyle.unspecified.rawValue
         }
 
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
+        withAnimation(.easeInOut(duration: 0.25)) {
             _userIntefacerStyle = nextMode
         }
 
@@ -104,6 +105,7 @@ struct AppearanceView: View {
     }
 
     private func applyAppearanceMode(_ value: Int) {
+
         guard let style = UIUserInterfaceStyle(rawValue: value) else {
             return
         }
@@ -123,12 +125,12 @@ struct AppearanceView: View {
 
                 ScrollView(showsIndicators: false) {
 
-                    VStack(alignment: .trailing, spacing: 23) {
+                    VStack(alignment: .trailing, spacing: 17) {
 
                         // MARK: Title
 
                         Text("Giao Diện")
-                            .font(.system(size: 27, weight: .bold))
+                            .font(.system(size: 23, weight: .bold))
                             .foregroundStyle(.primary)
                             .frame(
                                 maxWidth: .infinity,
@@ -137,9 +139,7 @@ struct AppearanceView: View {
 
                         // MARK: Appearance Mode
 
-                        HStack(spacing: 10) {
-
-                            Spacer(minLength: 0)
+                        HStack(spacing: 9) {
 
                             Text(currentModeName)
                                 .font(.system(size: 11, weight: .medium))
@@ -150,43 +150,38 @@ struct AppearanceView: View {
                             } label: {
 
                                 Image(systemName: currentModeIcon)
-                                    .font(
-                                        .system(size: 21, weight: .semibold)
-                                    )
+                                    .font(.system(size: 19, weight: .semibold))
                                     .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(blue)
-                                    .frame(width: 48, height: 48)
-                                    .dropletGlass(radius: 17)
-                                    .modifier(
-                                        SignZSymbolReplaceTransition()
-                                    )
+                                    .frame(width: 43, height: 43)
+                                    .dropletGlass(radius: 15)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(
-                                "Chuyển chế độ giao diện, hiện tại \(currentModeName)"
+                                "Chuyển chế độ giao diện: \(currentModeName)"
                             )
                         }
 
                         // MARK: Theme
 
-                        VStack(alignment: .trailing, spacing: 10) {
+                        VStack(alignment: .trailing, spacing: 8) {
 
                             sectionTitle("Chủ Đề")
 
                             AppearanceTintColorView()
+                                .frame(height: 95)
                                 .frame(maxWidth: .infinity)
-                                .padding(9)
-                                .dropletGlass(radius: 20)
+                                .dropletGlass(radius: 19)
                         }
 
                         // MARK: Custom Color
 
-                        HStack(spacing: 10) {
+                        HStack(spacing: 8) {
 
                             Spacer(minLength: 0)
 
                             Text("Màu Chủ Đề")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(.primary)
 
                             ColorPicker(
@@ -195,17 +190,17 @@ struct AppearanceView: View {
                                 supportsOpacity: false
                             )
                             .labelsHidden()
-                            .scaleEffect(0.85)
-                            .frame(width: 43, height: 43)
-                            .dropletGlass(radius: 15)
+                            .scaleEffect(0.78)
+                            .frame(width: 38, height: 38)
+                            .dropletGlass(radius: 13)
                         }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .dropletGlass(radius: 19)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .dropletGlass(radius: 17)
 
                         // MARK: Library
 
-                        VStack(alignment: .trailing, spacing: 10) {
+                        VStack(alignment: .trailing, spacing: 8) {
 
                             sectionTitle("Thư Viện")
 
@@ -228,14 +223,14 @@ struct AppearanceView: View {
                                     )
                                 }
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 5)
-                            .dropletGlass(radius: 20)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .dropletGlass(radius: 18)
                         }
 
                         // MARK: Sources
 
-                        VStack(alignment: .trailing, spacing: 10) {
+                        VStack(alignment: .trailing, spacing: 8) {
 
                             sectionTitle("Nguồn")
 
@@ -249,23 +244,32 @@ struct AppearanceView: View {
                                     ) { index in
 
                                         Button {
+
                                             _storeCellAppearance = index
+
                                         } label: {
 
                                             if _storeCellAppearance == index {
+
                                                 Label(
                                                     storeMethods[index].name,
                                                     systemImage: "checkmark"
                                                 )
+
                                             } else {
-                                                Text(storeMethods[index].name)
+
+                                                Text(
+                                                    storeMethods[index].name
+                                                )
                                             }
                                         }
                                     }
 
                                 } label: {
 
-                                    HStack(spacing: 10) {
+                                    HStack(spacing: 8) {
+
+                                        Spacer(minLength: 0)
 
                                         VStack(
                                             alignment: .trailing,
@@ -273,47 +277,35 @@ struct AppearanceView: View {
                                         ) {
 
                                             Text(
-                                                storeMethods[
-                                                    min(
-                                                        max(_storeCellAppearance, 0),
-                                                        storeMethods.count - 1
-                                                    )
-                                                ].name
+                                                selectedStoreMethod.name
                                             )
                                             .font(
                                                 .system(
-                                                    size: 13,
+                                                    size: 12,
                                                     weight: .semibold
                                                 )
                                             )
                                             .foregroundStyle(.primary)
 
                                             Text(
-                                                storeMethods[
-                                                    min(
-                                                        max(_storeCellAppearance, 0),
-                                                        storeMethods.count - 1
-                                                    )
-                                                ].desc
+                                                selectedStoreMethod.desc
                                             )
-                                            .font(.system(size: 10))
+                                            .font(.system(size: 9))
                                             .foregroundStyle(.secondary)
                                             .multilineTextAlignment(.trailing)
                                             .lineLimit(2)
                                         }
 
-                                        Spacer(minLength: 4)
-
                                         Image(systemName: "chevron.down")
                                             .font(
                                                 .system(
-                                                    size: 11,
+                                                    size: 10,
                                                     weight: .semibold
                                                 )
                                             )
                                             .foregroundStyle(blue)
                                     }
-                                    .padding(12)
+                                    .padding(11)
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -332,8 +324,8 @@ struct AppearanceView: View {
                                         Text("Mô Tả Chi Tiết")
                                             .font(
                                                 .system(
-                                                    size: 12,
-                                                    weight: .medium
+                                                    size: 11,
+                                                    weight: .semibold
                                                 )
                                             )
                                             .foregroundStyle(.primary)
@@ -341,20 +333,21 @@ struct AppearanceView: View {
                                         Text(
                                             "Thêm mô tả bản địa hóa của ứng dụng."
                                         )
-                                        .font(.system(size: 10))
+                                        .font(.system(size: 9))
                                         .foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.trailing)
                                     }
                                 }
-                                .padding(12)
+                                .padding(11)
                             }
-                            .dropletGlass(radius: 20)
+                            .dropletGlass(radius: 18)
                         }
                     }
                     .padding(.horizontal, 12)
-                    .padding(.top, 15)
-                    .padding(.bottom, 30)
+                    .padding(.top, 12)
+                    .padding(.bottom, 25)
                     .frame(
-                        maxWidth: min(geometry.size.width, 370),
+                        maxWidth: min(geometry.size.width, 330),
                         alignment: .trailing
                     )
                     .frame(
@@ -372,14 +365,29 @@ struct AppearanceView: View {
         }
     }
 
+    // MARK: - Selected Store Method
+
+    private var selectedStoreMethod: (name: String, desc: String) {
+
+        let index = min(
+            max(_storeCellAppearance, 0),
+            storeMethods.count - 1
+        )
+
+        return storeMethods[index]
+    }
+
     // MARK: - Components
 
     private func sectionTitle(_ title: String) -> some View {
 
         Text(title)
-            .font(.system(size: 16, weight: .bold))
+            .font(.system(size: 15, weight: .bold))
             .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(
+                maxWidth: .infinity,
+                alignment: .trailing
+            )
     }
 
     private func compactToggle(
@@ -393,50 +401,30 @@ struct AppearanceView: View {
             Spacer(minLength: 0)
 
             Text(title)
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.7)
 
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(blue)
-                .frame(width: 20)
+                .frame(width: 19)
 
             Toggle("", isOn: value)
                 .labelsHidden()
-                .scaleEffect(0.78, anchor: .trailing)
-                .frame(width: 47)
+                .scaleEffect(0.72, anchor: .trailing)
+                .frame(width: 43)
         }
-        .frame(minHeight: 40)
+        .frame(minHeight: 36)
     }
 
     private func glassDivider() -> some View {
 
         Rectangle()
-            .fill(Color.primary.opacity(0.09))
+            .fill(Color.primary.opacity(0.10))
             .frame(height: 0.5)
             .padding(.horizontal, 7)
-    }
-}
-
-// MARK: - iOS Symbol Transition Compatibility
-
-private struct SignZSymbolReplaceTransition: ViewModifier {
-
-    func body(content: Content) -> some View {
-
-        if #available(iOS 17.0, *) {
-
-            content
-                .contentTransition(
-                    .symbolEffect(.replace)
-                )
-
-        } else {
-
-            content
-        }
     }
 }
 
@@ -448,40 +436,39 @@ private struct SignZAppearanceGlass: ViewModifier {
 
     func body(content: Content) -> some View {
 
+        let shape = RoundedRectangle(
+            cornerRadius: radius,
+            style: .continuous
+        )
+
         if #available(iOS 26.0, *) {
 
             content
+                .background(Color.clear)
                 .glassEffect(
                     .regular,
-                    in: RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
+                    in: shape
                 )
 
         } else {
 
             content
                 .background {
-                    RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
-                    .fill(.ultraThinMaterial)
+                    shape
+                        .fill(.ultraThinMaterial)
                 }
                 .overlay {
-                    RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
-                    .strokeBorder(
-                        Color.primary.opacity(0.13),
-                        lineWidth: 0.7
-                    )
+                    shape
+                        .strokeBorder(
+                            Color.primary.opacity(0.12),
+                            lineWidth: 0.7
+                        )
                 }
         }
     }
 }
+
+// MARK: - View Extension
 
 private extension View {
 
