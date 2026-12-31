@@ -47,10 +47,8 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.light.rawValue:
             return "sun.max.fill"
-
         case UIUserInterfaceStyle.dark.rawValue:
             return "moon.stars.fill"
-
         default:
             return "circle.lefthalf.filled"
         }
@@ -60,10 +58,8 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.light.rawValue:
             return "Chế độ sáng"
-
         case UIUserInterfaceStyle.dark.rawValue:
             return "Chế độ tối"
-
         default:
             return "Mặc định"
         }
@@ -87,10 +83,8 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.unspecified.rawValue:
             nextMode = UIUserInterfaceStyle.light.rawValue
-
         case UIUserInterfaceStyle.light.rawValue:
             nextMode = UIUserInterfaceStyle.dark.rawValue
-
         default:
             nextMode = UIUserInterfaceStyle.unspecified.rawValue
         }
@@ -107,9 +101,7 @@ struct AppearanceView: View {
     private func applyAppearanceMode(_ value: Int) {
 
         guard let style = UIUserInterfaceStyle(rawValue: value)
-        else {
-            return
-        }
+        else { return }
 
         UIApplication.topViewController()?
             .view.window?
@@ -126,10 +118,20 @@ struct AppearanceView: View {
 
                     VStack(
                         alignment: .trailing,
-                        spacing: 15
+                        spacing: 13
                     ) {
 
-                        // Appearance Mode
+                        // MARK: Title
+
+                        Text("Giao Diện")
+                            .font(.system(size: 27, weight: .bold))
+                            .foregroundStyle(.primary)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .trailing
+                            )
+
+                        // MARK: Appearance Mode
 
                         HStack(spacing: 7) {
 
@@ -140,9 +142,11 @@ struct AppearanceView: View {
                             } label: {
 
                                 Image(systemName: currentModeIcon)
-                                    .font(.system(size: 19, weight: .semibold))
+                                    .font(
+                                        .system(size: 19, weight: .semibold)
+                                    )
                                     .foregroundStyle(blue)
-                                    .frame(width: 40, height: 40)
+                                    .frame(width: 39, height: 39)
                                     .dropletGlass(radius: 14)
                             }
                             .buttonStyle(.plain)
@@ -153,20 +157,14 @@ struct AppearanceView: View {
                             )
                         }
 
-                        // Theme List
+                        // MARK: Theme
 
                         AppearanceTintColorView()
-                            .frame(
-                                width: min(
-                                    geometry.size.width - 30,
-                                    280
-                                ),
-                                alignment: .trailing
-                            )
+                            .frame(width: 235, alignment: .trailing)
 
-                        // Custom Color
+                        // MARK: Custom Color
 
-                        HStack(spacing: 8) {
+                        HStack(spacing: 7) {
 
                             Spacer(minLength: 0)
 
@@ -176,23 +174,22 @@ struct AppearanceView: View {
                                 supportsOpacity: false
                             )
                             .labelsHidden()
-                            .scaleEffect(0.82)
-                            .frame(width: 35, height: 35)
+                            .scaleEffect(0.78)
+                            .frame(width: 34, height: 34)
 
                             SignZInfoButton(
                                 title: "Màu chủ đề",
                                 message: "Chọn màu chủ đề tùy chỉnh cho giao diện SignZ."
                             )
                         }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 4)
+                        .frame(width: 235)
                         .dropletGlass(radius: 15)
 
-                        // Library
+                        // MARK: Library
 
-                        HStack(spacing: 12) {
-
-                            Spacer(minLength: 0)
+                        VStack(spacing: 2) {
 
                             compactIconToggle(
                                 icon: "app.badge",
@@ -203,6 +200,8 @@ struct AppearanceView: View {
 
                             if #available(iOS 18.2, *) {
 
+                                glassDivider()
+
                                 compactIconToggle(
                                     icon: "paintpalette",
                                     title: "Biểu tượng màu",
@@ -211,11 +210,12 @@ struct AppearanceView: View {
                                 )
                             }
                         }
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 8)
-                        .dropletGlass(radius: 17)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 5)
+                        .frame(width: 235)
+                        .dropletGlass(radius: 16)
 
-                        // Sources
+                        // MARK: Sources
 
                         HStack(spacing: 8) {
 
@@ -233,14 +233,11 @@ struct AppearanceView: View {
                                     } label: {
 
                                         if _storeCellAppearance == index {
-
                                             Label(
                                                 storeMethods[index].name,
                                                 systemImage: "checkmark"
                                             )
-
                                         } else {
-
                                             Text(storeMethods[index].name)
                                         }
                                     }
@@ -249,9 +246,11 @@ struct AppearanceView: View {
                             } label: {
 
                                 Image(systemName: "square.stack.3d.up")
-                                    .font(.system(size: 17, weight: .semibold))
+                                    .font(
+                                        .system(size: 17, weight: .semibold)
+                                    )
                                     .foregroundStyle(blue)
-                                    .frame(width: 37, height: 37)
+                                    .frame(width: 32, height: 32)
                                     .contentShape(Rectangle())
                             }
 
@@ -260,17 +259,14 @@ struct AppearanceView: View {
                                 message: "Tiêu chuẩn chỉ hiển thị phụ đề. Mô tả chi tiết bổ sung phần mô tả bản địa hóa của ứng dụng. Hiện tại: \(storeMethods[min(max(_storeCellAppearance, 0), storeMethods.count - 1)].name)."
                             )
                         }
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 7)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 5)
+                        .frame(width: 235)
                         .dropletGlass(radius: 15)
                     }
                     .padding(.horizontal, 12)
                     .padding(.top, 110)
                     .padding(.bottom, 30)
-                    .frame(
-                        maxWidth: 320,
-                        alignment: .trailing
-                    )
                     .frame(
                         maxWidth: .infinity,
                         alignment: .trailing
@@ -286,7 +282,7 @@ struct AppearanceView: View {
         }
     }
 
-    // MARK: - Compact Toggle
+    // MARK: Compact Toggle
 
     private func compactIconToggle(
         icon: String,
@@ -295,12 +291,14 @@ struct AppearanceView: View {
         value: Binding<Bool>
     ) -> some View {
 
-        HStack(spacing: 5) {
+        HStack(spacing: 7) {
+
+            Spacer(minLength: 0)
 
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(blue)
-                .frame(width: 24, height: 30)
+                .frame(width: 25)
 
             SignZInfoButton(
                 title: title,
@@ -309,14 +307,23 @@ struct AppearanceView: View {
 
             Toggle("", isOn: value)
                 .labelsHidden()
-                .scaleEffect(0.72)
+                .scaleEffect(0.68)
                 .frame(width: 39)
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .frame(height: 37)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func glassDivider() -> some View {
+
+        Rectangle()
+            .fill(Color.primary.opacity(0.08))
+            .frame(height: 0.5)
+            .padding(.horizontal, 5)
     }
 }
 
-// MARK: - Information Button
+// MARK: Information Button
 
 struct SignZInfoButton: View {
 
@@ -356,7 +363,7 @@ struct SignZInfoButton: View {
     }
 }
 
-// MARK: - Liquid Glass
+// MARK: Liquid Glass
 
 private struct SignZAppearanceGlass: ViewModifier {
 
