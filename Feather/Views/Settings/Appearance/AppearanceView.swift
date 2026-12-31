@@ -15,16 +15,16 @@ struct AppearanceView: View {
         UIUserInterfaceStyle.unspecified.rawValue
 
     @AppStorage("Feather.shouldTintIcons")
-    private var _shouldTintIcons: Bool = false
+    private var _shouldTintIcons = false
 
     @AppStorage("Feather.shouldChangeIconsBasedOffStyle")
-    private var _shouldChangeIconsBasedOffStyle: Bool = false
+    private var _shouldChangeIconsBasedOffStyle = false
 
     @AppStorage("Feather.storeCellAppearance")
-    private var _storeCellAppearance: Int = 0
+    private var _storeCellAppearance = 0
 
     @AppStorage("Feather.userTintColor")
-    private var _selectedColorHex: String = "#1F63EB"
+    private var _selectedColorHex = "#1F63EB"
 
     private let blue = Color(
         red: 0.12,
@@ -34,14 +34,40 @@ struct AppearanceView: View {
 
     private let storeMethods: [(name: String, desc: String)] = [
         (
-            .localized("Standard"),
-            .localized("Default style for the app, only includes subtitle.")
+            "Tiêu chuẩn",
+            "Giao diện mặc định cho ứng dụng, chỉ bao gồm phụ đề."
         ),
         (
-            .localized("Big Description"),
-            .localized("Adds the localized description of the app.")
+            "Mô tả chi tiết",
+            "Thêm mô tả bản địa hóa của ứng dụng."
         )
     ]
+
+    private var currentModeIcon: String {
+        switch _userIntefacerStyle {
+        case UIUserInterfaceStyle.light.rawValue:
+            return "sun.max.fill"
+
+        case UIUserInterfaceStyle.dark.rawValue:
+            return "moon.stars.fill"
+
+        default:
+            return "circle.lefthalf.filled"
+        }
+    }
+
+    private var currentModeName: String {
+        switch _userIntefacerStyle {
+        case UIUserInterfaceStyle.light.rawValue:
+            return "Chế độ sáng"
+
+        case UIUserInterfaceStyle.dark.rawValue:
+            return "Chế độ tối"
+
+        default:
+            return "Mặc định"
+        }
+    }
 
     private var tintColorBinding: Binding<Color> {
         Binding(
@@ -54,30 +80,6 @@ struct AppearanceView: View {
         )
     }
 
-    // MARK: Appearance Mode
-
-    private var currentModeIcon: String {
-        switch _userIntefacerStyle {
-        case UIUserInterfaceStyle.light.rawValue:
-            return "sun.max.fill"
-        case UIUserInterfaceStyle.dark.rawValue:
-            return "moon.stars.fill"
-        default:
-            return "circle.lefthalf.filled"
-        }
-    }
-
-    private var currentModeName: String {
-        switch _userIntefacerStyle {
-        case UIUserInterfaceStyle.light.rawValue:
-            return "Sáng"
-        case UIUserInterfaceStyle.dark.rawValue:
-            return "Tối"
-        default:
-            return "Mặc định"
-        }
-    }
-
     private func changeAppearanceMode() {
 
         let nextMode: Int
@@ -85,13 +87,17 @@ struct AppearanceView: View {
         switch _userIntefacerStyle {
         case UIUserInterfaceStyle.unspecified.rawValue:
             nextMode = UIUserInterfaceStyle.light.rawValue
+
         case UIUserInterfaceStyle.light.rawValue:
             nextMode = UIUserInterfaceStyle.dark.rawValue
+
         default:
             nextMode = UIUserInterfaceStyle.unspecified.rawValue
         }
 
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+        withAnimation(
+            .spring(response: 0.35, dampingFraction: 0.72)
+        ) {
             _userIntefacerStyle = nextMode
         }
 
@@ -100,7 +106,8 @@ struct AppearanceView: View {
 
     private func applyAppearanceMode(_ value: Int) {
 
-        guard let style = UIUserInterfaceStyle(rawValue: value) else {
+        guard let style = UIUserInterfaceStyle(rawValue: value)
+        else {
             return
         }
 
@@ -108,8 +115,6 @@ struct AppearanceView: View {
             .view.window?
             .overrideUserInterfaceStyle = style
     }
-
-    // MARK: Main View
 
     var body: some View {
 
@@ -119,23 +124,16 @@ struct AppearanceView: View {
 
                 ScrollView(showsIndicators: false) {
 
-                    VStack(alignment: .trailing, spacing: 15) {
-
-                        // Title
-
-                        Text("Giao Diện")
-                            .font(.system(size: 25, weight: .bold))
-                            .foregroundStyle(.primary)
+                    VStack(
+                        alignment: .trailing,
+                        spacing: 15
+                    ) {
 
                         // Appearance Mode
 
-                        HStack(spacing: 8) {
+                        HStack(spacing: 7) {
 
                             Spacer(minLength: 0)
-
-                            Text(currentModeName)
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(.secondary)
 
                             Button {
                                 changeAppearanceMode()
@@ -143,38 +141,34 @@ struct AppearanceView: View {
 
                                 Image(systemName: currentModeIcon)
                                     .font(.system(size: 19, weight: .semibold))
-                                    .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(blue)
-                                    .frame(width: 42, height: 42)
+                                    .frame(width: 40, height: 40)
                                     .dropletGlass(radius: 14)
-                                    .modifier(
-                                        SignZSymbolReplaceTransition()
-                                    )
                             }
                             .buttonStyle(.plain)
+
+                            SignZInfoButton(
+                                title: "Chế độ giao diện",
+                                message: "Chuyển đổi giữa giao diện sáng, tối và chế độ mặc định của hệ thống. Hiện tại: \(currentModeName)."
+                            )
                         }
 
-                        // Theme
+                        // Theme List
 
-                        VStack(alignment: .trailing, spacing: 7) {
-
-                            sectionTitle("Chủ Đề")
-
-                            AppearanceTintColorView()
-                                .frame(height: 220)
-                                .padding(3)
-                                .dropletGlass(radius: 17)
-                        }
+                        AppearanceTintColorView()
+                            .frame(
+                                width: min(
+                                    geometry.size.width - 30,
+                                    280
+                                ),
+                                alignment: .trailing
+                            )
 
                         // Custom Color
 
-                        HStack(spacing: 7) {
+                        HStack(spacing: 8) {
 
                             Spacer(minLength: 0)
-
-                            Text("Màu Chủ Đề")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(.primary)
 
                             ColorPicker(
                                 "",
@@ -182,162 +176,99 @@ struct AppearanceView: View {
                                 supportsOpacity: false
                             )
                             .labelsHidden()
-                            .scaleEffect(0.72)
-                            .frame(width: 34, height: 34)
+                            .scaleEffect(0.82)
+                            .frame(width: 35, height: 35)
+
+                            SignZInfoButton(
+                                title: "Màu chủ đề",
+                                message: "Chọn màu chủ đề tùy chỉnh cho giao diện SignZ."
+                            )
                         }
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .dropletGlass(radius: 14)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .dropletGlass(radius: 15)
 
                         // Library
 
-                        VStack(alignment: .trailing, spacing: 7) {
+                        HStack(spacing: 12) {
 
-                            sectionTitle("Thư Viện")
+                            Spacer(minLength: 0)
 
-                            VStack(spacing: 0) {
+                            compactIconToggle(
+                                icon: "app.badge",
+                                title: "Biểu tượng thích ứng",
+                                message: "Tự động thay đổi biểu tượng ứng dụng dựa trên chế độ giao diện.",
+                                value: $_shouldChangeIconsBasedOffStyle
+                            )
 
-                                compactToggle(
-                                    "Biểu Tượng Thích Ứng",
-                                    icon: "app.badge",
-                                    value: $_shouldChangeIconsBasedOffStyle
+                            if #available(iOS 18.2, *) {
+
+                                compactIconToggle(
+                                    icon: "paintpalette",
+                                    title: "Biểu tượng màu",
+                                    message: "Sử dụng màu chủ đề cho các biểu tượng trong thư viện.",
+                                    value: $_shouldTintIcons
                                 )
-
-                                if #available(iOS 18.2, *) {
-
-                                    glassDivider()
-
-                                    compactToggle(
-                                        "Biểu Tượng Màu",
-                                        icon: "paintpalette",
-                                        value: $_shouldTintIcons
-                                    )
-                                }
                             }
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .dropletGlass(radius: 15)
                         }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 8)
+                        .dropletGlass(radius: 17)
 
                         // Sources
 
-                        VStack(alignment: .trailing, spacing: 7) {
+                        HStack(spacing: 8) {
 
-                            sectionTitle("Nguồn")
+                            Spacer(minLength: 0)
 
-                            VStack(alignment: .trailing, spacing: 0) {
+                            Menu {
 
-                                Menu {
+                                ForEach(
+                                    0..<storeMethods.count,
+                                    id: \.self
+                                ) { index in
 
-                                    ForEach(
-                                        0..<storeMethods.count,
-                                        id: \.self
-                                    ) { index in
+                                    Button {
+                                        _storeCellAppearance = index
+                                    } label: {
 
-                                        Button {
-                                            _storeCellAppearance = index
-                                        } label: {
+                                        if _storeCellAppearance == index {
 
-                                            if _storeCellAppearance == index {
-                                                Label(
-                                                    storeMethods[index].name,
-                                                    systemImage: "checkmark"
-                                                )
-                                            } else {
-                                                Text(storeMethods[index].name)
-                                            }
+                                            Label(
+                                                storeMethods[index].name,
+                                                systemImage: "checkmark"
+                                            )
+
+                                        } else {
+
+                                            Text(storeMethods[index].name)
                                         }
                                     }
+                                }
 
-                                } label: {
+                            } label: {
 
-                                    HStack(spacing: 7) {
-
-                                        Spacer(minLength: 0)
-
-                                        VStack(
-                                            alignment: .trailing,
-                                            spacing: 2
-                                        ) {
-
-                                            Text(
-                                                storeMethods[
-                                                    min(
-                                                        max(_storeCellAppearance, 0),
-                                                        storeMethods.count - 1
-                                                    )
-                                                ].name
-                                            )
-                                            .font(
-                                                .system(
-                                                    size: 11,
-                                                    weight: .semibold
-                                                )
-                                            )
-                                            .foregroundStyle(.primary)
-
-                                            Text(
-                                                storeMethods[
-                                                    min(
-                                                        max(_storeCellAppearance, 0),
-                                                        storeMethods.count - 1
-                                                    )
-                                                ].desc
-                                            )
-                                            .font(.system(size: 9))
-                                            .foregroundStyle(.secondary)
-                                            .multilineTextAlignment(.trailing)
-                                            .lineLimit(2)
-                                        }
-
-                                        Image(systemName: "chevron.down")
-                                            .font(.system(size: 10, weight: .semibold))
-                                            .foregroundStyle(blue)
-                                    }
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 7)
+                                Image(systemName: "square.stack.3d.up")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(blue)
+                                    .frame(width: 37, height: 37)
                                     .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-
-                                glassDivider()
-
-                                HStack {
-
-                                    Spacer()
-
-                                    VStack(
-                                        alignment: .trailing,
-                                        spacing: 2
-                                    ) {
-
-                                        Text("Mô Tả Chi Tiết")
-                                            .font(
-                                                .system(
-                                                    size: 11,
-                                                    weight: .medium
-                                                )
-                                            )
-                                            .foregroundStyle(.primary)
-
-                                        Text(
-                                            "Thêm mô tả bản địa hóa của ứng dụng."
-                                        )
-                                        .font(.system(size: 9))
-                                        .foregroundStyle(.secondary)
-                                    }
-                                }
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 7)
                             }
-                            .dropletGlass(radius: 15)
+
+                            SignZInfoButton(
+                                title: "Kiểu hiển thị nguồn",
+                                message: "Tiêu chuẩn chỉ hiển thị phụ đề. Mô tả chi tiết bổ sung phần mô tả bản địa hóa của ứng dụng. Hiện tại: \(storeMethods[min(max(_storeCellAppearance, 0), storeMethods.count - 1)].name)."
+                            )
                         }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 7)
+                        .dropletGlass(radius: 15)
                     }
-                    .padding(.horizontal, 5)
-                    .padding(.top, 12)
-                    .padding(.bottom, 25)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 110)
+                    .padding(.bottom, 30)
                     .frame(
-                        maxWidth: min(geometry.size.width, 300),
+                        maxWidth: 320,
                         alignment: .trailing
                     )
                     .frame(
@@ -355,73 +286,77 @@ struct AppearanceView: View {
         }
     }
 
-    // MARK: Components
+    // MARK: - Compact Toggle
 
-    private func sectionTitle(_ title: String) -> some View {
-
-        Text(title)
-            .font(.system(size: 15, weight: .bold))
-            .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    private func compactToggle(
-        _ title: String,
+    private func compactIconToggle(
         icon: String,
+        title: String,
+        message: String,
         value: Binding<Bool>
     ) -> some View {
 
-        HStack(spacing: 6) {
-
-            Spacer(minLength: 0)
-
-            Text(title)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        HStack(spacing: 5) {
 
             Image(systemName: icon)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(blue)
-                .frame(width: 17)
+                .frame(width: 24, height: 30)
+
+            SignZInfoButton(
+                title: title,
+                message: message
+            )
 
             Toggle("", isOn: value)
                 .labelsHidden()
-                .scaleEffect(0.68, anchor: .trailing)
-                .frame(width: 40)
+                .scaleEffect(0.72)
+                .frame(width: 39)
         }
-        .frame(minHeight: 35)
-    }
-
-    private func glassDivider() -> some View {
-
-        Rectangle()
-            .fill(Color.primary.opacity(0.09))
-            .frame(height: 0.5)
-            .padding(.horizontal, 5)
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
-// MARK: Symbol Compatibility
+// MARK: - Information Button
 
-private struct SignZSymbolReplaceTransition: ViewModifier {
+struct SignZInfoButton: View {
 
-    func body(content: Content) -> some View {
+    let title: String
+    let message: String
 
-        if #available(iOS 17.0, *) {
+    @State private var showInfo = false
 
-            content
-                .contentTransition(.symbolEffect(.replace))
+    private let blue = Color(
+        red: 0.12,
+        green: 0.39,
+        blue: 0.92
+    )
 
-        } else {
+    var body: some View {
 
-            content
+        Button {
+            showInfo = true
+        } label: {
+
+            Image(systemName: "exclamationmark.circle")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(blue)
+                .frame(width: 25, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Thông tin: \(title)")
+        .alert(title, isPresented: $showInfo) {
+
+            Button("Đóng", role: .cancel) {}
+
+        } message: {
+
+            Text(message)
         }
     }
 }
 
-// MARK: Liquid Glass
+// MARK: - Liquid Glass
 
 private struct SignZAppearanceGlass: ViewModifier {
 
