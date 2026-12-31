@@ -34,20 +34,20 @@ struct AppearanceTintColorView: View {
 
     var body: some View {
 
-        ScrollView(.vertical, showsIndicators: true) {
+        ScrollView(.vertical, showsIndicators: false) {
 
-            LazyVStack(spacing: 4) {
+            LazyVStack(spacing: 5) {
 
                 ForEach(themes, id: \.hex) { theme in
-
                     themeRow(theme)
                 }
             }
-            .padding(3)
+            .padding(.horizontal, 2)
+            .padding(.vertical, 3)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 214)
-        .scrollBounceBehavior(.basedOnSize)
+        .modifier(SignZScrollBounceCompatibility())
         .background(Color.clear)
         .onChange(of: _selectedColorHex) { value in
 
@@ -57,7 +57,7 @@ struct AppearanceTintColorView: View {
         }
     }
 
-    // MARK: Theme Row
+    // MARK: - Theme Row
 
     private func themeRow(
         _ theme: (name: String, hex: String)
@@ -66,17 +66,17 @@ struct AppearanceTintColorView: View {
         let color = Color(hex: theme.hex)
 
         let isSelected =
-            _selectedColorHex.uppercased() == theme.hex.uppercased()
+            _selectedColorHex.uppercased() ==
+            theme.hex.uppercased()
 
         return Button {
 
             withAnimation(
                 .spring(
-                    response: 0.30,
+                    response: 0.32,
                     dampingFraction: 0.76
                 )
             ) {
-
                 _selectedColorHex = theme.hex
             }
 
@@ -88,7 +88,6 @@ struct AppearanceTintColorView: View {
                     .fill(color)
                     .frame(width: 18, height: 18)
                     .overlay {
-
                         Circle()
                             .strokeBorder(
                                 Color.primary.opacity(0.16),
@@ -108,7 +107,6 @@ struct AppearanceTintColorView: View {
                 Spacer(minLength: 0)
 
                 if isSelected {
-
                     Image(systemName: "checkmark")
                         .font(
                             .system(
@@ -126,9 +124,7 @@ struct AppearanceTintColorView: View {
             .frame(height: 34)
             .frame(maxWidth: .infinity)
             .background {
-
                 if isSelected {
-
                     RoundedRectangle(
                         cornerRadius: 11,
                         style: .continuous
@@ -137,7 +133,6 @@ struct AppearanceTintColorView: View {
                 }
             }
             .overlay {
-
                 RoundedRectangle(
                     cornerRadius: 11,
                     style: .continuous
@@ -158,5 +153,23 @@ struct AppearanceTintColorView: View {
         .accessibilityAddTraits(
             isSelected ? .isSelected : []
         )
+    }
+}
+
+// MARK: - iOS Compatibility
+
+private struct SignZScrollBounceCompatibility: ViewModifier {
+
+    func body(content: Content) -> some View {
+
+        if #available(iOS 16.4, *) {
+
+            content
+                .scrollBounceBehavior(.basedOnSize)
+
+        } else {
+
+            content
+        }
     }
 }
