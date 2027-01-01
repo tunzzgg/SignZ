@@ -57,10 +57,9 @@ struct AppIconView: View {
 
     var body: some View {
 
-        NBList(.localized("App Icon")) {
-
-            NBSection("SignZ") {
-
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Icon ứng dụng")
+            SignZSettingsCard {
                 defaultIconRow
             }
         }
@@ -85,16 +84,16 @@ struct AppIconView: View {
 
         } label: {
 
-            HStack(spacing: 18) {
+            HStack(spacing: 8) {
 
                 Image(uiImage: signZIcon.image)
                     .appIconStyle()
+                    .frame(width: 34, height: 34)
 
-                NBTitleWithSubtitleView(
-                    title: "SignZ",
-                    subtitle: "Tunzg",
-                    linelimit: 0
-                )
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("SignZ").font(.system(size: 12, weight: .bold))
+                    SignZSettingsNote(text: "Tunzg")
+                }
 
                 Spacer()
 
