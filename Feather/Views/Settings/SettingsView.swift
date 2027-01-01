@@ -3,7 +3,7 @@
 //  SettingsView.swift
 //  SignZ
 //
-//  Compact Liquid Glass Settings Workspace.
+//  Minimal White Liquid Glass Settings Workspace.
 //
 
 import SwiftUI
@@ -78,8 +78,8 @@ struct SettingsView: View {
             let compactPanelWidth = railWidth + 36
 
             let panelWidth = isShowingPage
-            ? max(0, geometry.size.width - railWidth)
-            : compactPanelWidth
+                ? max(0, geometry.size.width - railWidth)
+                : compactPanelWidth
 
             HStack(spacing: 0) {
 
@@ -107,14 +107,14 @@ struct SettingsView: View {
         .tint(blue)
     }
 
-    // MARK: - Content Panel
+    // MARK: - White Content Panel
 
     @ViewBuilder
     private var contentPanel: some View {
 
         ZStack {
 
-            // NỀN TRẮNG HOÀN TOÀN
+            // NỀN TRẮNG THUẦN
             Color.white
 
             if let page = selectedPage {
@@ -166,6 +166,7 @@ struct SettingsView: View {
 
             } else {
 
+                // CHỈ HIỂN THỊ CHỮ KHI CHƯA CHỌN CHỨC NĂNG
                 VStack(spacing: 7) {
 
                     Spacer(minLength: 0)
@@ -178,10 +179,10 @@ struct SettingsView: View {
                                 design: .rounded
                             )
                         )
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.black)
                         .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.75)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
 
                     Text("Quản Lý SignZ")
                         .font(
@@ -190,9 +191,8 @@ struct SettingsView: View {
                                 weight: .medium
                             )
                         )
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.gray)
                         .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.72)
                         .lineLimit(1)
 
                     Spacer(minLength: 0)
@@ -205,24 +205,10 @@ struct SettingsView: View {
                 .transition(.opacity)
             }
         }
+        // Không dùng SignZSettingsGlassBackdrop.
+        // Không dùng nền xanh tím.
+        // Không tạo viền khung thừa.
         .background(Color.white)
-        .clipShape(
-            RoundedRectangle(
-                cornerRadius: 25,
-                style: .continuous
-            )
-        )
-        .overlay {
-            RoundedRectangle(
-                cornerRadius: 25,
-                style: .continuous
-            )
-            .strokeBorder(
-                Color.black.opacity(0.07),
-                lineWidth: 0.8
-            )
-            .allowsHitTesting(false)
-        }
         .animation(
             .spring(
                 response: 0.36,
@@ -282,7 +268,8 @@ struct SettingsView: View {
 
             VStack(spacing: 8) {
 
-                // NÚT TRỞ VỀ RIÊNG BIỆT
+                // NÚT TRỞ VỀ ĐỘC LẬP
+                // Chỉ xuất hiện khi đang mở một chức năng.
 
                 if selectedPage != nil {
 
@@ -321,6 +308,7 @@ struct SettingsView: View {
                 }
 
                 // CỘT CHỨC NĂNG
+                // Chỉ xuất hiện khi nhấn bánh răng.
 
                 if isSettingsExpanded {
 
@@ -352,83 +340,52 @@ struct SettingsView: View {
                     )
                 }
 
-                // HAI NÚT ĐƯỢC GỘP CHUNG MỘT NỀN KÍNH
+                // MỘT NÚT DUY NHẤT
+                // Đóng vai trò mở và đóng cột chức năng.
+                // Không còn nút X riêng biệt.
 
-                HStack(spacing: 5) {
+                Button {
 
-                    // NÚT X
+                    withAnimation(
+                        .spring(
+                            response: 0.36,
+                            dampingFraction: 0.84
+                        )
+                    ) {
 
-                    Button {
-
-                        withAnimation(
-                            .spring(
-                                response: 0.34,
-                                dampingFraction: 0.82
-                            )
-                        ) {
-
-                            isSettingsExpanded = false
-                        }
-
-                    } label: {
-
-                        Image(systemName: "xmark")
-                            .font(
-                                .system(
-                                    size: 16,
-                                    weight: .semibold
-                                )
-                            )
-                            .foregroundStyle(blue)
-                            .frame(
-                                width: buttonSize,
-                                height: buttonSize
-                            )
-                            .contentShape(Circle())
+                        isSettingsExpanded.toggle()
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Đóng cài đặt")
 
-                    // NÚT BÁNH RĂNG
+                } label: {
 
-                    Button {
-
-                        withAnimation(
-                            .spring(
-                                response: 0.36,
-                                dampingFraction: 0.84
-                            )
-                        ) {
-
-                            isSettingsExpanded.toggle()
-                        }
-
-                    } label: {
-
-                        Image(systemName: "gearshape.2.fill")
-                            .font(
-                                .system(
-                                    size: 16,
-                                    weight: .semibold
-                                )
-                            )
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(blue)
-                            .frame(
-                                width: buttonSize,
-                                height: buttonSize
-                            )
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Mở cài đặt")
+                    Image(
+                        systemName: isSettingsExpanded
+                            ? "xmark"
+                            : "gearshape.2.fill"
+                    )
+                    .font(
+                        .system(
+                            size: 16,
+                            weight: .semibold
+                        )
+                    )
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(blue)
+                    .frame(
+                        width: buttonSize,
+                        height: buttonSize
+                    )
+                    .contentShape(Circle())
+                    .signZSettingsGlass(
+                        shape: Circle(),
+                        interactive: true
+                    )
                 }
-                .padding(4)
-
-                // NỀN CHUNG BAO QUANH CẢ HAI NÚT
-                .signZSettingsGlass(
-                    shape: Capsule(),
-                    interactive: true
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    isSettingsExpanded
+                        ? "Đóng cài đặt"
+                        : "Mở cài đặt"
                 )
             }
             .frame(maxWidth: .infinity)
@@ -529,8 +486,8 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
 
             content.glassEffect(
                 interactive
-                ? .regular.interactive()
-                : .regular,
+                    ? .regular.interactive()
+                    : .regular,
                 in: shape
             )
 
