@@ -20,23 +20,21 @@ struct InstallationView: View {
 	
 	// MARK: Body
 	var body: some View {
-		NBList(.localized("Installation")) {
-			Section {
-				Picker(.localized("Installation Type"), systemImage: "arrow.down.app", selection: $_installationMethod) {
-					ForEach(_installationMethods.indices, id: \.description) { index in
-						Text(_installationMethods[index]).tag(index)
-					}
-				}
-			} footer: {
-				Text(.localized("Server (Recommended):\nUses a locally hosted server and itms-services:// to install applications.\n\nIDevice (advanced):\nUses a VPN and a pairing file. Writes to AFC and manually calls installd, while monitoring install progress by using a callback\nAdvantage: It is very reliable, does not need SSL certificates or a externally hosted server. Rather, works similarly to a computer."))
-			}
-			
-			if _installationMethod == 0 {
-				ServerView()
-			} else if _installationMethod == 1 {
-				TunnelView()
-			}
-		}
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Trình cài đặt")
+            SignZSettingsCard {
+                SignZSettingsMenu(title: "Kiểu cài đặt", icon: "arrow.down.app",
+                    selection: $_installationMethod, values: Array(_installationMethods.indices),
+                    label: { _installationMethods[$0] })
+                SignZSettingsNote(text: "Máy chủ (Khuyến nghị): Sử dụng máy chủ cục bộ và itms-services:// để cài đặt ứng dụng.")
+                SignZSettingsNote(text: "IDevice (nâng cao): Sử dụng VPN và tệp ghép nối, ghi vào AFC và gọi installd để theo dõi tiến trình cài đặt.")
+            }
+            if _installationMethod == 0 {
+                ServerView()
+            } else if _installationMethod == 1 {
+                TunnelView()
+            }
+        }
 		.onChange(of: _installationMethod) { newValue in
 			guard newValue == 1 else { return }
 			_showMethodChangedAlert = true
