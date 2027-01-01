@@ -32,6 +32,7 @@ struct CertificatesView: View {
     private var _certificates: FetchedResults<CertificatePair>
 
     private var _bindingSelectedCert: Binding<Int>?
+    private let settingsStyle: Bool
 
     private enum ActiveSheet: Identifiable {
         case add
@@ -75,11 +76,35 @@ struct CertificatesView: View {
         )
     }
 
-    init(selectedCert: Binding<Int>? = nil) {
+    init(selectedCert: Binding<Int>? = nil, settingsStyle: Bool = false) {
+        self.settingsStyle = settingsStyle
         _bindingSelectedCert = selectedCert
     }
 
-    var body: some View {
+    private var settingsContent: some View {
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Chứng chỉ")
+            if _bindingSelectedCert == nil {
+                SignZSettingsCard {
+                    SignZSettingsAction(title: .localized("Import"), icon: "plus.circle") {
+                        _activeSheet = .add
+                    }
+                }
+            }
+            if _certificates.isEmpty {
+                SignZSettingsCard {
+                    SignZSettingsLabel(title: .localized("No Certificates"), icon: "questionmark.folder")
+                    SignZSettingsNote(text: .localized("Get started signing by importing your first certificate."))
+                }
+            } else {
+                ForEach(Array(_certificates.enumerated()), id: \.element.objectID) { index, cert in
+                    _certificateRow(cert, index: index)
+                }
+            }
+        }
+    }
+
+    private var legacyContent: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 10) {
                 ForEach(
@@ -130,6 +155,16 @@ struct CertificatesView: View {
                 ) {
                     _activeSheet = .add
                 }
+            }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if settingsStyle {
+                settingsContent
+            } else {
+                legacyContent
             }
         }
         .sheet(item: $_activeSheet) { sheet in
@@ -223,8 +258,7 @@ private extension CertificatesView {
                 _isDeleteConfirming = true
             }
         )
-        .padding(.horizontal, 5)
-        .padding(.vertical, 5)
+        .padding(5)
         .background {
             RoundedRectangle(
                 cornerRadius: 19,
