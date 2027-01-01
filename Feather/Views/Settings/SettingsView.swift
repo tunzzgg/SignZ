@@ -2,7 +2,7 @@
 //  SettingsView.swift
 //  SignZ
 //
-//  Settings workspace with an inline Liquid Glass navigation rail.
+//  Compact Liquid Glass settings workspace.
 //
 
 import SwiftUI
@@ -10,15 +10,7 @@ import UIKit
 import NimbleViews
 
 private enum SignZSettingsPage: String, CaseIterable, Identifiable {
-    case about
-    case appearance
-    case appIcon
-    case udid
-    case certificates
-    case signing
-    case archive
-    case installation
-    case reset
+    case about, appearance, appIcon, udid, certificates, signing, archive, installation, reset
 
     var id: String { rawValue }
 
@@ -58,9 +50,7 @@ private enum SignZSettingsPage: String, CaseIterable, Identifiable {
 struct SettingsView: View {
     @State private var isSettingsExpanded = false
     @State private var selectedPage: SignZSettingsPage?
-
-    @State private var currentIcon: String? =
-        UIApplication.shared.alternateIconName
+    @State private var currentIcon: String? = UIApplication.shared.alternateIconName
 
     private let blue = Color(red: 0.12, green: 0.39, blue: 0.92)
     private let railWidth: CGFloat = 62
@@ -69,16 +59,15 @@ struct SettingsView: View {
         GeometryReader { geometry in
             HStack(spacing: 8) {
                 contentPanel
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .frame(
                         width: max(0, geometry.size.width - railWidth - 12),
                         height: geometry.size.height
                     )
+                    .frame(maxHeight: .infinity)
                     .clipped()
 
                 settingsDock
-                    .frame(width: railWidth)
-                    .frame(maxHeight: .infinity)
+                    .frame(width: railWidth, height: geometry.size.height)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(Color.clear)
@@ -87,7 +76,7 @@ struct SettingsView: View {
         .tint(blue)
     }
 
-    // MARK: - Main content panel
+    // MARK: - Main glass panel
 
     @ViewBuilder
     private var contentPanel: some View {
@@ -96,60 +85,77 @@ struct SettingsView: View {
 
             if let page = selectedPage {
                 pageContent(for: page)
+                    // Reserve a clear header lane so page content never sits
+                    // underneath the independent back button.
+                    .padding(.top, 54)
+                    .padding(.horizontal, 2)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.clear)
+                    .environment(\.defaultMinListRowHeight, 36)
+                    .environment(\.defaultMinListHeaderHeight, 25)
+                    .font(.system(size: 14))
+                    .scrollContentBackground(.hidden)
+                    .listStyle(.insetGrouped)
+                    .listRowSpacing(4)
+                    .listRowBackground(
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                            .fill(.ultraThinMaterial)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                    .stroke(Color.white.opacity(0.48), lineWidth: 0.7)
+                            }
+                    )
                     .transition(.asymmetric(
                         insertion: .move(edge: .leading).combined(with: .opacity),
                         removal: .opacity
                     ))
             } else {
-                VStack(alignment: .leading, spacing: 7) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Cài Đặt")
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .font(.system(size: 28, weight: .bold, design: .rounded))
                         .foregroundStyle(.primary)
 
                     Text("Quản Lý SignZ")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.secondary)
 
                     Spacer(minLength: 0)
 
                     if !isSettingsExpanded {
                         Text("Chọn biểu tượng cài đặt để mở nội dung.")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(.secondary)
-                            .padding(.bottom, 22)
+                            .padding(.bottom, 18)
                     }
                 }
-                .padding(.leading, 20)
-                .padding(.trailing, 12)
-                .padding(.top, 34)
+                .padding(.leading, 18)
+                .padding(.trailing, 10)
+                .padding(.top, 58)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
-        .overlay(alignment: .topLeading) {
-            if selectedPage != nil {
-                Button {
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.84)) {
-                        selectedPage = nil
-                    }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(blue)
-                        .frame(width: 43, height: 43)
-                        .signZSettingsGlass(shape: Circle(), interactive: true)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 12)
-                .padding(.top, 5)
-                .accessibilityLabel("Trở về cài đặt")
-                .zIndex(20)
-            }
+        .background {
+            RoundedRectangle(cornerRadius: 25, style: .continuous)
+                .fill(.ultraThinMaterial)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: selectedPage)
+        .overlay {
+            RoundedRectangle(cornerRadius: 25, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.76),
+                            Color.white.opacity(0.20),
+                            Color.primary.opacity(0.055)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.9
+                )
+                .allowsHitTesting(false)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+        .animation(.spring(response: 0.36, dampingFraction: 0.86), value: selectedPage)
     }
 
     @ViewBuilder
@@ -178,26 +184,46 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Right settings rail
+    // MARK: - Right rail
 
     private var settingsDock: some View {
-        VStack(spacing: 9) {
+        VStack(spacing: 8) {
+            // Back is a standalone control, always above the nine page icons.
+            if selectedPage != nil {
+                Button {
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                        selectedPage = nil
+                    }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(blue)
+                        .frame(width: 47, height: 47)
+                        .signZSettingsGlass(shape: Circle(), interactive: true)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Trở lại")
+                .padding(.top, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
             Spacer(minLength: 0)
 
             if isSettingsExpanded {
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     ForEach(SignZSettingsPage.allCases) { page in
                         settingsPageButton(page)
                     }
                 }
-                .padding(6)
+                .padding(5)
                 .signZSettingsGlass(
-                    shape: RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    shape: RoundedRectangle(cornerRadius: 27, style: .continuous)
                 )
                 .transition(
                     .move(edge: .trailing)
                         .combined(with: .opacity)
-                        .combined(with: .scale(scale: 0.92, anchor: .trailing))
+                        .combined(with: .scale(scale: 0.93, anchor: .trailing))
                 )
             }
 
@@ -212,40 +238,41 @@ struct SettingsView: View {
                 }
             } label: {
                 Image(systemName: isSettingsExpanded ? "xmark" : "gearshape.2.fill")
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(blue)
-                    .frame(width: 50, height: 50)
+                    .frame(width: 47, height: 47)
                     .signZSettingsGlass(shape: Circle(), interactive: true)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isSettingsExpanded ? "Đóng cài đặt" : "Mở cài đặt")
+            .padding(.bottom, 20)
         }
-        .padding(.bottom, 26)
         .frame(width: railWidth)
         .background(Color.clear)
-        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: isSettingsExpanded)
+        .animation(.spring(response: 0.36, dampingFraction: 0.84), value: isSettingsExpanded)
+        .animation(.spring(response: 0.34, dampingFraction: 0.84), value: selectedPage)
     }
 
     private func settingsPageButton(_ page: SignZSettingsPage) -> some View {
         let isSelected = selectedPage == page
 
         return Button {
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.84)) {
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
                 selectedPage = page
                 isSettingsExpanded = true
             }
         } label: {
             Image(systemName: page.icon)
-                .font(.system(size: 18, weight: .medium))
+                .font(.system(size: 17, weight: .medium))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(isSelected ? page.tint : blue)
-                .frame(width: 43, height: 43)
+                .frame(width: 39, height: 39)
                 .background {
                     if isSelected {
                         Circle()
-                            .fill(page.tint.opacity(0.13))
+                            .fill(page.tint.opacity(0.12))
                             .padding(2)
                     }
                 }
@@ -277,9 +304,9 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
                     shape.stroke(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.72),
-                                Color.primary.opacity(0.09),
-                                Color.white.opacity(0.30)
+                                Color.white.opacity(0.78),
+                                Color.primary.opacity(0.075),
+                                Color.white.opacity(0.34)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -287,7 +314,7 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
                         lineWidth: 0.8
                     )
                 }
-                .shadow(color: .black.opacity(0.045), radius: 8, x: 0, y: 3)
+                .shadow(color: .black.opacity(0.04), radius: 7, x: 0, y: 2)
         }
     }
 }
