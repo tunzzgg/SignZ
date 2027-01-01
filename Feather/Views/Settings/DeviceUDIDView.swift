@@ -142,35 +142,24 @@ struct DeviceUDIDView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Lấy UDID iPhone", systemImage: "iphone.gen3")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-
-                    Text("Mở trang lấy UDID bằng Safari. Sau khi trang hiển thị mã UDID, sao chép mã rồi quay lại đây để lưu vào SignZ.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
-
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Bước 1 · Lấy UDID")
+            SignZSettingsCard {
+                SignZSettingsLabel(title: "Lấy UDID iPhone", icon: "iphone.gen3")
+                SignZSettingsNote(text: "Mở trang lấy UDID bằng Safari. Sau khi trang hiển thị mã UDID, sao chép mã rồi quay lại đây để lưu vào SignZ.")
                 Link(destination: serviceURL) {
                     Label("Mở trang lấy UDID bằng Safari", systemImage: "safari")
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-            } header: {
-                Text("Bước 1 · Lấy UDID")
             }
-
-            Section {
-                HStack(spacing: 8) {
-                    TextField("Dán UDID (24 hoặc 40 ký tự hex)", text: $enteredUDID)
+            SignZSettingsHeading(title: "Bước 2 · Lưu trong ứng dụng")
+            SignZSettingsCard {
+                HStack {
+                    TextField("Dán UDID", text: $enteredUDID)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                        .font(.system(.body, design: .monospaced))
-                        .textContentType(.none)
-
+                        .font(.system(size: 11, design: .monospaced))
                     Button {
                         if let clipboard = UIPasteboard.general.string {
                             enteredUDID = clipboard.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -180,120 +169,59 @@ struct DeviceUDIDView: View {
                     }
                     .accessibilityLabel("Dán từ bộ nhớ tạm")
                 }
-
-                Button(action: saveUDID) {
-                    Label("Lưu UDID vào SignZ", systemImage: "lock.shield")
-                        .frame(maxWidth: .infinity, alignment: .center)
-                }
-                .disabled(!isValidUDID(enteredUDID))
-            } header: {
-                Text("Bước 2 · Lưu trong ứng dụng")
-            } footer: {
-                Text("SignZ hỗ trợ UDID 24 ký tự (dạng 8-16) và UDID 40 ký tự hex.")
+                SignZSettingsAction(title: "Lưu UDID vào SignZ", icon: "lock.shield", action: saveUDID)
+                    .disabled(!isValidUDID(enteredUDID))
+                SignZSettingsNote(text: "SignZ hỗ trợ UDID 24 ký tự (dạng 8-16) và UDID 40 ký tự hex.")
             }
-
-            Section("UDID đã lưu") {
+            SignZSettingsHeading(title: "UDID đã lưu")
+            SignZSettingsCard {
                 if let savedUDID {
                     Text(savedUDID)
-                        .font(.system(.footnote, design: .monospaced))
+                        .font(.system(size: 10, design: .monospaced))
                         .textSelection(.enabled)
-                        .foregroundStyle(.primary)
-
-                    Button {
+                    SignZSettingsAction(title: "Sao chép UDID", icon: "doc.on.doc") {
                         UIPasteboard.general.string = savedUDID
                         statusMessage = "Đã sao chép UDID."
-                    } label: {
-                        Label("Sao chép UDID", systemImage: "doc.on.doc")
                     }
-
-                    Button(role: .destructive) {
+                    SignZSettingsAction(title: "Xóa UDID đã lưu", icon: "trash", destructive: true) {
                         showingDeleteConfirmation = true
-                    } label: {
-                        Label("Xóa UDID đã lưu", systemImage: "trash")
                     }
                 } else {
-                    Label("Chưa lưu UDID", systemImage: "info.circle")
-                        .foregroundStyle(.secondary)
+                    SignZSettingsNote(text: "Chưa lưu UDID")
                 }
             }
-
-            Section {
-                HStack {
-                    Label("Chứng chỉ đã mua", systemImage: "checkmark.seal")
-                        .font(.headline)
-                    Spacer()
-                    Text("\(certificates.count)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-
-                HStack(spacing: 12) {
+            Group {
+            SignZSettingsHeading(title: "Quản lý hạn chứng chỉ")
+            SignZSettingsCard {
+                SignZSettingsLabel(title: "Chứng chỉ đã mua · \(certificates.count)", icon: "checkmark.seal")
+                HStack(spacing: 4) {
                     certificateSummary(value: activeCertificateCount, title: "Còn hạn", color: .green)
                     certificateSummary(value: expiringCertificateCount, title: "Sắp hết hạn", color: .orange)
-                    certificateSummary(
-                        value: certificates.filter { $0.isExpired }.count,
-                        title: "Hết hạn",
-                        color: .red
-                    )
+                    certificateSummary(value: certificates.filter { $0.isExpired }.count, title: "Hết hạn", color: .red)
                 }
-                .padding(.vertical, 4)
-
                 if certificates.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: "calendar.badge.clock")
-                            .font(.system(size: 27))
-                            .foregroundStyle(.secondary)
-                        Text("Chưa có chứng chỉ")
-                            .font(.subheadline.weight(.medium))
-                        Text("Thêm thông tin chứng chỉ đã mua để SignZ theo dõi ngày hết hạn offline.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                } else {
-                    ForEach(certificates) { certificate in
-                        certificateRow(certificate)
-                    }
+                    SignZSettingsNote(text: "Chưa có chứng chỉ. Thêm thông tin để theo dõi ngày hết hạn.")
                 }
-
-                Button {
+                ForEach(certificates) { certificate in
+                    SignZSettingsDivider()
+                    certificateRow(certificate)
+                }
+                SignZSettingsAction(title: "Thêm chứng chỉ đã mua", icon: "plus.circle") {
                     certificateToEdit = nil
                     showingCertificateEditor = true
-                } label: {
-                    Label("Thêm chứng chỉ đã mua", systemImage: "plus.circle.fill")
-                        .frame(maxWidth: .infinity, alignment: .center)
                 }
-            } header: {
-                Text("Quản lý hạn chứng chỉ")
-            } footer: {
-                Text("Thông tin chứng chỉ được nhập và lưu cục bộ trên thiết bị. SignZ tự tính số ngày còn lại dựa trên ngày hết hạn bạn cung cấp.")
+                SignZSettingsNote(text: "Thông tin được lưu cục bộ. SignZ tự tính số ngày còn lại từ ngày hết hạn bạn cung cấp.")
             }
-
-            Section {
-                Label("Bảo mật và quyền riêng tư", systemImage: "hand.raised")
-                    .font(.headline)
-
-                Text("UDID được lưu cục bộ trong iOS Keychain của ứng dụng SignZ. Danh sách chứng chỉ và ngày hết hạn được lưu cục bộ bằng bộ nhớ ứng dụng. SignZ không tự động gửi các dữ liệu này đến máy chủ.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-
-                Text("Lưu ý: thông tin ngày hết hạn do bạn nhập chỉ là lịch theo dõi cá nhân. Ứng dụng không thể xác minh chứng chỉ còn được nhà cung cấp ký, còn hiệu lực trên máy chủ Apple, hoặc UDID đã thực sự được đăng ký chỉ bằng cách lưu mã và ngày tháng.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
-
+            SignZSettingsHeading(title: "Bảo mật và quyền riêng tư")
+            SignZSettingsCard {
+                SignZSettingsNote(text: "UDID được lưu trong iOS Keychain. Danh sách chứng chỉ được lưu trên thiết bị. SignZ không tự động gửi các dữ liệu này đến máy chủ.")
+                SignZSettingsNote(text: "Ngày hết hạn do bạn nhập chỉ dùng để theo dõi. SignZ không thể xác minh trạng thái chứng chỉ hoặc đăng ký UDID với Apple hay nhà cung cấp.")
+            }
             if let statusMessage {
-                Section {
-                    Text(statusMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                SignZSettingsNote(text: statusMessage)
             }
         }
-        .navigationTitle("UDID thiết bị")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             reloadSavedUDID()
             certificates = SignZCertificateStore.load()

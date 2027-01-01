@@ -127,35 +127,6 @@ struct SettingsView: View {
                         maxHeight: .infinity
                     )
                     .background(Color.white)
-                    .environment(
-                        \.defaultMinListRowHeight,
-                        36
-                    )
-                    .environment(
-                        \.defaultMinListHeaderHeight,
-                        25
-                    )
-                    .font(.system(size: 14))
-                    .scrollContentBackground(.hidden)
-                    .listStyle(.insetGrouped)
-                    .listRowSpacing(4)
-                    .listRowBackground(
-                        RoundedRectangle(
-                            cornerRadius: 15,
-                            style: .continuous
-                        )
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            RoundedRectangle(
-                                cornerRadius: 15,
-                                style: .continuous
-                            )
-                            .stroke(
-                                Color.white.opacity(0.65),
-                                lineWidth: 0.7
-                            )
-                        }
-                    )
                     .transition(
                         .asymmetric(
                             insertion: .move(edge: .leading)
@@ -240,9 +211,7 @@ struct SettingsView: View {
             DeviceUDIDView()
 
         case .certificates:
-            NBNavigationView(.localized("Certificates")) {
-                CertificatesView()
-            }
+            CertificatesView(settingsStyle: true)
 
         case .signing:
             ConfigurationView()
