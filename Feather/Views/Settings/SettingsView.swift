@@ -22,33 +22,36 @@ struct SettingsView: View {
     )
 
     var body: some View {
+
         NBNavigationView("") {
+
             GeometryReader { geometry in
+
                 ZStack(alignment: .topTrailing) {
 
                     Color.clear
                         .ignoresSafeArea()
 
-                    ScrollView(showsIndicators: false) {
-                        VStack(alignment: .trailing, spacing: 18) {
+                    // MARK: - Header
 
-                            Text("Cài Đặt")
-                                .font(.system(size: 29, weight: .bold))
-                                .foregroundStyle(.primary)
-                                .padding(.top, 22)
+                    VStack(alignment: .trailing, spacing: 12) {
 
-                            Text("Quản Lý SignZ")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.secondary)
+                        Text("Cài Đặt")
+                            .font(.system(size: 29, weight: .bold))
+                            .foregroundStyle(.primary)
 
-                        }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.horizontal, 18)
-                        .padding(.trailing, 8)
+                        Text("Quản Lý SignZ")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.secondary)
                     }
+                    .padding(.top, 22)
+                    .padding(.horizontal, 18)
+                    .padding(.trailing, 8)
+
+                    // MARK: - Settings Dock
 
                     settingsDock
-                        .frame(width: 52)
+                        .frame(width: 58)
                         .padding(.trailing, 5)
                         .padding(.bottom, 28)
                         .frame(
@@ -56,6 +59,7 @@ struct SettingsView: View {
                             maxHeight: .infinity,
                             alignment: .bottomTrailing
                         )
+                        .zIndex(100)
                 }
                 .frame(
                     width: geometry.size.width,
@@ -72,11 +76,14 @@ struct SettingsView: View {
     // MARK: - Settings Dock
 
     private var settingsDock: some View {
-        VStack(spacing: 9) {
+
+        VStack(spacing: 10) {
+
+            // Expanded menu
 
             if isSettingsExpanded {
 
-                VStack(spacing: 8) {
+                VStack(spacing: 9) {
 
                     menuLink(
                         "info.circle",
@@ -138,49 +145,125 @@ struct SettingsView: View {
                 .padding(7)
                 .signZSettingsGlass(
                     shape: RoundedRectangle(
-                        cornerRadius: 27,
+                        cornerRadius: 29,
                         style: .continuous
                     )
                 )
                 .transition(
-                    .move(edge: .bottom)
-                    .combined(with: .opacity)
-                    .combined(with: .scale(scale: 0.88, anchor: .bottom))
+                    .asymmetric(
+                        insertion:
+                            .move(edge: .bottom)
+                            .combined(with: .opacity)
+                            .combined(
+                                with: .scale(
+                                    scale: 0.85,
+                                    anchor: .bottom
+                                )
+                            ),
+                        removal:
+                            .scale(
+                                scale: 0.75,
+                                anchor: .bottom
+                            )
+                            .combined(with: .opacity)
+                    )
                 )
+                .zIndex(1)
             }
 
-            Button {
-                withAnimation(
-                    .spring(
-                        response: 0.38,
-                        dampingFraction: 0.78
-                    )
-                ) {
-                    isSettingsExpanded.toggle()
+            // MARK: - Separate Open / Close Buttons
+
+            if isSettingsExpanded {
+
+                // CLOSE BUTTON
+
+                Button(action: closeSettings) {
+
+                    Image(systemName: "xmark")
+                        .font(
+                            .system(
+                                size: 20,
+                                weight: .semibold
+                            )
+                        )
+                        .foregroundStyle(blue)
+                        .frame(width: 50, height: 50)
+                        .signZSettingsGlass(
+                            shape: Circle()
+                        )
+                        .contentShape(Circle())
                 }
-            } label: {
-                Image(
-                    systemName: isSettingsExpanded
-                        ? "xmark"
-                        : "gearshape.2.fill"
-                )
-                .font(.system(size: 19, weight: .semibold))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(blue)
-                .frame(width: 48, height: 48)
-                .signZSettingsGlass(
-                    shape: Circle(),
-                    interactive: true
-                )
+                .buttonStyle(.plain)
+                .frame(width: 54, height: 54)
+                .contentShape(Rectangle())
+                .zIndex(10)
+                .accessibilityLabel("Thu gọn cài đặt")
+
+            } else {
+
+                // OPEN BUTTON
+
+                Button(action: openSettings) {
+
+                    Image(systemName: "gearshape.2.fill")
+                        .font(
+                            .system(
+                                size: 20,
+                                weight: .semibold
+                            )
+                        )
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(blue)
+                        .frame(width: 50, height: 50)
+                        .signZSettingsGlass(
+                            shape: Circle(),
+                            interactive: true
+                        )
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .frame(width: 54, height: 54)
+                .contentShape(Rectangle())
+                .zIndex(10)
+                .accessibilityLabel("Mở cài đặt")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(
-                isSettingsExpanded
-                    ? "Đóng cài đặt"
-                    : "Mở cài đặt"
-            )
         }
-        .frame(width: 52)
+        .frame(width: 58)
+        .animation(
+            .spring(
+                response: 0.38,
+                dampingFraction: 0.80
+            ),
+            value: isSettingsExpanded
+        )
+    }
+
+    // MARK: - Open Settings
+
+    private func openSettings() {
+
+        withAnimation(
+            .spring(
+                response: 0.38,
+                dampingFraction: 0.80
+            )
+        ) {
+            isSettingsExpanded = true
+        }
+    }
+
+    // MARK: - Close Settings
+
+    private func closeSettings() {
+
+        withAnimation(
+            .spring(
+                response: 0.32,
+                dampingFraction: 0.82
+            )
+        ) {
+            isSettingsExpanded = false
+        }
     }
 
     // MARK: - Menu Item
@@ -193,12 +276,20 @@ struct SettingsView: View {
     ) -> some View {
 
         NavigationLink(destination: destination) {
+
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
+                .font(
+                    .system(
+                        size: 18,
+                        weight: .medium
+                    )
+                )
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(color ?? blue)
                 .frame(width: 43, height: 43)
-                .signZSettingsGlass(shape: Circle())
+                .signZSettingsGlass(
+                    shape: Circle()
+                )
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -218,11 +309,14 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
         if #available(iOS 26.0, *) {
 
             if interactive {
+
                 content.glassEffect(
                     .regular.interactive(),
                     in: shape
                 )
+
             } else {
+
                 content.glassEffect(
                     .regular,
                     in: shape
@@ -237,6 +331,7 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
                     in: shape
                 )
                 .overlay {
+
                     shape.stroke(
                         Color.primary.opacity(0.13),
                         lineWidth: 0.7
@@ -251,6 +346,8 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
         }
     }
 }
+
+// MARK: - View Extension
 
 private extension View {
 
