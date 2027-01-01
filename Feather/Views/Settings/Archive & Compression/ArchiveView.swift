@@ -16,20 +16,20 @@ struct ArchiveView: View {
 	
 	// MARK: Body
 	var body: some View {
-		NBList(.localized("Archive & Compression")) {
-			Section {
-				Picker(.localized("Compression Level"), systemImage: "archivebox", selection: $_compressionLevel) {
-					ForEach(ZipCompression.allCases, id: \.rawValue) { level in
-						Text(level.label).tag(level)
-					}
-				}
-			}
-			
-			Section {
-				Toggle(.localized("Show Sheet when Exporting"), systemImage: "square.and.arrow.up", isOn: $_useShareSheet)
-			} footer: {
-				Text(.localized("Toggling show sheet will present a share sheet after exporting to your files."))
-			}
-		}
-	}
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Lưu trữ & Nén")
+            SignZSettingsCard {
+                SignZSettingsMenu(
+                    title: .localized("Compression Level"),
+                    icon: "archivebox",
+                    selection: $_compressionLevel,
+                    values: ZipCompression.allCases.map(\.rawValue),
+                    label: { raw in ZipCompression.allCases.first(where: { $0.rawValue == raw })?.label ?? String(raw) }
+                )
+                SignZSettingsDivider()
+                SignZSettingsToggle(title: .localized("Show Sheet when Exporting"), icon: "square.and.arrow.up", isOn: $_useShareSheet)
+                SignZSettingsNote(text: .localized("Toggling show sheet will present a share sheet after exporting to your files."))
+            }
+        }
+    }
 }
