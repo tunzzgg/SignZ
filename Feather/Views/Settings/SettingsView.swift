@@ -3,7 +3,7 @@
 //  SettingsView.swift
 //  SignZ
 //
-//  Compact Liquid Glass settings workspace.
+//  Compact Liquid Glass Settings Workspace.
 //
 
 import SwiftUI
@@ -11,6 +11,7 @@ import UIKit
 import NimbleViews
 
 private enum SignZSettingsPage: String, CaseIterable, Identifiable {
+
     case about, appearance, appIcon, udid
     case certificates, signing, archive, installation, reset
 
@@ -46,8 +47,8 @@ private enum SignZSettingsPage: String, CaseIterable, Identifiable {
 
     var tint: Color {
         self == .reset
-            ? .red
-            : Color(red: 0.12, green: 0.39, blue: 0.92)
+        ? .red
+        : Color(red: 0.12, green: 0.39, blue: 0.92)
     }
 }
 
@@ -65,22 +66,20 @@ struct SettingsView: View {
         blue: 0.92
     )
 
-    // Đủ rộng cho hai nút 39x39 phía dưới.
-    private let railWidth: CGFloat = 88
+    private let railWidth: CGFloat = 96
+    private let buttonSize: CGFloat = 39
 
     var body: some View {
+
         GeometryReader { geometry in
 
             let isShowingPage = selectedPage != nil
 
-            // Khung tiêu đề khi chưa mở chức năng.
             let compactPanelWidth = railWidth + 36
 
-            // Khi mở chức năng, khung nội dung mở rộng
-            // đến sát khu vực Dock.
             let panelWidth = isShowingPage
-                ? max(0, geometry.size.width - railWidth)
-                : compactPanelWidth
+            ? max(0, geometry.size.width - railWidth)
+            : compactPanelWidth
 
             HStack(spacing: 0) {
 
@@ -108,14 +107,15 @@ struct SettingsView: View {
         .tint(blue)
     }
 
-    // MARK: - Main Glass Panel
+    // MARK: - Content Panel
 
     @ViewBuilder
     private var contentPanel: some View {
 
-        ZStack(alignment: .topLeading) {
+        ZStack {
 
-            SignZSettingsGlassBackdrop()
+            // NỀN TRẮNG HOÀN TOÀN
+            Color.white
 
             if let page = selectedPage {
 
@@ -126,7 +126,7 @@ struct SettingsView: View {
                         maxWidth: .infinity,
                         maxHeight: .infinity
                     )
-                    .background(Color.clear)
+                    .background(Color.white)
                     .environment(
                         \.defaultMinListRowHeight,
                         36
@@ -151,7 +151,7 @@ struct SettingsView: View {
                                 style: .continuous
                             )
                             .stroke(
-                                Color.white.opacity(0.48),
+                                Color.white.opacity(0.65),
                                 lineWidth: 0.7
                             )
                         }
@@ -166,7 +166,6 @@ struct SettingsView: View {
 
             } else {
 
-                // Tiêu đề nằm chính giữa khung nội dung.
                 VStack(spacing: 7) {
 
                     Spacer(minLength: 0)
@@ -202,48 +201,28 @@ struct SettingsView: View {
                     maxWidth: .infinity,
                     maxHeight: .infinity
                 )
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 10)
+                .transition(.opacity)
             }
         }
-        .background {
-            RoundedRectangle(
-                cornerRadius: 25,
-                style: .continuous
-            )
-            .fill(Color.white.opacity(0.94))
-            .background(
-                .ultraThinMaterial,
-                in: RoundedRectangle(
-                    cornerRadius: 25,
-                    style: .continuous
-                )
-            )
-        }
-        .overlay {
-            RoundedRectangle(
-                cornerRadius: 25,
-                style: .continuous
-            )
-            .strokeBorder(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.76),
-                        Color.white.opacity(0.20),
-                        Color.primary.opacity(0.055)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 0.9
-            )
-            .allowsHitTesting(false)
-        }
+        .background(Color.white)
         .clipShape(
             RoundedRectangle(
                 cornerRadius: 25,
                 style: .continuous
             )
         )
+        .overlay {
+            RoundedRectangle(
+                cornerRadius: 25,
+                style: .continuous
+            )
+            .strokeBorder(
+                Color.black.opacity(0.07),
+                lineWidth: 0.8
+            )
+            .allowsHitTesting(false)
+        }
         .animation(
             .spring(
                 response: 0.36,
@@ -304,7 +283,7 @@ struct SettingsView: View {
             VStack(spacing: 8) {
 
                 // NÚT TRỞ VỀ RIÊNG BIỆT
-                // Không thay thế nút bánh răng hoặc nút X.
+
                 if selectedPage != nil {
 
                     Button {
@@ -328,19 +307,21 @@ struct SettingsView: View {
                                 )
                             )
                             .foregroundStyle(blue)
-                            .frame(width: 39, height: 39)
+                            .frame(
+                                width: buttonSize,
+                                height: buttonSize
+                            )
                             .signZSettingsGlass(
                                 shape: Circle(),
                                 interactive: true
                             )
-                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Trở lại")
                 }
 
-                // CỘT NÚT CHỨC NĂNG
-                // Mở rộng phía trên hai nút điều khiển.
+                // CỘT CHỨC NĂNG
+
                 if isSettingsExpanded {
 
                     VStack(spacing: 5) {
@@ -371,11 +352,12 @@ struct SettingsView: View {
                     )
                 }
 
-                // NÚT X VÀ BÁNH RĂNG
-                // Luôn nằm bên dưới cột chức năng.
-                HStack(spacing: 7) {
+                // HAI NÚT ĐƯỢC GỘP CHUNG MỘT NỀN KÍNH
 
-                    // Nút đóng cột chức năng.
+                HStack(spacing: 5) {
+
+                    // NÚT X
+
                     Button {
 
                         withAnimation(
@@ -384,6 +366,7 @@ struct SettingsView: View {
                                 dampingFraction: 0.82
                             )
                         ) {
+
                             isSettingsExpanded = false
                         }
 
@@ -397,18 +380,17 @@ struct SettingsView: View {
                                 )
                             )
                             .foregroundStyle(blue)
-                            .frame(width: 39, height: 39)
-                            .signZSettingsGlass(
-                                shape: Circle(),
-                                interactive: true
+                            .frame(
+                                width: buttonSize,
+                                height: buttonSize
                             )
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Đóng cài đặt")
 
-                    // Nút bánh răng độc lập.
-                    // Nhấn để mở hoặc thu gọn cột chức năng.
+                    // NÚT BÁNH RĂNG
+
                     Button {
 
                         withAnimation(
@@ -417,6 +399,7 @@ struct SettingsView: View {
                                 dampingFraction: 0.84
                             )
                         ) {
+
                             isSettingsExpanded.toggle()
                         }
 
@@ -431,16 +414,22 @@ struct SettingsView: View {
                             )
                             .symbolRenderingMode(.hierarchical)
                             .foregroundStyle(blue)
-                            .frame(width: 39, height: 39)
-                            .signZSettingsGlass(
-                                shape: Circle(),
-                                interactive: true
+                            .frame(
+                                width: buttonSize,
+                                height: buttonSize
                             )
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Mở cài đặt")
                 }
+                .padding(4)
+
+                // NỀN CHUNG BAO QUANH CẢ HAI NÚT
+                .signZSettingsGlass(
+                    shape: Capsule(),
+                    interactive: true
+                )
             }
             .frame(maxWidth: .infinity)
             .padding(.bottom, 28)
@@ -464,7 +453,7 @@ struct SettingsView: View {
         )
     }
 
-    // MARK: - Individual Function Button
+    // MARK: - Function Buttons
 
     private func settingsPageButton(
         _ page: SignZSettingsPage
@@ -480,6 +469,7 @@ struct SettingsView: View {
                     dampingFraction: 0.84
                 )
             ) {
+
                 selectedPage = page
                 isSettingsExpanded = true
             }
@@ -497,7 +487,10 @@ struct SettingsView: View {
                 .foregroundStyle(
                     isSelected ? page.tint : blue
                 )
-                .frame(width: 39, height: 39)
+                .frame(
+                    width: buttonSize,
+                    height: buttonSize
+                )
                 .background {
 
                     if isSelected {
@@ -536,8 +529,8 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
 
             content.glassEffect(
                 interactive
-                    ? .regular.interactive()
-                    : .regular,
+                ? .regular.interactive()
+                : .regular,
                 in: shape
             )
 
@@ -553,9 +546,9 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
                     shape.stroke(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.78),
-                                Color.primary.opacity(0.075),
-                                Color.white.opacity(0.34)
+                                Color.white.opacity(0.85),
+                                Color.primary.opacity(0.06),
+                                Color.white.opacity(0.40)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -564,16 +557,16 @@ private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
                     )
                 }
                 .shadow(
-                    color: .black.opacity(0.04),
-                    radius: 7,
+                    color: .black.opacity(0.035),
+                    radius: 5,
                     x: 0,
-                    y: 2
+                    y: 1
                 )
         }
     }
 }
 
-// MARK: - Glass View Extension
+// MARK: - Glass Extension
 
 private extension View {
 
