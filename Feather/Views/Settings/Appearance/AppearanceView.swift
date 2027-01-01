@@ -75,192 +75,38 @@ struct AppearanceView: View {
     }
 
     var body: some View {
-
-        NBNavigationView("") {
-
-            GeometryReader { geometry in
-
-                ScrollView(showsIndicators: false) {
-
-                    VStack(
-                        alignment: .trailing,
-                        spacing: 10
-                    ) {
-
-                        // MARK: Title
-
-                        Text("Giao Diện")
-                            .font(
-                                .system(
-                                    size: 27,
-                                    weight: .bold
-                                )
-                            )
-                            .foregroundStyle(.primary)
-                            .padding(.bottom, 5)
-
-                        // MARK: Appearance Mode
-
-                        HStack(spacing: 7) {
-
-                            Button {
-                                changeAppearanceMode()
-                            } label: {
-
-                                Image(systemName: currentModeIcon)
-                                    .font(
-                                        .system(
-                                            size: 20,
-                                            weight: .semibold
-                                        )
-                                    )
-                                    .foregroundStyle(blue)
-                                    .frame(width: 42, height: 42)
-                                    .dropletGlass(radius: 14)
-                            }
-                            .buttonStyle(.plain)
-
-                            infoButton(
-                                "Chế độ giao diện",
-                                "Chuyển đổi giữa giao diện sáng, tối và mặc định theo hệ thống."
-                            )
-                        }
-
-                        // MARK: Themes
-                        // Không ép rộng và không bọc thêm lớp kính.
-
-                        AppearanceTintColorView()
-
-                        // MARK: Custom Color
-
-                        HStack(spacing: 7) {
-
-                            ColorPicker(
-                                "",
-                                selection: tintColorBinding,
-                                supportsOpacity: false
-                            )
-                            .labelsHidden()
-                            .scaleEffect(0.78)
-                            .frame(width: 39, height: 39)
-
-                            infoButton(
-                                "Màu chủ đề",
-                                "Tùy chỉnh màu sắc chủ đạo của SignZ."
-                            )
-                        }
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .dropletGlass(radius: 15)
-
-                        // MARK: Library
-
-                        VStack(spacing: 2) {
-
-                            libraryRow(
-                                icon: "app.badge",
-                                title: "Biểu tượng thích ứng",
-                                message: "Cho phép biểu tượng ứng dụng thích ứng với giao diện hiện tại.",
-                                value: $_shouldChangeIconsBasedOffStyle
-                            )
-
-                            glassDivider()
-
-                            if #available(iOS 18.2, *) {
-
-                                libraryRow(
-                                    icon: "paintpalette",
-                                    title: "Biểu tượng màu",
-                                    message: "Sử dụng biểu tượng ứng dụng có màu sắc.",
-                                    value: $_shouldTintIcons
-                                )
-                            }
-                        }
-                        .fixedSize(horizontal: true, vertical: false)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 5)
-                        .dropletGlass(radius: 17)
-
-                        // MARK: Sources
-
-                        HStack(spacing: 7) {
-
-                            Menu {
-
-                                ForEach(
-                                    storeMethods.indices,
-                                    id: \.self
-                                ) { index in
-
-                                    Button {
-
-                                        _storeCellAppearance = index
-
-                                    } label: {
-
-                                        if _storeCellAppearance == index {
-
-                                            Label(
-                                                storeMethods[index].name,
-                                                systemImage: "checkmark"
-                                            )
-
-                                        } else {
-
-                                            Text(
-                                                storeMethods[index].name
-                                            )
-                                        }
-                                    }
-                                }
-
-                            } label: {
-
-                                Image(systemName: "square.stack.3d.up")
-                                    .font(
-                                        .system(
-                                            size: 19,
-                                            weight: .semibold
-                                        )
-                                    )
-                                    .foregroundStyle(blue)
-                                    .frame(width: 40, height: 40)
-                            }
-
-                            infoButton(
-                                "Nguồn",
-                                storeMethods[
-                                    min(
-                                        max(_storeCellAppearance, 0),
-                                        storeMethods.count - 1
-                                    )
-                                ].desc
-                            )
-                        }
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .dropletGlass(radius: 15)
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Giao diện")
+            SignZSettingsCard {
+                HStack {
+                    SignZSettingsAction(title: "Chế độ giao diện", icon: currentModeIcon) {
+                        changeAppearanceMode()
                     }
-                    .frame(
-                        width: min(
-                            max(geometry.size.width - 28, 0),
-                            290
-                        ),
-                        alignment: .trailing
-                    )
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: .trailing
-                    )
-                    .padding(.trailing, 12)
-                    .padding(.top, 15)
-                    .padding(.bottom, 25)
+                    infoButton("Chế độ giao diện", "Chuyển đổi giữa giao diện sáng, tối và mặc định theo hệ thống.")
                 }
-                .background(Color.clear)
+                SignZSettingsDivider()
+                AppearanceTintColorView()
+                SignZSettingsDivider()
+                HStack {
+                    ColorPicker("Màu chủ đề", selection: tintColorBinding, supportsOpacity: false)
+                        .font(.system(size: 12, weight: .semibold))
+                    infoButton("Màu chủ đề", "Tùy chỉnh màu sắc chủ đạo của SignZ.")
+                }
             }
-            .background(Color.clear)
+            SignZSettingsCard {
+                SignZSettingsToggle(title: "Biểu tượng thích ứng", icon: "app.badge", isOn: $_shouldChangeIconsBasedOffStyle)
+                if #available(iOS 18.2, *) {
+                    SignZSettingsDivider()
+                    SignZSettingsToggle(title: "Biểu tượng màu", icon: "paintpalette", isOn: $_shouldTintIcons)
+                }
+            }
+            SignZSettingsCard {
+                SignZSettingsMenu(title: "Nguồn", icon: "square.stack.3d.up",
+                    selection: $_storeCellAppearance, values: Array(storeMethods.indices),
+                    label: { storeMethods[$0].name })
+                SignZSettingsNote(text: storeMethods[min(max(_storeCellAppearance, 0), storeMethods.count - 1)].desc)
+            }
         }
-        .background(Color.clear)
         .alert(infoTitle, isPresented: $showInfo) {
 
             Button("Đóng", role: .cancel) { }

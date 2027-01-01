@@ -44,56 +44,32 @@ struct AppearanceTintColorView: View {
     )
 
     var body: some View {
-
-        ScrollView(.vertical, showsIndicators: false) {
-
-            LazyVStack(spacing: 5) {
-
-                ForEach(themes) { theme in
-                    themeRow(theme)
+        Menu {
+            ForEach(themes) { theme in
+                Button {
+                    selectedColorHex = theme.hex
+                } label: {
+                    if selectedColorHex.uppercased() == theme.hex.uppercased() {
+                        Label(theme.name, systemImage: "checkmark")
+                    } else {
+                        Text(theme.name)
+                    }
                 }
             }
-            .padding(6)
-        }
-        // Khung chỉ ôm sát nội dung
-        .frame(width: 112, height: 174)
-        .background {
-
-            RoundedRectangle(
-                cornerRadius: 21,
-                style: .continuous
-            )
-            .fill(.ultraThinMaterial)
-            .overlay {
-
-                RoundedRectangle(
-                    cornerRadius: 21,
-                    style: .continuous
-                )
-                .strokeBorder(
-                    Color.primary.opacity(0.13),
-                    lineWidth: 0.7
-                )
+        } label: {
+            HStack(spacing: 6) {
+                Circle().fill(Color(hex: selectedColorHex)).frame(width: 16, height: 16)
+                Text(themes.first(where: { $0.hex.uppercased() == selectedColorHex.uppercased() })?.name ?? "Tùy chỉnh")
+                    .font(.system(size: 11, weight: .semibold))
+                Spacer()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
             }
-            .shadow(
-                color: .black.opacity(0.045),
-                radius: 10,
-                y: 5
-            )
+            .foregroundStyle(blue)
+            .frame(minHeight: 30)
         }
         .onChange(of: selectedColorHex) { value in
-
-            UIApplication.topViewController()?
-                .view.window?
-                .tintColor = UIColor(Color(hex: value))
-        }
-        .alert(infoName, isPresented: $showInfo) {
-
-            Button("Đóng", role: .cancel) { }
-
-        } message: {
-
-            Text("Màu chủ đề: \(infoHex)")
+            UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: value))
         }
     }
 
