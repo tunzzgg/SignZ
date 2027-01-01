@@ -53,23 +53,30 @@ struct SettingsView: View {
     @State private var currentIcon: String? = UIApplication.shared.alternateIconName
 
     private let blue = Color(red: 0.12, green: 0.39, blue: 0.92)
-    private let railWidth: CGFloat = 62
+    private let railWidth: CGFloat = 64
 
     var body: some View {
         GeometryReader { geometry in
-            HStack(spacing: 8) {
+            // Keep the idle title panel compact. Expand it to the available
+            // width only after the user opens a settings page.
+            let isShowingPage = selectedPage != nil
+            let compactPanelWidth = railWidth + 36
+            // When a page is selected, fill the entire left workspace up to
+            // the dock. The collapsed title panel stays compact.
+            let panelWidth = isShowingPage
+                ? max(0, geometry.size.width - railWidth)
+                : compactPanelWidth
+
+            HStack(spacing: 0) {
                 contentPanel
-                    .frame(
-                        width: max(0, geometry.size.width - railWidth - 12),
-                        height: geometry.size.height
-                    )
+                    .frame(width: panelWidth, height: geometry.size.height)
                     .frame(maxHeight: .infinity)
                     .clipped()
 
                 settingsDock
                     .frame(width: railWidth, height: geometry.size.height)
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .trailing)
             .background(Color.clear)
         }
         .background(Color.clear)
@@ -110,33 +117,33 @@ struct SettingsView: View {
                         removal: .opacity
                     ))
             } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Cài Đặt")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundStyle(.primary)
-
-                    Text("Quản Lý SignZ")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.secondary)
-
+                VStack(spacing: 7) {
                     Spacer(minLength: 0)
 
-                    if !isSettingsExpanded {
-                        Text("Chọn biểu tượng cài đặt để mở nội dung.")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.secondary)
-                            .padding(.bottom, 18)
-                    }
+                    Text("Cài Đặt")
+                        .font(.system(size: 21, weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.75)
+                        .lineLimit(1)
+
+                    Text("Quản Lý SignZ")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.72)
+                        .lineLimit(1)
+
+                    Spacer(minLength: 0)
                 }
-                .padding(.leading, 18)
-                .padding(.trailing, 10)
-                .padding(.top, 58)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .padding(.horizontal, 14)
             }
         }
         .background {
             RoundedRectangle(cornerRadius: 25, style: .continuous)
-                .fill(.ultraThinMaterial)
+                .fill(Color.white.opacity(0.94))
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
         }
         .overlay {
             RoundedRectangle(cornerRadius: 25, style: .continuous)
@@ -187,69 +194,89 @@ struct SettingsView: View {
     // MARK: - Right rail
 
     private var settingsDock: some View {
-        VStack(spacing: 8) {
-            // Back is a standalone control, always above the nine page icons.
-            if selectedPage != nil {
-                Button {
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
-                        selectedPage = nil
-                    }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(blue)
-                        .frame(width: 47, height: 47)
-                        .signZSettingsGlass(shape: Circle(), interactive: true)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Trở lại")
-                .padding(.top, 8)
-                .transition(.move(edge: .top).combined(with: .opacity))
-            }
-
+        VStack(spacing: 0) {
+            // Match TabbarView: keep the control group bottom-anchored with
+            // the same bottom inset, rather than vertically centering the rail.
             Spacer(minLength: 0)
 
-            if isSettingsExpanded {
-                VStack(spacing: 6) {
-                    ForEach(SignZSettingsPage.allCases) { page in
-                        settingsPageButton(page)
+            VStack(spacing: 9) {
+                VStack(spacing: 5) {
+                    Button {
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                            selectedPage = nil
+                        }
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(blue)
+                            .frame(width: 39, height: 39)
+                            .signZSettingsGlass(shape: Circle(), interactive: true)
+                            .contentShape(Circle())
                     }
-                }
-                .padding(5)
-                .signZSettingsGlass(
-                    shape: RoundedRectangle(cornerRadius: 27, style: .continuous)
-                )
-                .transition(
-                    .move(edge: .trailing)
-                        .combined(with: .opacity)
-                        .combined(with: .scale(scale: 0.93, anchor: .trailing))
-                )
-            }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Trở lại")
 
-            Button {
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
                     if isSettingsExpanded {
-                        selectedPage = nil
-                        isSettingsExpanded = false
-                    } else {
-                        isSettingsExpanded = true
+                        VStack(spacing: 5) {
+                            ForEach(SignZSettingsPage.allCases) { page in
+                                settingsPageButton(page)
+                            }
+                        }
+                        .padding(4)
+                        .signZSettingsGlass(
+                            shape: RoundedRectangle(cornerRadius: 23, style: .continuous)
+                        )
+                        .transition(
+                            .move(edge: .bottom)
+                                .combined(with: .opacity)
+                                .combined(with: .scale(scale: 0.93, anchor: .bottom))
+                        )
                     }
                 }
-            } label: {
-                Image(systemName: isSettingsExpanded ? "xmark" : "gearshape.2.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(blue)
-                    .frame(width: 47, height: 47)
-                    .signZSettingsGlass(shape: Circle(), interactive: true)
-                    .contentShape(Circle())
+
+                HStack(spacing: 7) {
+                    Button {
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                            if isSettingsExpanded {
+                                selectedPage = nil
+                                isSettingsExpanded = false
+                            } else {
+                                isSettingsExpanded = true
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(blue)
+                            .frame(width: 39, height: 39)
+                            .signZSettingsGlass(shape: Circle(), interactive: true)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Đóng cài đặt")
+
+                    Button {
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                            isSettingsExpanded.toggle()
+                        }
+                    } label: {
+                        Image(systemName: "gearshape.2.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(blue)
+                            .frame(width: 39, height: 39)
+                            .signZSettingsGlass(shape: Circle(), interactive: true)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Mở cài đặt")
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isSettingsExpanded ? "Đóng cài đặt" : "Mở cài đặt")
-            .padding(.bottom, 20)
+            // Same bottom anchoring as the tabbar's expanded menu.
+            .padding(.bottom, 28)
         }
         .frame(width: railWidth)
+        .frame(maxHeight: .infinity)
         .background(Color.clear)
         .animation(.spring(response: 0.36, dampingFraction: 0.84), value: isSettingsExpanded)
         .animation(.spring(response: 0.34, dampingFraction: 0.84), value: selectedPage)
