@@ -4,8 +4,6 @@ import NimbleViews
 
 struct AboutView: View {
 
-    @State private var showAuthorInfo = false
-
     private let adminURL = URL(
         string: "https://www.facebook.com/share/158ggHBZxUa/?mibextid=wwXIfr"
     )!
@@ -18,186 +16,181 @@ struct AboutView: View {
 
     var body: some View {
 
-        ScrollView(showsIndicators: false) {
+        GeometryReader { geometry in
 
-            VStack(alignment: .leading, spacing: 17) {
+            let cardWidth = min(
+                270,
+                max(0, geometry.size.width - 12)
+            )
 
-                // MARK: App Information
+            ScrollView(showsIndicators: false) {
 
-                HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 12) {
 
-                    FRAppIconView(size: 49)
+                    // APP SIGNZ
+                    HStack(spacing: 9) {
 
-                    VStack(alignment: .leading, spacing: 5) {
+                        FRAppIconView(size: 36)
 
-                        Text("App SignZ")
-                            .font(.system(
-                                size: 21,
-                                weight: .bold,
-                                design: .rounded
-                            ))
-                            .foregroundStyle(.primary)
+                        VStack(alignment: .leading, spacing: 2) {
 
-                        Text("Phiên bản \(Bundle.main.version)")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.secondary)
+                            Text("App SignZ")
+                                .font(
+                                    .system(
+                                        size: 16,
+                                        weight: .bold,
+                                        design: .rounded
+                                    )
+                                )
+                                .foregroundStyle(blue)
+
+                            Text("Phiên bản \(Bundle.main.version)")
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 9)
+                    .frame(width: cardWidth, alignment: .leading)
+                    .background {
+                        RoundedRectangle(
+                            cornerRadius: 17,
+                            style: .continuous
+                        )
+                        .fill(.ultraThinMaterial)
+                    }
+                    .overlay {
+                        RoundedRectangle(
+                            cornerRadius: 17,
+                            style: .continuous
+                        )
+                        .stroke(
+                            Color.primary.opacity(0.10),
+                            lineWidth: 0.7
+                        )
                     }
 
-                    Spacer(minLength: 0)
-                }
-                .padding(13)
-                .signZAboutGlass(
-                    shape: RoundedRectangle(
-                        cornerRadius: 19,
-                        style: .continuous
-                    )
-                )
+                    // GHI CÔNG
+                    HStack(spacing: 7) {
 
-                // MARK: Credits Header
-
-                HStack(spacing: 9) {
-
-                    Button {
-                        withAnimation(.spring(
-                            response: 0.32,
-                            dampingFraction: 0.82
-                        )) {
-                            showAuthorInfo.toggle()
-                        }
-                    } label: {
-
-                        Text("!")
-                            .font(.system(
-                                size: 19,
-                                weight: .bold
-                            ))
+                        Image(systemName: "exclamationmark")
+                            .font(
+                                .system(
+                                    size: 13,
+                                    weight: .bold
+                                )
+                            )
                             .foregroundStyle(blue)
-                            .frame(width: 34, height: 34)
+                            .frame(width: 27, height: 27)
+                            .signZAboutGlass(shape: Circle())
+
+                        Text("Ghi công")
+                            .font(
+                                .system(
+                                    size: 16,
+                                    weight: .bold
+                                )
+                            )
+                            .foregroundStyle(.primary)
+
+                        Spacer(minLength: 0)
+                    }
+                    .frame(width: cardWidth)
+
+                    // TÁC GIẢ
+                    VStack(spacing: 9) {
+
+                        HStack(spacing: 9) {
+
+                            Image("AdminAvatar")
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 37, height: 37)
+                                .clipShape(Circle())
+
+                            VStack(alignment: .leading, spacing: 2) {
+
+                                Text("Tunzg")
+                                    .font(
+                                        .system(
+                                            size: 14,
+                                            weight: .bold
+                                        )
+                                    )
+                                    .foregroundStyle(.primary)
+
+                                Text("Nhà phát triển")
+                                    .font(.system(size: 10.5))
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer(minLength: 0)
+                        }
+
+                        // CHỈ GIỮ FACEBOOK ADMIN
+                        Link(destination: adminURL) {
+
+                            HStack(spacing: 8) {
+
+                                Image(systemName: "person.crop.circle.fill")
+                                    .font(.system(size: 15))
+
+                                Text("Facebook Admin")
+                                    .font(
+                                        .system(
+                                            size: 12,
+                                            weight: .semibold
+                                        )
+                                    )
+                            }
+                            .foregroundStyle(blue)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 35)
                             .signZAboutGlass(
-                                shape: Circle(),
+                                shape: RoundedRectangle(
+                                    cornerRadius: 13,
+                                    style: .continuous
+                                ),
                                 interactive: true
                             )
-                    }
-                    .buttonStyle(.plain)
-
-                    Text("Ghi công")
-                        .font(.system(
-                            size: 19,
-                            weight: .bold,
-                            design: .rounded
-                        ))
-                        .foregroundStyle(.primary)
-
-                    Spacer()
-                }
-
-                // MARK: Author Information
-
-                VStack(spacing: 12) {
-
-                    Image("AdminAvatar")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 65, height: 65)
-                        .clipShape(Circle())
-                        .overlay {
-                            Circle()
-                                .stroke(
-                                    Color.white.opacity(0.8),
-                                    lineWidth: 1.5
-                                )
                         }
-
-                    VStack(spacing: 4) {
-
-                        Text("Tunzg")
-                            .font(.system(
-                                size: 18,
-                                weight: .bold
-                            ))
-                            .foregroundStyle(.primary)
-
-                        Text("Nhà phát triển")
-                            .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
+                        .buttonStyle(.plain)
                     }
-
-                    if showAuthorInfo {
-
-                        Text("SignZ dựa trên Feather và được phát triển bởi Tunzg.")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 8)
-                            .transition(.opacity.combined(
-                                with: .move(edge: .top)
-                            ))
+                    .padding(11)
+                    .frame(width: cardWidth)
+                    .background {
+                        RoundedRectangle(
+                            cornerRadius: 17,
+                            style: .continuous
+                        )
+                        .fill(.ultraThinMaterial)
                     }
-
-                    // Contact button
-
-                    Link(destination: adminURL) {
-
-                        HStack(spacing: 9) {
-
-                            Image(systemName: "envelope")
-                                .font(.system(size: 16, weight: .semibold))
-
-                            Text("Liên hệ")
-                                .font(.system(
-                                    size: 14,
-                                    weight: .semibold
-                                ))
-                        }
-                        .foregroundStyle(blue)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 42)
-                        .signZAboutGlass(
-                            shape: Capsule(),
-                            interactive: true
+                    .overlay {
+                        RoundedRectangle(
+                            cornerRadius: 17,
+                            style: .continuous
+                        )
+                        .stroke(
+                            Color.primary.opacity(0.10),
+                            lineWidth: 0.7
                         )
                     }
-                    .buttonStyle(.plain)
-
-                    // Facebook button
-
-                    Link(destination: adminURL) {
-
-                        HStack(spacing: 9) {
-
-                            Image(systemName: "person.crop.circle")
-                                .font(.system(size: 16, weight: .semibold))
-
-                            Text("Facebook Admin")
-                                .font(.system(
-                                    size: 13,
-                                    weight: .medium
-                                ))
-                        }
-                        .foregroundStyle(blue)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 39)
-                        .signZAboutGlass(
-                            shape: Capsule(),
-                            interactive: true
-                        )
-                    }
-                    .buttonStyle(.plain)
                 }
-                .padding(15)
-                .frame(maxWidth: .infinity)
-                .signZAboutGlass(
-                    shape: RoundedRectangle(
-                        cornerRadius: 22,
-                        style: .continuous
-                    )
-                )
+                .frame(width: cardWidth)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, 10)
+                .padding(.trailing, 5)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 14)
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: .infinity
+            )
         }
         .background(Color.clear)
-        .scrollContentBackground(.hidden)
+        .tint(blue)
     }
 }
 
@@ -222,30 +215,13 @@ private struct SignZAboutGlassModifier<S: Shape>: ViewModifier {
         } else {
 
             content
-                .background(
-                    .ultraThinMaterial,
-                    in: shape
-                )
+                .background(.ultraThinMaterial, in: shape)
                 .overlay {
                     shape.stroke(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.8),
-                                Color.primary.opacity(0.06),
-                                Color.white.opacity(0.4)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.8
+                        Color.primary.opacity(0.10),
+                        lineWidth: 0.7
                     )
                 }
-                .shadow(
-                    color: .black.opacity(0.035),
-                    radius: 6,
-                    x: 0,
-                    y: 2
-                )
         }
     }
 }
