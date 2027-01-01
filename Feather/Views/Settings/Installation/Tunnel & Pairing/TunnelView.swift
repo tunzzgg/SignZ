@@ -18,59 +18,53 @@ struct TunnelView: View {
 	
 	// MARK: Body
 	var body: some View {
-		Group {
-			Section {
-				if #available(iOS 17.4, *) {
-				} else {
-					_tunnelInfo()
-					TunnelHeaderView()
-				}
-			} footer: {
-				if doesHavePairingFile {
-					Text(.localized("Seems like you've gotten your hands on your pairing file!"))
-				} else {
-					Text(.localized("No pairing file found, please import it."))
-				}
-			}
-			
-			Section {
-				Button(.localized("Import Pairing File"), systemImage: "square.and.arrow.down") {
-					_isImportingPairingPresenting = true
-				}
-				if #available(iOS 17.4, *) {
-				} else {
-					Button(.localized("Restart Heartbeat"), systemImage: "arrow.counterclockwise") {
-						HeartbeatManager.shared.start(true)
-						
-						DispatchQueue.global(qos: .userInitiated).async {
-							if !HeartbeatManager.shared.checkSocketConnection().isConnected {
-								DispatchQueue.main.async {
-									UIAlertController.showAlertWithOk(
-										title: "Socket",
-										message: "Unable to connect to TCP. Make sure you have loopback VPN enabled and you are on WiFi or Airplane mode."
-									)
-								}
-							}
-						}
-					}
-				}
-			}
-			
-			NBSection(.localized("Help")) {
-				Button(.localized("Pairing File Guide"), systemImage: "questionmark.circle") {
-					UIApplication.open("https://github.com/claration/Impactor#pairing-file")
-				}
-				if isLocalDevVpnAvailable {
-					Button(.localized("Connect to LocalDevVPN"), systemImage: "link") {
-						UIApplication.open("localdevvpn://enable?scheme=feather")
-					}
-				} else {
-					Button(.localized("Download LocalDevVPN"), systemImage: "arrow.down.app") {
-						UIApplication.open("https://apps.apple.com/us/app/localdevvpn/id6755608044")
-					}
-				}
-			}
-		}
+        Group {
+        SignZSettingsCard {
+            SignZSettingsHeading(title: "Ghép nối")
+            if #available(iOS 17.4, *) {
+            } else {
+                _tunnelInfo()
+                TunnelHeaderView()
+            }
+            SignZSettingsNote(text: doesHavePairingFile
+                ? .localized("Seems like you've gotten your hands on your pairing file!")
+                : .localized("No pairing file found, please import it."))
+            SignZSettingsAction(title: .localized("Import Pairing File"), icon: "square.and.arrow.down") {
+                _isImportingPairingPresenting = true
+            }
+            if #available(iOS 17.4, *) {
+            } else {
+                SignZSettingsAction(title: .localized("Restart Heartbeat"), icon: "arrow.counterclockwise") {
+                    HeartbeatManager.shared.start(true)
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        if !HeartbeatManager.shared.checkSocketConnection().isConnected {
+                            DispatchQueue.main.async {
+                                UIAlertController.showAlertWithOk(
+                                    title: "Socket",
+                                    message: "Unable to connect to TCP. Make sure you have loopback VPN enabled and you are on WiFi or Airplane mode."
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        SignZSettingsCard {
+            SignZSettingsHeading(title: .localized("Help"))
+            SignZSettingsAction(title: .localized("Pairing File Guide"), icon: "questionmark.circle") {
+                UIApplication.open("https://github.com/claration/Impactor#pairing-file")
+            }
+            if isLocalDevVpnAvailable {
+                SignZSettingsAction(title: .localized("Connect to LocalDevVPN"), icon: "link") {
+                    UIApplication.open("localdevvpn://enable?scheme=feather")
+                }
+            } else {
+                SignZSettingsAction(title: .localized("Download LocalDevVPN"), icon: "arrow.down.app") {
+                    UIApplication.open("https://apps.apple.com/us/app/localdevvpn/id6755608044")
+                }
+            }
+        }
+        }
 		.sheet(isPresented: $_isImportingPairingPresenting) {
 			FileImporterRepresentableView(
 				allowedContentTypes:  [.xmlPropertyList, .plist, .mobiledevicepairing],
