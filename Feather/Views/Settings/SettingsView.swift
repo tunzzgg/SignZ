@@ -5,30 +5,15 @@
 //
 
 import SwiftUI
-import NimbleViews
 import UIKit
-import Darwin
-import IDeviceSwift
+import NimbleViews
 
 struct SettingsView: View {
 
-    @AppStorage("feather.selectedCert")
-    private var _storedSelectedCert: Int = 0
+    @State private var isSettingsExpanded = false
 
-    @State private var _currentIcon: String? =
+    @State private var currentIcon: String? =
         UIApplication.shared.alternateIconName
-
-    @FetchRequest(
-        entity: CertificatePair.entity(),
-        sortDescriptors: [
-            NSSortDescriptor(
-                keyPath: \CertificatePair.date,
-                ascending: false
-            )
-        ],
-        animation: .snappy
-    )
-    private var _certificates: FetchedResults<CertificatePair>
 
     private let blue = Color(
         red: 0.12,
@@ -36,190 +21,229 @@ struct SettingsView: View {
         blue: 0.92
     )
 
-    private var selectedCertificate: CertificatePair? {
-        guard _certificates.indices.contains(_storedSelectedCert) else {
-            return nil
-        }
-        return _certificates[_storedSelectedCert]
-    }
-
     var body: some View {
         NBNavigationView("") {
             GeometryReader { geometry in
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .trailing, spacing: 20) {
+                ZStack(alignment: .topTrailing) {
 
-                        Text("Cài Đặt")
-                            .font(.system(size: 27, weight: .bold))
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    Color.clear
+                        .ignoresSafeArea()
 
-                        // Chứng chỉ dạng dọc
-                        VStack(spacing: 8) {
-                            Text("Chứng Chỉ")
-                                .font(.system(size: 16, weight: .bold))
+                    ScrollView(showsIndicators: false) {
+                        VStack(alignment: .trailing, spacing: 18) {
 
-                            if let cert = selectedCertificate {
-                                CertificatesCellView(
-                                    cert: cert,
-                                    layout: .vertical
-                                )
-                                .frame(width: 112)
-                            } else {
-                                Image(systemName: "checkmark.seal")
-                                    .font(.system(size: 25))
-                                    .foregroundStyle(blue)
-                                    .frame(width: 65, height: 65)
-                            }
+                            Text("Cài Đặt")
+                                .font(.system(size: 29, weight: .bold))
+                                .foregroundStyle(.primary)
+                                .padding(.top, 22)
 
-                            NavigationLink(
-                                destination: CertificatesView()
-                            ) {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 17, weight: .semibold))
-                                    .foregroundStyle(blue)
-                                    .frame(width: 42, height: 42)
-                                    .signZGlass(radius: 15)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Quản lý chứng chỉ")
+                            Text("Quản Lý SignZ")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(.secondary)
+
                         }
                         .frame(maxWidth: .infinity, alignment: .trailing)
-
+                        .padding(.horizontal, 18)
+                        .padding(.trailing, 8)
                     }
-                    .padding(.top, 22)
-                    .padding(.horizontal, 14)
-                    .padding(.trailing, 75)
-                    .frame(minHeight: geometry.size.height, alignment: .topTrailing)
+
+                    settingsDock
+                        .frame(width: 52)
+                        .padding(.trailing, 5)
+                        .padding(.bottom, 28)
+                        .frame(
+                            maxWidth: .infinity,
+                            maxHeight: .infinity,
+                            alignment: .bottomTrailing
+                        )
                 }
-                .overlay(alignment: .trailing) {
-                    settingsRail
-                        .padding(.trailing, 76)
-                        .padding(.vertical, 12)
-                }
+                .frame(
+                    width: geometry.size.width,
+                    height: geometry.size.height
+                )
+                .background(Color.clear)
             }
             .background(Color.clear)
         }
         .background(Color.clear)
+        .tint(blue)
     }
 
-    // MARK: - Vertical Settings Rail
+    // MARK: - Settings Dock
 
-    private var settingsRail: some View {
-        VStack(spacing: 12) {
+    private var settingsDock: some View {
+        VStack(spacing: 9) {
 
-            NavigationLink(destination: AboutView()) {
-                FRAppIconView(size: 24)
-                    .frame(width: 48, height: 48)
-                    .signZGlass(radius: 16)
+            if isSettingsExpanded {
+
+                VStack(spacing: 8) {
+
+                    menuLink(
+                        "info.circle",
+                        title: "Giới Thiệu SignZ",
+                        destination: AboutView()
+                    )
+
+                    menuLink(
+                        "paintbrush.pointed",
+                        title: "Giao Diện",
+                        destination: AppearanceView()
+                    )
+
+                    menuLink(
+                        "app.badge",
+                        title: "Icon Ứng Dụng",
+                        destination: AppIconView(
+                            currentIcon: $currentIcon
+                        )
+                    )
+
+                    menuLink(
+                        "iphone.gen3",
+                        title: "UDID Thiết Bị",
+                        destination: DeviceUDIDView()
+                    )
+
+                    menuLink(
+                        "checkmark.seal",
+                        title: "Chứng Chỉ",
+                        destination: CertificatesView()
+                    )
+
+                    menuLink(
+                        "signature",
+                        title: "Tùy Chọn Ký",
+                        destination: ConfigurationView()
+                    )
+
+                    menuLink(
+                        "archivebox",
+                        title: "Lưu Trữ",
+                        destination: ArchiveView()
+                    )
+
+                    menuLink(
+                        "arrow.down.circle",
+                        title: "Cài Đặt Ứng Dụng",
+                        destination: InstallationView()
+                    )
+
+                    menuLink(
+                        "trash",
+                        title: "Đặt Lại",
+                        destination: ResetView(),
+                        color: .red
+                    )
+                }
+                .padding(7)
+                .signZSettingsGlass(
+                    shape: RoundedRectangle(
+                        cornerRadius: 27,
+                        style: .continuous
+                    )
+                )
+                .transition(
+                    .move(edge: .bottom)
+                    .combined(with: .opacity)
+                    .combined(with: .scale(scale: 0.88, anchor: .bottom))
+                )
+            }
+
+            Button {
+                withAnimation(
+                    .spring(
+                        response: 0.38,
+                        dampingFraction: 0.78
+                    )
+                ) {
+                    isSettingsExpanded.toggle()
+                }
+            } label: {
+                Image(
+                    systemName: isSettingsExpanded
+                        ? "xmark"
+                        : "gearshape.2.fill"
+                )
+                .font(.system(size: 19, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(blue)
+                .frame(width: 48, height: 48)
+                .signZSettingsGlass(
+                    shape: Circle(),
+                    interactive: true
+                )
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Giới Thiệu SignZ")
-
-            NavigationLink(destination: AppearanceView()) {
-                railIcon("paintbrush.pointed")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Giao Diện")
-
-            NavigationLink(
-                destination: AppIconView(currentIcon: $_currentIcon)
-            ) {
-                railIcon("app.badge")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Icon Ứng Dụng")
-
-            NavigationLink(destination: DeviceUDIDView()) {
-                railIcon("iphone.gen3")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("UDID Thiết Bị")
-
-            Rectangle()
-                .fill(Color.primary.opacity(0.12))
-                .frame(width: 30, height: 1)
-                .padding(.vertical, 3)
-
-            NavigationLink(destination: ConfigurationView()) {
-                railIcon("signature")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Tùy Chọn Ký")
-
-            NavigationLink(destination: ArchiveView()) {
-                railIcon("archivebox")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Lưu Trữ Và Nén")
-
-            NavigationLink(destination: InstallationView()) {
-                railIcon("arrow.down.circle")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Cài Đặt Ứng Dụng")
-
-            NavigationLink(destination: ResetView()) {
-                railIcon("trash", color: .red)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Đặt Lại")
+            .accessibilityLabel(
+                isSettingsExpanded
+                    ? "Đóng cài đặt"
+                    : "Mở cài đặt"
+            )
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 6)
-        .signZGlass(radius: 30)
-        .fixedSize(horizontal: true, vertical: true)
+        .frame(width: 52)
     }
 
-    private func railIcon(
-        _ name: String,
+    // MARK: - Menu Item
+
+    private func menuLink<Destination: View>(
+        _ icon: String,
+        title: String,
+        destination: Destination,
         color: Color? = nil
     ) -> some View {
-        Image(systemName: name)
-            .font(.system(size: 20, weight: .medium))
-            .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(color ?? blue)
-            .frame(width: 48, height: 43)
-            .contentShape(Rectangle())
+
+        NavigationLink(destination: destination) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(color ?? blue)
+                .frame(width: 43, height: 43)
+                .signZSettingsGlass(shape: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
     }
 }
 
-// MARK: - Liquid Glass
+// MARK: - Settings Liquid Glass
 
-private struct SignZGlassModifier: ViewModifier {
-    var radius: CGFloat
+private struct SignZSettingsGlassModifier<S: Shape>: ViewModifier {
+
+    let shape: S
+    var interactive = false
 
     func body(content: Content) -> some View {
+
         if #available(iOS 26.0, *) {
-            content
-                .glassEffect(
-                    .regular,
-                    in: RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
+
+            if interactive {
+                content.glassEffect(
+                    .regular.interactive(),
+                    in: shape
                 )
+            } else {
+                content.glassEffect(
+                    .regular,
+                    in: shape
+                )
+            }
+
         } else {
+
             content
-                .background(.ultraThinMaterial)
-                .clipShape(
-                    RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
+                .background(
+                    .ultraThinMaterial,
+                    in: shape
                 )
                 .overlay {
-                    RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
-                    .stroke(
+                    shape.stroke(
                         Color.primary.opacity(0.13),
                         lineWidth: 0.7
                     )
                 }
                 .shadow(
-                    color: .black.opacity(0.045),
+                    color: .black.opacity(0.055),
                     radius: 7,
                     x: 0,
                     y: 3
@@ -229,7 +253,17 @@ private struct SignZGlassModifier: ViewModifier {
 }
 
 private extension View {
-    func signZGlass(radius: CGFloat = 18) -> some View {
-        modifier(SignZGlassModifier(radius: radius))
+
+    func signZSettingsGlass<S: Shape>(
+        shape: S,
+        interactive: Bool = false
+    ) -> some View {
+
+        modifier(
+            SignZSettingsGlassModifier(
+                shape: shape,
+                interactive: interactive
+            )
+        )
     }
 }
