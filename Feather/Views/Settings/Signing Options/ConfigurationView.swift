@@ -15,44 +15,56 @@ struct ConfigurationView: View {
 	@State var randomString = ""
 	
 	// MARK: Body
-	var body: some View {
-		NBList(.localized("Signing Options")) {
-			Section {
-				NavigationLink(destination: ConfigurationDictView(
-					title: .localized("Display Names"),
-					dataDict: $_optionsManager.options.displayNames
-				)
-				) {
-					Label(.localized("Display Names"), systemImage: "character.cursor.ibeam")
-				}
-				NavigationLink(destination: ConfigurationDictView(
-					title: .localized("Identifiers"),
-					dataDict: $_optionsManager.options.identifiers
-				)
-				) {
-					Label(.localized("Identifiers"), systemImage: "person.text.rectangle")
-				}
-			}footer: {
-				Text(.localized("This allows you to set rules for automatically replacing the Bundle ID/Display Name when signing an app."))
-			}
-			SigningOptionsView(options: $_optionsManager.options)
-		}
-		.toolbar {
-			NBToolbarMenu(
-				systemImage: "character.textbox",
-				style: .icon,
-				placement: .topBarTrailing
-			) {
-				_randomMenuItem()
-			}
-		}
-		.alert(_optionsManager.options.ppqString, isPresented: $isRandomAlertPresenting) {
-			_randomMenuAlert()
-		}
-		.onChange(of: _optionsManager.options) { _ in
-			_optionsManager.saveOptions()
-		}
-	}
+    private enum RulesPage: String, Identifiable {
+        case names, identifiers
+        var id: String { rawValue }
+    }
+    @State private var rulesPage: RulesPage?
+
+    var body: some View {
+        SignZSettingsPageLayout {
+            SignZSettingsHeading(title: "Tùy chọn ký")
+            SignZSettingsCard {
+                SignZSettingsAction(title: .localized("Display Names"), icon: "character.cursor.ibeam") {
+                    rulesPage = .names
+                }
+                SignZSettingsDivider()
+                SignZSettingsAction(title: .localized("Identifiers"), icon: "person.text.rectangle") {
+                    rulesPage = .identifiers
+                }
+                SignZSettingsNote(text: .localized("This allows you to set rules for automatically replacing the Bundle ID/Display Name when signing an app."))
+            }
+            SignZSettingsCard {
+                Menu {
+                    Button(.localized("Change")) {
+                        randomString = _optionsManager.options.ppqString
+                        isRandomAlertPresenting = true
+                    }
+                    Button(.localized("Copy")) {
+                        UIPasteboard.general.string = _optionsManager.options.ppqString
+                    }
+                } label: {
+                    SignZSettingsLabel(title: .localized("PPQ Protection"), icon: "character.textbox")
+                }
+            }
+            SignZSigningSettingsCards(options: $_optionsManager.options)
+        }
+        .sheet(item: $rulesPage) { page in
+            NBNavigationView("", displayMode: .inline) {
+                if page == .names {
+                    ConfigurationDictView(title: .localized("Display Names"), dataDict: $_optionsManager.options.displayNames)
+                } else {
+                    ConfigurationDictView(title: .localized("Identifiers"), dataDict: $_optionsManager.options.identifiers)
+                }
+            }
+        }
+        .alert(_optionsManager.options.ppqString, isPresented: $isRandomAlertPresenting) {
+            _randomMenuAlert()
+        }
+        .onChange(of: _optionsManager.options) { _ in
+            _optionsManager.saveOptions()
+        }
+    }
 }
 
 // MARK: - Extension: View
