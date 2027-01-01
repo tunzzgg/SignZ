@@ -18,37 +18,37 @@ struct AboutView: View {
 
         GeometryReader { geometry in
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .trailing, spacing: 7) {
 
                 // APP SIGNZ
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
 
-                    FRAppIconView(size: 39)
+                    FRAppIconView(size: 29)
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
 
                         Text("App SignZ")
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(blue)
 
                         Text("Phiên bản \(Bundle.main.version)")
-                            .font(.system(size: 11))
+                            .font(.system(size: 9))
                             .foregroundStyle(.secondary)
                     }
 
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
                 .background {
                     RoundedRectangle(
-                        cornerRadius: 20,
+                        cornerRadius: 15,
                         style: .continuous
                     )
                     .fill(.ultraThinMaterial)
                     .overlay {
                         RoundedRectangle(
-                            cornerRadius: 20,
+                            cornerRadius: 15,
                             style: .continuous
                         )
                         .stroke(
@@ -58,54 +58,54 @@ struct AboutView: View {
                     }
                 }
 
-                // TÁC GIẢ
-                VStack(spacing: 9) {
+                // AUTHOR
+                VStack(alignment: .leading, spacing: 7) {
 
-                    HStack(spacing: 9) {
+                    HStack(spacing: 7) {
 
                         Image("AdminAvatar")
                             .resizable()
                             .scaledToFill()
-                            .frame(width: 40, height: 40)
+                            .frame(width: 30, height: 30)
                             .clipShape(Circle())
 
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 1) {
 
                             Text("Tunzg")
                                 .font(
                                     .system(
-                                        size: 15,
+                                        size: 12,
                                         weight: .bold
                                     )
                                 )
                                 .foregroundStyle(.primary)
 
                             Text("Nhà phát triển")
-                                .font(.system(size: 11))
+                                .font(.system(size: 9))
                                 .foregroundStyle(.secondary)
                         }
 
-                        Spacer()
+                        Spacer(minLength: 0)
                     }
 
                     Link(destination: adminURL) {
 
-                        HStack(spacing: 8) {
+                        HStack(spacing: 5) {
 
                             Image(systemName: "person.crop.circle.fill")
-                                .font(.system(size: 15))
+                                .font(.system(size: 11))
 
                             Text("Facebook Admin")
                                 .font(
                                     .system(
-                                        size: 13,
+                                        size: 10,
                                         weight: .semibold
                                     )
                                 )
                         }
                         .foregroundStyle(blue)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 39)
+                        .frame(height: 29)
                         .background {
                             Capsule()
                                 .fill(.ultraThinMaterial)
@@ -120,16 +120,16 @@ struct AboutView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(11)
+                .padding(8)
                 .background {
                     RoundedRectangle(
-                        cornerRadius: 20,
+                        cornerRadius: 15,
                         style: .continuous
                     )
                     .fill(.ultraThinMaterial)
                     .overlay {
                         RoundedRectangle(
-                            cornerRadius: 20,
+                            cornerRadius: 15,
                             style: .continuous
                         )
                         .stroke(
@@ -139,14 +139,17 @@ struct AboutView: View {
                     }
                 }
             }
-            .frame(maxWidth: 330)
-            .frame(maxWidth: .infinity)
-            // Đưa cụm nội dung lên ngang khu vực nút chữ i.
+            .frame(width: min(geometry.size.width - 8, 205))
+            .frame(
+                maxWidth: .infinity,
+                alignment: .trailing
+            )
+            .padding(.trailing, 3)
             .padding(.top, geometry.size.height * 0.42)
             .frame(
                 maxWidth: .infinity,
                 maxHeight: .infinity,
-                alignment: .top
+                alignment: .topTrailing
             )
         }
         .background(Color.clear)
