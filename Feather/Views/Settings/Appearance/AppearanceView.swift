@@ -92,7 +92,6 @@ struct AppearanceView: View {
 
         ZStack(alignment: .topLeading) {
 
-            // Background tự thay đổi theo Light / Dark
             Color(uiColor: .systemBackground)
                 .ignoresSafeArea()
 
@@ -100,12 +99,18 @@ struct AppearanceView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
 
-                    SignZSettingsHeading(title: "Giao diện")
+                    // Heading
 
-                    // Appearance mode and theme
+                    SignZSettingsHeading(
+                        title: "Giao diện"
+                    )
+
+                    // MARK: Appearance Mode
+
                     SignZSettingsCard {
 
                         HStack {
+
                             SignZSettingsAction(
                                 title: "Chế độ giao diện",
                                 icon: currentModeIcon
@@ -128,12 +133,18 @@ struct AppearanceView: View {
                         SignZSettingsDivider()
 
                         HStack {
+
                             ColorPicker(
                                 "Màu chủ đề",
                                 selection: tintColorBinding,
                                 supportsOpacity: false
                             )
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(
+                                .system(
+                                    size: 12,
+                                    weight: .semibold
+                                )
+                            )
 
                             Spacer(minLength: 4)
 
@@ -144,28 +155,32 @@ struct AppearanceView: View {
                         }
                     }
 
-                    // App icons
+                    // MARK: App Icons
+
                     SignZSettingsCard {
 
-                        SignZSettingsToggle(
+                        SignZCompactSettingsToggle(
                             title: "Biểu tượng thích ứng",
                             icon: "app.badge",
-                            isOn: $_shouldChangeIconsBasedOffStyle
+                            isOn: $_shouldChangeIconsBasedOffStyle,
+                            tint: blue
                         )
 
                         if #available(iOS 18.2, *) {
 
                             SignZSettingsDivider()
 
-                            SignZSettingsToggle(
+                            SignZCompactSettingsToggle(
                                 title: "Biểu tượng màu",
                                 icon: "paintpalette",
-                                isOn: $_shouldTintIcons
+                                isOn: $_shouldTintIcons,
+                                tint: blue
                             )
                         }
                     }
 
-                    // Library appearance
+                    // MARK: Library Appearance
+
                     SignZSettingsCard {
 
                         SignZSettingsMenu(
@@ -188,7 +203,11 @@ struct AppearanceView: View {
                         )
                     }
                 }
-                .padding(.top, 140)
+
+                // Dịch toàn bộ cụm giao diện xuống 80pt
+
+                .padding(.top, 220)
+
                 .frame(
                     maxWidth: .infinity,
                     alignment: .leading
@@ -196,10 +215,14 @@ struct AppearanceView: View {
             }
         }
 
-        // Apply appearance to this entire screen
         .preferredColorScheme(preferredScheme)
 
-        .alert(infoTitle, isPresented: $showInfo) {
+        // MARK: Information Alert
+
+        .alert(
+            infoTitle,
+            isPresented: $showInfo
+        ) {
 
             Button("Đóng", role: .cancel) { }
 
@@ -208,25 +231,35 @@ struct AppearanceView: View {
             Text(infoMessage)
         }
 
+        // MARK: Initial Appearance
+
         .onAppear {
 
             applyAppearanceMode(_userIntefacerStyle)
 
             UIApplication.topViewController()?
                 .view.window?
-                .tintColor = UIColor(Color(hex: _selectedColorHex))
+                .tintColor = UIColor(
+                    Color(hex: _selectedColorHex)
+                )
         }
+
+        // MARK: Appearance Changed
 
         .onChange(of: _userIntefacerStyle) { value in
 
             applyAppearanceMode(value)
         }
 
+        // MARK: Theme Color Changed
+
         .onChange(of: _selectedColorHex) { value in
 
             UIApplication.topViewController()?
                 .view.window?
-                .tintColor = UIColor(Color(hex: value))
+                .tintColor = UIColor(
+                    Color(hex: value)
+                )
         }
     }
 
@@ -254,6 +287,7 @@ struct AppearanceView: View {
                 dampingFraction: 0.76
             )
         ) {
+
             _userIntefacerStyle = nextMode
         }
 
@@ -290,13 +324,85 @@ struct AppearanceView: View {
 
             Image(systemName: "exclamationmark.circle")
                 .font(
-                    .system(size: 17, weight: .semibold)
+                    .system(
+                        size: 17,
+                        weight: .semibold
+                    )
                 )
                 .foregroundStyle(blue)
-                .frame(width: 27, height: 30)
+                .frame(
+                    width: 27,
+                    height: 30
+                )
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Thông tin: \(title)")
+    }
+}
+
+// MARK: - Compact Settings Toggle
+
+private struct SignZCompactSettingsToggle: View {
+
+    let title: String
+    let icon: String
+
+    @Binding var isOn: Bool
+
+    let tint: Color
+
+    var body: some View {
+
+        HStack(spacing: 10) {
+
+            Image(systemName: icon)
+                .font(
+                    .system(
+                        size: 16,
+                        weight: .semibold
+                    )
+                )
+                .foregroundStyle(tint)
+                .frame(
+                    width: 20,
+                    height: 24
+                )
+
+            Text(title)
+                .font(
+                    .system(
+                        size: 12,
+                        weight: .semibold
+                    )
+                )
+                .foregroundStyle(
+                    Color.primary
+                )
+                .fixedSize(
+                    horizontal: false,
+                    vertical: true
+                )
+
+            Spacer(minLength: 6)
+
+            Toggle(
+                title,
+                isOn: $isOn
+            )
+            .labelsHidden()
+            .tint(tint)
+            .scaleEffect(
+                0.82,
+                anchor: .trailing
+            )
+            .frame(
+                width: 43,
+                height: 32,
+                alignment: .trailing
+            )
+        }
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
     }
 }
