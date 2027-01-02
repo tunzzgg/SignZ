@@ -3,7 +3,7 @@
 //  SettingsView.swift
 //  SignZ
 //
-//  Minimal White Liquid Glass Settings Workspace.
+//  Adaptive Liquid Glass Settings Workspace.
 //
 
 import SwiftUI
@@ -47,12 +47,14 @@ private enum SignZSettingsPage: String, CaseIterable, Identifiable {
 
     var tint: Color {
         self == .reset
-        ? .red
-        : Color(red: 0.12, green: 0.39, blue: 0.92)
+            ? .red
+            : Color(red: 0.12, green: 0.39, blue: 0.92)
     }
 }
 
 struct SettingsView: View {
+
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var isSettingsExpanded = false
     @State private var selectedPage: SignZSettingsPage?
@@ -68,6 +70,11 @@ struct SettingsView: View {
 
     private let railWidth: CGFloat = 96
     private let buttonSize: CGFloat = 39
+
+    // Nền tự động thay đổi theo Light / Dark Mode.
+    private var panelBackground: Color {
+        Color(uiColor: .systemBackground)
+    }
 
     var body: some View {
 
@@ -101,21 +108,26 @@ struct SettingsView: View {
                 height: geometry.size.height,
                 alignment: .trailing
             )
-            .background(Color.clear)
+            .background(panelBackground)
         }
-        .background(Color.clear)
+        .background {
+            panelBackground
+                .ignoresSafeArea()
+        }
         .tint(blue)
+        .preferredColorScheme(colorScheme)
     }
 
-    // MARK: - White Content Panel
+    // MARK: - Adaptive Content Panel
 
     @ViewBuilder
     private var contentPanel: some View {
 
         ZStack {
 
-            // NỀN TRẮNG THUẦN
-            Color.white
+            // Không sử dụng Color.white cố định.
+            panelBackground
+                .ignoresSafeArea()
 
             if let page = selectedPage {
 
@@ -126,7 +138,7 @@ struct SettingsView: View {
                         maxWidth: .infinity,
                         maxHeight: .infinity
                     )
-                    .background(Color.white)
+                    .background(panelBackground)
                     .transition(
                         .asymmetric(
                             insertion: .move(edge: .leading)
@@ -137,7 +149,6 @@ struct SettingsView: View {
 
             } else {
 
-                // CHỈ HIỂN THỊ CHỮ KHI CHƯA CHỌN CHỨC NĂNG
                 VStack(spacing: 7) {
 
                     Spacer(minLength: 0)
@@ -150,7 +161,7 @@ struct SettingsView: View {
                                 design: .rounded
                             )
                         )
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.primary)
                         .multilineTextAlignment(.center)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -162,7 +173,7 @@ struct SettingsView: View {
                                 weight: .medium
                             )
                         )
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(1)
 
@@ -176,10 +187,7 @@ struct SettingsView: View {
                 .transition(.opacity)
             }
         }
-        // Không dùng SignZSettingsGlassBackdrop.
-        // Không dùng nền xanh tím.
-        // Không tạo viền khung thừa.
-        .background(Color.white)
+        .background(panelBackground)
         .animation(
             .spring(
                 response: 0.36,
@@ -237,9 +245,6 @@ struct SettingsView: View {
 
             VStack(spacing: 8) {
 
-                // NÚT TRỞ VỀ ĐỘC LẬP
-                // Chỉ xuất hiện khi đang mở một chức năng.
-
                 if selectedPage != nil {
 
                     Button {
@@ -276,9 +281,6 @@ struct SettingsView: View {
                     .accessibilityLabel("Trở lại")
                 }
 
-                // CỘT CHỨC NĂNG
-                // Chỉ xuất hiện khi nhấn bánh răng.
-
                 if isSettingsExpanded {
 
                     VStack(spacing: 5) {
@@ -308,10 +310,6 @@ struct SettingsView: View {
                             )
                     )
                 }
-
-                // MỘT NÚT DUY NHẤT
-                // Đóng vai trò mở và đóng cột chức năng.
-                // Không còn nút X riêng biệt.
 
                 Button {
 
