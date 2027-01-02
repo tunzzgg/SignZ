@@ -47,6 +47,22 @@ struct AppearanceView: View {
         )
     ]
 
+    // Đồng bộ chế độ giao diện SwiftUI.
+    private var preferredScheme: ColorScheme? {
+
+        switch _userIntefacerStyle {
+
+        case UIUserInterfaceStyle.light.rawValue:
+            return .light
+
+        case UIUserInterfaceStyle.dark.rawValue:
+            return .dark
+
+        default:
+            return nil
+        }
+    }
+
     private var currentModeIcon: String {
 
         switch _userIntefacerStyle {
@@ -75,38 +91,110 @@ struct AppearanceView: View {
     }
 
     var body: some View {
+
         SignZSettingsPageLayout {
+
             SignZSettingsHeading(title: "Giao diện")
+
+            // NHÓM GIAO DIỆN
             SignZSettingsCard {
+
                 HStack {
-                    SignZSettingsAction(title: "Chế độ giao diện", icon: currentModeIcon) {
+
+                    SignZSettingsAction(
+                        title: "Chế độ giao diện",
+                        icon: currentModeIcon
+                    ) {
                         changeAppearanceMode()
                     }
-                    infoButton("Chế độ giao diện", "Chuyển đổi giữa giao diện sáng, tối và mặc định theo hệ thống.")
+
+                    Spacer(minLength: 0)
+
+                    infoButton(
+                        "Chế độ giao diện",
+                        "Chuyển đổi giữa giao diện sáng, tối và mặc định theo hệ thống."
+                    )
                 }
+
                 SignZSettingsDivider()
+
                 AppearanceTintColorView()
+
                 SignZSettingsDivider()
+
                 HStack {
-                    ColorPicker("Màu chủ đề", selection: tintColorBinding, supportsOpacity: false)
-                        .font(.system(size: 12, weight: .semibold))
-                    infoButton("Màu chủ đề", "Tùy chỉnh màu sắc chủ đạo của SignZ.")
+
+                    ColorPicker(
+                        "Màu chủ đề",
+                        selection: tintColorBinding,
+                        supportsOpacity: false
+                    )
+                    .font(.system(size: 12, weight: .semibold))
+
+                    Spacer(minLength: 0)
+
+                    infoButton(
+                        "Màu chủ đề",
+                        "Tùy chỉnh màu sắc chủ đạo của SignZ."
+                    )
                 }
             }
+
+            // NHÓM BIỂU TƯỢNG
             SignZSettingsCard {
-                SignZSettingsToggle(title: "Biểu tượng thích ứng", icon: "app.badge", isOn: $_shouldChangeIconsBasedOffStyle)
+
+                SignZSettingsToggle(
+                    title: "Biểu tượng thích ứng",
+                    icon: "app.badge",
+                    isOn: $_shouldChangeIconsBasedOffStyle
+                )
+
                 if #available(iOS 18.2, *) {
+
                     SignZSettingsDivider()
-                    SignZSettingsToggle(title: "Biểu tượng màu", icon: "paintpalette", isOn: $_shouldTintIcons)
+
+                    SignZSettingsToggle(
+                        title: "Biểu tượng màu",
+                        icon: "paintpalette",
+                        isOn: $_shouldTintIcons
+                    )
                 }
             }
+
+            // NHÓM NGUỒN
             SignZSettingsCard {
-                SignZSettingsMenu(title: "Nguồn", icon: "square.stack.3d.up",
-                    selection: $_storeCellAppearance, values: Array(storeMethods.indices),
-                    label: { storeMethods[$0].name })
-                SignZSettingsNote(text: storeMethods[min(max(_storeCellAppearance, 0), storeMethods.count - 1)].desc)
+
+                SignZSettingsMenu(
+                    title: "Nguồn",
+                    icon: "square.stack.3d.up",
+                    selection: $_storeCellAppearance,
+                    values: Array(storeMethods.indices),
+                    label: {
+                        storeMethods[$0].name
+                    }
+                )
+
+                SignZSettingsNote(
+                    text: storeMethods[
+                        min(
+                            max(_storeCellAppearance, 0),
+                            storeMethods.count - 1
+                        )
+                    ].desc
+                )
             }
         }
+        // Đẩy cụm giao diện xuống thấp hơn.
+        .padding(.top, 80)
+
+        // Không ép nền trắng hoặc đen.
+        .background(Color.clear)
+
+        // Đồng bộ giao diện sáng/tối của SwiftUI.
+        .preferredColorScheme(preferredScheme)
+
+        .tint(Color(hex: _selectedColorHex))
+
         .alert(infoTitle, isPresented: $showInfo) {
 
             Button("Đóng", role: .cancel) { }
@@ -115,18 +203,22 @@ struct AppearanceView: View {
 
             Text(infoMessage)
         }
+
+        .onAppear {
+            applyAppearanceMode(_userIntefacerStyle)
+            applyTintColor(_selectedColorHex)
+        }
+
         .onChange(of: _userIntefacerStyle) { value in
             applyAppearanceMode(value)
         }
-        .onChange(of: _selectedColorHex) { value in
 
-            UIApplication.topViewController()?
-                .view.window?
-                .tintColor = UIColor(Color(hex: value))
+        .onChange(of: _selectedColorHex) { value in
+            applyTintColor(value)
         }
     }
 
-    // MARK: Appearance Mode
+    // MARK: - Appearance Mode
 
     private func changeAppearanceMode() {
 
@@ -158,46 +250,45 @@ struct AppearanceView: View {
 
     private func applyAppearanceMode(_ value: Int) {
 
-        guard let style = UIUserInterfaceStyle(rawValue: value) else {
+        guard let style = UIUserInterfaceStyle(
+            rawValue: value
+        ) else {
             return
         }
 
-        UIApplication.topViewController()?
-            .view.window?
-            .overrideUserInterfaceStyle = style
+        UIApplication.shared.connectedScenes
+            .compactMap {
+                $0 as? UIWindowScene
+            }
+            .flatMap {
+                $0.windows
+            }
+            .forEach { window in
+
+                window.overrideUserInterfaceStyle = style
+            }
     }
 
-    // MARK: Library Row
+    // MARK: - Tint Color
 
-    private func libraryRow(
-        icon: String,
-        title: String,
-        message: String,
-        value: Binding<Bool>
-    ) -> some View {
+    private func applyTintColor(_ value: String) {
 
-        HStack(spacing: 7) {
+        let color = UIColor(Color(hex: value))
 
-            Image(systemName: icon)
-                .font(
-                    .system(size: 16, weight: .semibold)
-                )
-                .foregroundStyle(blue)
-                .frame(width: 27)
+        UIApplication.shared.connectedScenes
+            .compactMap {
+                $0 as? UIWindowScene
+            }
+            .flatMap {
+                $0.windows
+            }
+            .forEach { window in
 
-            infoButton(title, message)
-
-            Toggle("", isOn: value)
-                .labelsHidden()
-                .tint(blue)
-                .scaleEffect(0.78)
-                .frame(width: 51, height: 34)
-        }
-        .fixedSize(horizontal: true, vertical: false)
-        .frame(height: 40)
+                window.tintColor = color
+            }
     }
 
-    // MARK: Information Button
+    // MARK: - Information
 
     private func infoButton(
         _ title: String,
@@ -214,7 +305,10 @@ struct AppearanceView: View {
 
             Image(systemName: "exclamationmark.circle")
                 .font(
-                    .system(size: 17, weight: .semibold)
+                    .system(
+                        size: 17,
+                        weight: .semibold
+                    )
                 )
                 .foregroundStyle(blue)
                 .frame(width: 27, height: 30)
@@ -222,68 +316,5 @@ struct AppearanceView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Thông tin: \(title)")
-    }
-
-    // MARK: Divider
-
-    private func glassDivider() -> some View {
-
-        Rectangle()
-            .fill(Color.primary.opacity(0.09))
-            .frame(height: 0.5)
-            .padding(.horizontal, 5)
-    }
-}
-
-// MARK: Liquid Glass
-
-private struct SignZAppearanceGlass: ViewModifier {
-
-    var radius: CGFloat
-
-    func body(content: Content) -> some View {
-
-        if #available(iOS 26.0, *) {
-
-            content.glassEffect(
-                .regular,
-                in: RoundedRectangle(
-                    cornerRadius: radius,
-                    style: .continuous
-                )
-            )
-
-        } else {
-
-            content
-                .background {
-
-                    RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
-                    .fill(.ultraThinMaterial)
-                }
-                .overlay {
-
-                    RoundedRectangle(
-                        cornerRadius: radius,
-                        style: .continuous
-                    )
-                    .strokeBorder(
-                        Color.primary.opacity(0.13),
-                        lineWidth: 0.65
-                    )
-                }
-        }
-    }
-}
-
-private extension View {
-
-    func dropletGlass(radius: CGFloat = 18) -> some View {
-        modifier(
-            SignZAppearanceGlass(radius: radius)
-        )
     }
 }
